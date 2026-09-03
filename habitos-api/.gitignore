@@ -1,0 +1,50 @@
+# Dependencias
+node_modules/
+.npm
+.pnp
+.pnp.js
+.pnpm-store/
+.yarn/cache
+.yarn/install-state.gz
+
+# Compilacion
+dist/
+build/
+*.tsbuildinfo
+
+# Tests / cobertura
+coverage/
+.nyc_output/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Caches de herramientas
+.eslintcache
+.cache/
+.temp/
+tmp/
+*.tgz
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editores
+.idea/
+*.swp
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json

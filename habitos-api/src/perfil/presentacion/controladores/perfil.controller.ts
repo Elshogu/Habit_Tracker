@@ -1,0 +1,89 @@
+import { IQuery } from "@/shared/aplicacion/interfaces/query.interface"
+import { FechaHabito } from "@/shared/dominio/clases/fecha-habito"
+import { EmblemaDocumento } from "@/shared/infraestructura/clases/dtos/documentos/emblema.documento"
+import { UsuarioDocumento } from "@/shared/infraestructura/clases/dtos/documentos/usuario.documento"
+import { ErrorDTOResponse } from "@/shared/presentacion/clases/dtos/respuesta/error.dto.response"
+import {
+	UsuarioAutenticado,
+	UsuarioPeticion
+} from "@/shared/presentacion/decorators/usuario-autenticado.decorator"
+import { ActualizarPerfilUseCaseInputDTO } from "@/src/perfil/aplicacion/clases/dtos/casosUso/actualizarPerfil/actualizar-perfil.use-case.input.dto"
+import { IActualizarPerfilUseCase } from "@/src/perfil/aplicacion/interfaces/casosUso/actualizar-perfil.use-case.interface"
+import { ActualizarPerfilRequestDTO } from "@/src/perfil/presentacion/dtos/peticion/actualizar-perfil.request.dto"
+import {
+	EmblemaResponseDTO,
+	PerfilResponseDTO
+} from "@/src/perfil/presentacion/dtos/respuesta/perfil.response.dto"
+import { Body, Controller, Get, Inject, Patch } from "@nestjs/common"
+import { StatusServer } from "http-status-pro"
+
+@Controller("perfil")
+export class PerfilController{
+	constructor(
+		@Inject("IActualizarPerfilUseCase")
+			private actualizarPerfilUseCase : IActualizarPerfilUseCase,
+		@Inject("IPerfilQuery")
+			private perfilQuery : IQuery<string, UsuarioDocumento | null>,
+		@Inject("IEmblemasUsuarioQuery")
+			private emblemasUsuarioQuery : IQuery<string, EmblemaDocumento[]>
+	){}
+
+	@Get()
+	async obtener(
+		@UsuarioAutenticado() usuario : UsuarioPeticion
+	) : Promise<PerfilResponseDTO | ErrorDTOResponse>{
+		try{
+			const documento = await this.perfilQuery.obtener(usuario.usuarioId)
+
+			if(!documento){
+				return StatusServer.getStatus(StatusServer.INVALID, "El usuario no existe")
+			}
+
+			const emblemas = await this.emblemasUsuarioQuery.obtener(usuario.usuarioId)
+
+			return new PerfilResponseDTO(
+				documento._id.toHexString(),
+				documento.nombre,
+				documento.correo,
+				documento.fotoUrl,
+				!documento.onboardingCompletado,
+				documento.onboardingCompletado
+					&& documento.mesObligatoriosVigente !== FechaHabito.mesActualUTC(),
+				documento.mesObligatoriosVigente,
+				emblemas.map(emblema => new EmblemaResponseDTO(
+					emblema.codigo,
+					emblema.habitoId.toHexString(),
+					emblema.obtenidoEn.toISOString()
+				))
+			)
+		}catch(error){
+			return StatusServer.getStatus(
+				StatusServer.INVALID,
+				error instanceof Error ? error.message : error
+			)
+		}
+	}
+
+	@Patch()
+	async actualizar(
+		@UsuarioAutenticado() usuario : UsuarioPeticion,
+		@Body() requestDTO : ActualizarPerfilRequestDTO
+	) : Promise<{ nombre : string, fotoUrl : string } | ErrorDTOResponse>{
+		try{
+			const salida = await this.actualizarPerfilUseCase.execute(
+				new ActualizarPerfilUseCaseInputDTO(
+					usuario.usuarioId,
+					requestDTO.nombre,
+					requestDTO.fotoUrl ?? ""
+				)
+			)
+
+			return { nombre : salida.nombre, fotoUrl : salida.fotoUrl }
+		}catch(error){
+			return StatusServer.getStatus(
+				StatusServer.INVALID,
+				error instanceof Error ? error.message : error
+			)
+		}
+	}
+}

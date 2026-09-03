@@ -1,0 +1,201 @@
+import { ActivityIndicator, Pressable } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+
+import { Cargando, colorDeHabito, EditorHabito, IconoHabito } from "@/components";
+import {
+  BotonPrincipal,
+  BotonPrincipalTexto,
+  BotonSecundario,
+  BotonSecundarioTexto,
+  BotonTextoEtiqueta,
+  CampoTexto,
+  Contenido,
+  Etiqueta,
+  Pantalla,
+  Separador,
+  Subtitulo,
+  TextoError,
+  Titulo,
+  theme,
+} from "@/styled-components";
+
+import { useGestionHabitos, usePerfil } from "../hooks";
+import {
+  FotoBoton,
+  FotoImagen,
+  FotoInicial,
+  FotoPie,
+  HabitoFila,
+  HabitoInsignia,
+  HabitoNombre,
+  PerfilBloque,
+  PerfilCabecera,
+  PerfilScroll,
+  SeccionTitulo,
+} from "../styled-components";
+
+import { VitrinaEmblemas } from "./VitrinaEmblemas";
+
+export const PerfilView = () => {
+  const navigation = useNavigation();
+
+  const {
+    perfil,
+    nombre,
+    fotoUrl,
+    cargando,
+    guardando,
+    error,
+    setNombre,
+    elegirFoto,
+    guardar,
+    salir,
+  } = usePerfil();
+
+  const gestion = useGestionHabitos();
+
+  if (cargando || !perfil) {
+    return (
+      <Pantalla edges={["top"]}>
+        <Cargando alto={420} />
+      </Pantalla>
+    );
+  }
+
+  return (
+    <Pantalla edges={["top"]}>
+      <Contenido>
+        <PerfilCabecera>
+          <Pressable onPress={() => navigation.goBack()}>
+            <BotonTextoEtiqueta>‹ Volver</BotonTextoEtiqueta>
+          </Pressable>
+
+          <Pressable onPress={() => void salir()}>
+            <BotonTextoEtiqueta tono="peligro">Cerrar sesion</BotonTextoEtiqueta>
+          </Pressable>
+        </PerfilCabecera>
+
+        <PerfilScroll showsVerticalScrollIndicator={false}>
+          <PerfilBloque>
+            <FotoBoton onPress={() => void elegirFoto()}>
+              {fotoUrl ? (
+                <FotoImagen source={{ uri: fotoUrl }} />
+              ) : (
+                <FotoInicial>{nombre.slice(0, 1).toUpperCase()}</FotoInicial>
+              )}
+            </FotoBoton>
+            <FotoPie>Tocar para cambiar la foto</FotoPie>
+
+            <Etiqueta>Nombre</Etiqueta>
+            <CampoTexto
+              value={nombre}
+              onChangeText={setNombre}
+              maxLength={40}
+              placeholderTextColor={theme.colors.textMuted}
+            />
+            <Subtitulo>{perfil.correo}</Subtitulo>
+
+            {error ? <TextoError>{error}</TextoError> : null}
+
+            <BotonPrincipal
+              onPress={() => void guardar()}
+              disabled={guardando}
+              deshabilitado={guardando}
+            >
+              {guardando ? (
+                <ActivityIndicator color={theme.colors.surface} />
+              ) : null}
+              <BotonPrincipalTexto>Guardar perfil</BotonPrincipalTexto>
+            </BotonPrincipal>
+
+            <Separador alto={12} />
+
+            <Titulo>Emblemas</Titulo>
+            <Subtitulo>
+              Se ganan con dias seguidos en verde. Ninguno se pierde despues.
+            </Subtitulo>
+            <VitrinaEmblemas emblemas={perfil.emblemas} />
+
+            <Separador alto={12} />
+
+            <SeccionTitulo>Tus habitos</SeccionTitulo>
+
+            {gestion.error ? <TextoError>{gestion.error}</TextoError> : null}
+
+            {gestion.habitos.map((habito) =>
+              gestion.enEdicion === habito.id && gestion.borrador && gestion.catalogo ? (
+                <PerfilBloque key={habito.id}>
+                  <EditorHabito
+                    valor={gestion.borrador}
+                    onChange={gestion.setBorrador}
+                    iconos={gestion.catalogo.iconos}
+                    colores={gestion.catalogo.colores}
+                    etiqueta="Editando"
+                  />
+                  <BotonPrincipal onPress={() => void gestion.guardarEdicion()}>
+                    <BotonPrincipalTexto>Guardar cambios</BotonPrincipalTexto>
+                  </BotonPrincipal>
+                  <Pressable onPress={gestion.cerrarEdicion}>
+                    <BotonTextoEtiqueta>Cancelar</BotonTextoEtiqueta>
+                  </Pressable>
+                </PerfilBloque>
+              ) : (
+                <HabitoFila key={habito.id}>
+                  <IconoHabito
+                    nombre={habito.icono}
+                    color={colorDeHabito(habito.color)}
+                    tamano={22}
+                  />
+                  <HabitoNombre>{habito.nombre}</HabitoNombre>
+
+                  {habito.tipo === "obligatorio" ? (
+                    <HabitoInsignia>del mes</HabitoInsignia>
+                  ) : null}
+
+                  <Pressable onPress={() => gestion.abrirEdicion(habito)}>
+                    <BotonTextoEtiqueta>Editar</BotonTextoEtiqueta>
+                  </Pressable>
+
+                  {gestion.esArchivable(habito) ? (
+                    <Pressable onPress={() => void gestion.archivar(habito.id)}>
+                      <BotonTextoEtiqueta tono="peligro">Archivar</BotonTextoEtiqueta>
+                    </Pressable>
+                  ) : null}
+                </HabitoFila>
+              )
+            )}
+
+            {gestion.enEdicion === "nuevo" && gestion.borrador && gestion.catalogo ? (
+              <PerfilBloque>
+                <EditorHabito
+                  valor={gestion.borrador}
+                  onChange={gestion.setBorrador}
+                  iconos={gestion.catalogo.iconos}
+                  colores={gestion.catalogo.colores}
+                  etiqueta="Habito nuevo"
+                />
+                <BotonPrincipal onPress={() => void gestion.guardarEdicion()}>
+                  <BotonPrincipalTexto>Agregar</BotonPrincipalTexto>
+                </BotonPrincipal>
+                <Pressable onPress={gestion.cerrarEdicion}>
+                  <BotonTextoEtiqueta>Cancelar</BotonTextoEtiqueta>
+                </Pressable>
+              </PerfilBloque>
+            ) : gestion.hayCupo ? (
+              <BotonSecundario onPress={gestion.abrirNuevo}>
+                <BotonSecundarioTexto>Agregar habito opcional</BotonSecundarioTexto>
+              </BotonSecundario>
+            ) : (
+              <Subtitulo>
+                Llegaste al maximo de habitos activos. Archiva alguno para
+                agregar otro.
+              </Subtitulo>
+            )}
+
+            <Separador alto={40} />
+          </PerfilBloque>
+        </PerfilScroll>
+      </Contenido>
+    </Pantalla>
+  );
+};

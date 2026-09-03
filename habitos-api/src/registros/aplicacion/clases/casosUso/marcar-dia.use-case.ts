@@ -1,0 +1,92 @@
+import { CustomAppEx } from "@/shared/aplicacion/clases/excepciones/custom.app.ex"
+import { IQuery } from "@/shared/aplicacion/interfaces/query.interface"
+import { CustomDomainEx } from "@/shared/dominio/clases/excepciones/custom.domain.ex"
+import { FechaHabito } from "@/shared/dominio/clases/fecha-habito"
+import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos/habito.documento"
+import { RegistroDocumento } from "@/shared/infraestructura/clases/dtos/documentos/registro.documento"
+import { IMongoRepositorio } from "@/shared/infraestructura/interfaces/mongo/mongo-repositorio.interface"
+import { HabitoPorIdInput } from "@/src/habitos/infraestructura/clases/consultas/habito-por-id.query"
+import { MarcarDiaUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/marcarDia/marcar-dia.use-case.input.dto"
+import { MarcarDiaUseCaseOutputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/marcarDia/marcar-dia.use-case.output.dto"
+import { RegistroAppEx } from "@/src/registros/aplicacion/clases/excepciones/registro.app.ex"
+import { IMarcarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/marcar-dia.use-case.interface"
+import { Racha } from "@/src/registros/dominio/clases/racha"
+import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
+import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
+import { EmblemasOtorgarInput } from "@/src/registros/infraestructura/clases/repositorios/emblemas-otorgar.repository"
+import { RegistroMarcarInput } from "@/src/registros/infraestructura/clases/repositorios/registro-marcar.repository"
+import { Inject } from "@nestjs/common"
+
+/**
+ * El único camino para pintar un cuadrito. Aquí se decide, del lado del
+ * servidor, cuánta racha lleva el usuario y qué emblemas gana: si eso se
+ * calculara en el teléfono, bastaría con editar la petición para presumir una
+ * racha de cien días.
+*/
+export class MarcarDiaUseCase implements IMarcarDiaUseCase{
+	constructor(
+		@Inject("IHabitoPorIdQuery")
+			private habitoPorIdQuery : IQuery<HabitoPorIdInput, HabitoDocumento | null>,
+		@Inject("IRegistroMarcarRepository")
+			private registroMarcarRepository : IMongoRepositorio<RegistroMarcarInput, RegistroDocumento>,
+		@Inject("IFechasCumplidasQuery")
+			private fechasCumplidasQuery : IQuery<FechasCumplidasInput, string[]>,
+		@Inject("IEmblemasOtorgarRepository")
+			private emblemasOtorgarRepository : IMongoRepositorio<EmblemasOtorgarInput, string[]>
+	){}
+
+	async execute(input : MarcarDiaUseCaseInputDTO) : Promise<MarcarDiaUseCaseOutputDTO>{
+		try{
+			FechaHabito.validarNoFutura(input.fecha)
+
+			// La consulta filtra por usuarioId: un hábito ajeno simplemente no
+			// aparece, así que no hay forma de marcar el de otra persona.
+			const habito = await this.habitoPorIdQuery.obtener({
+				habitoId : input.habitoId,
+				usuarioId : input.usuarioId
+			})
+
+			if(!habito){ throw new RegistroAppEx("El hábito no existe") }
+
+			await this.registroMarcarRepository.Execute({
+				usuarioId : input.usuarioId,
+				habitoId : input.habitoId,
+				fecha : input.fecha,
+				cumplido : input.cumplido
+			})
+
+			const cumplidas = new Set(await this.fechasCumplidasQuery.obtener({
+				usuarioId : input.usuarioId,
+				habitoId : input.habitoId,
+				desde : FechaHabito.restarDias(input.fecha, DIAS_VENTANA_RACHA),
+				hasta : input.fecha
+			}))
+
+			const rachaActual = Racha.actual(cumplidas, input.fecha)
+			const mejorRacha = Racha.mejor(cumplidas)
+
+			const emblemasNuevos = input.cumplido
+				? await this.emblemasOtorgarRepository.Execute({
+					usuarioId : input.usuarioId,
+					habitoId : input.habitoId,
+					codigos : Racha.emblemasAlcanzados(rachaActual)
+				})
+				: []
+
+			return new MarcarDiaUseCaseOutputDTO(
+				input.fecha,
+				input.cumplido,
+				rachaActual,
+				mejorRacha,
+				emblemasNuevos
+			)
+		}catch(error){
+			console.error("MarcarDiaUseCase: ", error)
+
+			if(error instanceof CustomAppEx){ throw error }
+			if(error instanceof CustomDomainEx){ throw new RegistroAppEx(error.message) }
+
+			throw new RegistroAppEx()
+		}
+	}
+}

@@ -1,0 +1,228 @@
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useWindowDimensions } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { FadeIn } from "react-native-reanimated";
+
+import { Cargando } from "@/components";
+import { useAuth } from "@/hooks";
+import type { RootStackParamList } from "@/navigation";
+import {
+  Contenido,
+  Pantalla,
+  TextoError,
+} from "@/styled-components";
+import {
+  desplazarMes,
+  mesActualLocal,
+  nombreMes,
+} from "@/utilities";
+
+import { useEspiralMes, useHabitosActivos } from "../hooks";
+import {
+  AvatarBoton,
+  AvatarImagen,
+  AvatarInicial,
+  AvisoVacio,
+  BarraMes,
+  EspiralContenedor,
+  FlechaMes,
+  FlechaTexto,
+  InicioCabecera,
+  InicioEtiquetaTipo,
+  InicioTituloHabito,
+  MesTexto,
+} from "../styled-components";
+
+import { CarruselHabitos } from "./CarruselHabitos";
+import { EspiralMes } from "./EspiralMes";
+import { SelectorDia } from "./SelectorDia";
+
+const DISTANCIA_SWIPE = 60;
+
+export const InicioView = () => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { sesion } = useAuth();
+  const { width } = useWindowDimensions();
+
+  const { habitos, cargando, error, recargar } = useHabitosActivos();
+  const [indiceActivo, setIndiceActivo] = useState(0);
+  const [mes, setMes] = useState(mesActualLocal());
+  const [fechaSeleccionada, setFechaSeleccionada] = useState<string | undefined>(
+    undefined
+  );
+
+  // Si se archivo el ultimo habito de la lista el indice guardado se sale del
+  // arreglo; se recorta en vez de quedarse en una pantalla vacia.
+  const indiceSeguro =
+    habitos.length === 0 ? 0 : Math.min(indiceActivo, habitos.length - 1);
+  const habitoActivo = habitos[indiceSeguro];
+
+  const { estados, rachaActual, marcar, limpiar, error: errorMes } =
+    useEspiralMes(habitoActivo?.id, mes);
+
+  const lado = useMemo(() => Math.min(width - 32, 380), [width]);
+
+  // Al volver del perfil los habitos pueden haber cambiado (renombrados,
+  // archivados, uno nuevo). El primer foco se salta porque el hook ya cargo al
+  // montarse.
+  const primerFoco = useRef(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (primerFoco.current) {
+        primerFoco.current = false;
+
+        return;
+      }
+
+      void recargar();
+    }, [recargar])
+  );
+
+  const cambiarHabito = useCallback(
+    (delta: number) => {
+      setIndiceActivo((previo) => {
+        if (habitos.length === 0) {
+          return previo;
+        }
+
+        // Se envuelve: pasado el ultimo habito se vuelve al primero, que es lo
+        // que la gente espera de un carrusel.
+        return (previo + delta + habitos.length) % habitos.length;
+      });
+    },
+    [habitos.length]
+  );
+
+  const gesto = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-20, 20])
+        .onEnd((evento) => {
+          if (evento.translationX < -DISTANCIA_SWIPE) {
+            cambiarHabito(1);
+
+            return;
+          }
+
+          if (evento.translationX > DISTANCIA_SWIPE) {
+            cambiarHabito(-1);
+          }
+        })
+        .runOnJS(true),
+    [cambiarHabito]
+  );
+
+  const puedeAvanzarMes = mes < mesActualLocal();
+
+  if (cargando) {
+    return (
+      <Pantalla edges={["top"]}>
+        <Cargando alto={420} />
+      </Pantalla>
+    );
+  }
+
+  return (
+    <Pantalla edges={["top"]}>
+      <Contenido>
+        <InicioCabecera>
+          <>
+            <InicioEtiquetaTipo>
+              {habitoActivo?.tipo === "obligatorio"
+                ? "Obligatorio del mes"
+                : "Opcional"}
+            </InicioEtiquetaTipo>
+            <InicioTituloHabito>
+              {habitoActivo?.nombre ?? "Sin habitos"}
+            </InicioTituloHabito>
+          </>
+
+          <AvatarBoton onPress={() => navigation.navigate("Perfil")}>
+            {sesion?.fotoUrl ? (
+              <AvatarImagen source={{ uri: sesion.fotoUrl }} />
+            ) : (
+              <AvatarInicial>
+                {(sesion?.nombre ?? "?").slice(0, 1).toUpperCase()}
+              </AvatarInicial>
+            )}
+          </AvatarBoton>
+        </InicioCabecera>
+
+        <BarraMes>
+          <FlechaMes onPress={() => setMes(desplazarMes(mes, -1))}>
+            <FlechaTexto>‹</FlechaTexto>
+          </FlechaMes>
+
+          <MesTexto>{nombreMes(mes)}</MesTexto>
+
+          <FlechaMes
+            onPress={() => puedeAvanzarMes && setMes(desplazarMes(mes, 1))}
+            apagada={!puedeAvanzarMes}
+            disabled={!puedeAvanzarMes}
+          >
+            <FlechaTexto>›</FlechaTexto>
+          </FlechaMes>
+        </BarraMes>
+
+        {error ? <TextoError>{error}</TextoError> : null}
+        {errorMes ? <TextoError>{errorMes}</TextoError> : null}
+
+        {habitoActivo ? (
+          <GestureDetector gesture={gesto}>
+            <EspiralContenedor
+              key={`${habitoActivo.id}-${mes}`}
+              entering={FadeIn.duration(240)}
+            >
+              <EspiralMes
+                mes={mes}
+                lado={lado}
+                estados={estados}
+                rachaActual={rachaActual}
+                onSeleccionarDia={setFechaSeleccionada}
+              />
+            </EspiralContenedor>
+          </GestureDetector>
+        ) : (
+          <AvisoVacio>
+            Todavia no tienes habitos activos. Agrega uno desde tu perfil.
+          </AvisoVacio>
+        )}
+
+        <CarruselHabitos
+          habitos={habitos}
+          indiceActivo={indiceSeguro}
+          onSeleccionar={setIndiceActivo}
+        />
+      </Contenido>
+
+      <SelectorDia
+        fecha={fechaSeleccionada}
+        estado={
+          fechaSeleccionada
+            ? estados.get(fechaSeleccionada) ?? "vacio"
+            : "vacio"
+        }
+        titulo={habitoActivo?.nombre ?? ""}
+        onMarcar={(cumplido) => {
+          if (fechaSeleccionada) {
+            void marcar(fechaSeleccionada, cumplido);
+          }
+
+          setFechaSeleccionada(undefined);
+        }}
+        onLimpiar={() => {
+          if (fechaSeleccionada) {
+            void limpiar(fechaSeleccionada);
+          }
+
+          setFechaSeleccionada(undefined);
+        }}
+        onCerrar={() => setFechaSeleccionada(undefined)}
+      />
+    </Pantalla>
+  );
+};

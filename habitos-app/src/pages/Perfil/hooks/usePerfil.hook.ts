@@ -1,0 +1,129 @@
+import { useCallback, useEffect, useState } from "react";
+import * as ImageManipulator from "expo-image-manipulator";
+import * as ImagePicker from "expo-image-picker";
+
+import { perfilAdapter } from "@/adapters";
+import { useAuth } from "@/hooks";
+import type { Perfil } from "@/models";
+import { actualizarPerfil, obtenerPerfil } from "@/services";
+
+const LADO_FOTO = 256;
+
+export const usePerfil = () => {
+  const { actualizarDatosPerfil, salir } = useAuth();
+
+  const [perfil, setPerfil] = useState<Perfil | undefined>(undefined);
+  const [nombre, setNombre] = useState("");
+  const [fotoUrl, setFotoUrl] = useState("");
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    let activo = true;
+
+    const cargar = async (): Promise<void> => {
+      try {
+        const datos = perfilAdapter(await obtenerPerfil());
+
+        if (!activo) {
+          return;
+        }
+
+        setPerfil(datos);
+        setNombre(datos.nombre);
+        setFotoUrl(datos.fotoUrl);
+      } catch (fallo) {
+        if (activo) {
+          setError(
+            fallo instanceof Error ? fallo.message : "No se pudo cargar tu perfil"
+          );
+        }
+      } finally {
+        if (activo) {
+          setCargando(false);
+        }
+      }
+    };
+
+    void cargar();
+
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  /**
+   * La foto se recorta a un cuadrado de 256 px y viaja como data URI. No hay
+   * servidor de archivos y no hace falta: un avatar de ese tamano pesa unos
+   * 30 KB, que caben de sobra en el documento del usuario.
+   */
+  const elegirFoto = useCallback(async (): Promise<void> => {
+    setError(undefined);
+
+    const permiso = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permiso.granted) {
+      setError("Sin permiso para abrir tus fotos");
+
+      return;
+    }
+
+    const resultado = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.9,
+    });
+
+    const elegida = resultado.assets?.[0];
+
+    if (resultado.canceled || !elegida) {
+      return;
+    }
+
+    const procesada = await ImageManipulator.manipulateAsync(
+      elegida.uri,
+      [{ resize: { width: LADO_FOTO, height: LADO_FOTO } }],
+      { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+    );
+
+    if (!procesada.base64) {
+      setError("No se pudo procesar la imagen");
+
+      return;
+    }
+
+    setFotoUrl(`data:image/jpeg;base64,${procesada.base64}`);
+  }, []);
+
+  const guardar = useCallback(async (): Promise<void> => {
+    setError(undefined);
+    setGuardando(true);
+
+    try {
+      const guardado = await actualizarPerfil(nombre, fotoUrl);
+
+      actualizarDatosPerfil(guardado.nombre, guardado.fotoUrl);
+    } catch (fallo) {
+      setError(
+        fallo instanceof Error ? fallo.message : "No se pudo guardar tu perfil"
+      );
+    } finally {
+      setGuardando(false);
+    }
+  }, [nombre, fotoUrl, actualizarDatosPerfil]);
+
+  return {
+    perfil,
+    nombre,
+    fotoUrl,
+    cargando,
+    guardando,
+    error,
+    setNombre,
+    elegirFoto,
+    guardar,
+    salir,
+  };
+};
