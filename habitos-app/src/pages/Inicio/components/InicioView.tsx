@@ -15,6 +15,9 @@ import {
 } from "@/styled-components";
 import {
   desplazarMes,
+  diaDelMes,
+  diasDelMes,
+  hoyLocal,
   mesActualLocal,
   nombreMes,
 } from "@/utilities";
@@ -37,6 +40,7 @@ import {
 
 import { CarruselHabitos } from "./CarruselHabitos";
 import { EspiralMes } from "./EspiralMes";
+import { PieMotivacion } from "./PieMotivacion";
 import { SelectorDia } from "./SelectorDia";
 
 const DISTANCIA_SWIPE = 60;
@@ -118,16 +122,27 @@ export const InicioView = () => {
 
   const puedeAvanzarMes = mes < mesActualLocal();
 
+  // En el mes en curso el avance se mide contra los dias que ya pasaron, no
+  // contra el mes completo: "3 de 5" motiva, "3 de 31" a mitad de mes no.
+  const diasTranscurridos =
+    mes === mesActualLocal() ? diaDelMes(hoyLocal()) : diasDelMes(mes);
+
+  const diasCumplidos = useMemo(
+    () =>
+      [...estados.values()].filter((estado) => estado === "cumplido").length,
+    [estados]
+  );
+
   if (cargando) {
     return (
-      <Pantalla edges={["top"]}>
+      <Pantalla edges={["top", "bottom"]}>
         <Cargando alto={420} />
       </Pantalla>
     );
   }
 
   return (
-    <Pantalla edges={["top"]}>
+    <Pantalla edges={["top", "bottom"]}>
       <Contenido>
         <InicioCabecera>
           <>
@@ -197,6 +212,15 @@ export const InicioView = () => {
           indiceActivo={indiceSeguro}
           onSeleccionar={setIndiceActivo}
         />
+
+        {habitoActivo ? (
+          <PieMotivacion
+            racha={rachaActual}
+            diasCumplidos={diasCumplidos}
+            diasTranscurridos={diasTranscurridos}
+            semilla={`${habitoActivo.id}-${hoyLocal()}`}
+          />
+        ) : null}
       </Contenido>
 
       <SelectorDia

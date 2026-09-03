@@ -209,3 +209,34 @@ export const AvisoVacio = styled.Text`
   line-height: 22px;
   color: ${({ theme }) => theme.colors.textMuted};
 `;
+
+export const PieMotivacion = styled.View`
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: ${({ theme }) => theme.spacing.sm}px;
+  padding: ${({ theme }) => theme.spacing.sm}px 0
+    ${({ theme }) => theme.spacing.md}px;
+`;
+
+export const LineaDivisoria = styled.View`
+  width: 44px;
+  height: 1px;
+  background-color: ${({ theme }) => theme.colors.border};
+`;
+
+export const FraseTexto = styled.Text`
+  max-width: 300px;
+  text-align: center;
+  font-family: ${({ theme }) => theme.typography.display};
+  font-size: 16px;
+  line-height: 24px;
+  color: ${({ theme }) => theme.colors.text};
+`;
+
+export const AvanceMes = styled.Text`
+  font-family: ${({ theme }) => theme.typography.body};
+  font-size: 12px;
+  letter-spacing: 0.8px;
+  color: ${({ theme }) => theme.colors.textMuted};
+`;
