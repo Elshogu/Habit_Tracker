@@ -1,0 +1,41 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Compilacion
+dist/
+build/
+web-build/
+*.tsbuildinfo
+
+# Expo
+.expo/
+.expo-shared/
+
+# Variables de entorno: NUNCA se suben.
+# .env de la API lleva la contrasena de Atlas y el secreto del JWT.
+.env
+.env.*
+!.env.example
+
+# Cobertura y cache
+coverage/
+.nyc_output/
+.eslintcache
+.cache/
+tmp/
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editores
+.idea/
+*.swp
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Ajustes locales de herramientas
+.claude/settings.local.json
