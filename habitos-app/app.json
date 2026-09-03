@@ -2,7 +2,10 @@
   "expo": {
     "name": "Caracol",
     "slug": "caracol",
-    "scheme": "caracol",
+    "scheme": [
+      "caracol",
+      "com.karel.caracol"
+    ],
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -14,7 +17,10 @@
     "android": {
       "backgroundColor": "#F5E6D3",
       "softwareKeyboardLayoutMode": "pan",
-      "package": "com.karel.caracol"
+      "package": "com.karel.caracol",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "bundler": "metro"
@@ -30,13 +36,20 @@
         }
       ],
       [
-        "react-native-edge-to-edge",
+        "expo-navigation-bar",
         {
-          "android": {
-            "enforceNavigationBarContrast": false
-          }
+          "enforceContrast": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "expo-navigation-bar": {
+        "enforceContrast": false
+      },
+      "eas": {
+        "projectId": "4ec126c1-847a-4448-a10b-5fecef70cf29"
+      }
+    },
+    "owner": "elshogu"
   }
 }
