@@ -27,13 +27,13 @@ export const EMBLEMAS: readonly EmblemaDefinicion[] = [
     codigo: "racha14",
     titulo: "Quincena",
     descripcion: "14 dias seguidos",
-    icono: "luna",
+    icono: "dormir",
   },
   {
     codigo: "racha30",
     titulo: "Mes entero",
     descripcion: "30 dias seguidos",
-    icono: "manzana",
+    icono: "fruta",
   },
   {
     codigo: "racha60",
@@ -45,13 +45,13 @@ export const EMBLEMAS: readonly EmblemaDefinicion[] = [
     codigo: "racha100",
     titulo: "Cien",
     descripcion: "100 dias seguidos",
-    icono: "guitarra",
+    icono: "estudiar",
   },
   {
     codigo: "mesPerfecto",
     titulo: "Mes perfecto",
     descripcion: "Todo el mes en verde",
-    icono: "libro",
+    icono: "leer",
   },
 ];
 

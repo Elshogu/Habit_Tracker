@@ -12,22 +12,30 @@ export const LIMITE_OPCIONALES = LIMITE_HABITOS_ACTIVOS - OBLIGATORIOS_POR_MES
 export const LONGITUD_MAXIMA_NOMBRE = 40
 
 /**
- * Catálogo de iconos. El servidor guarda la clave; la app decide qué SVG le
- * corresponde. Así se puede rediseñar el icono sin migrar datos.
+ * Catálogo de iconos.
+ *
+ * Son hábitos comunes, del tipo que la gente se propone de verdad: tomar agua,
+ * dormir, lavarse los dientes, guardar dinero. El servidor guarda la clave y la
+ * app decide qué dibujo le corresponde, así se puede rediseñar un icono sin
+ * migrar datos.
 */
 export const ICONOS_HABITO = [
 	"agua",
-	"libro",
+	"comida",
+	"fruta",
 	"pesa",
-	"luna",
 	"correr",
-	"meditar",
-	"manzana",
+	"caminar",
+	"bici",
+	"dormir",
+	"leer",
 	"escribir",
-	"guitarra",
-	"planta",
-	"codigo",
-	"caracol"
+	"estudiar",
+	"meditar",
+	"dientes",
+	"medicina",
+	"ahorro",
+	"sinCelular"
 ] as const
 
 export type IconoHabito = typeof ICONOS_HABITO[number]
