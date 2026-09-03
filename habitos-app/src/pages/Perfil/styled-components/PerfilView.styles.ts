@@ -60,8 +60,17 @@ export const VitrinaEmblemas = styled.View`
   gap: ${({ theme }) => theme.spacing.sm}px;
 `;
 
-export const EmblemaTarjeta = styled(Animated.View)<{ obtenido: boolean }>`
+/**
+ * El contenedor externo es el unico que lleva la animacion de entrada, y no
+ * define opacity. Reanimated avisa ("Property opacity ... may be overwritten by
+ * a layout animation") cuando un mismo componente tiene entering y una opacity
+ * fija: la animacion escribe esa propiedad y se pelean.
+ */
+export const EmblemaSlot = styled(Animated.View)`
   width: 30%;
+`;
+
+export const EmblemaTarjeta = styled.View<{ obtenido: boolean }>`
   align-items: center;
   gap: 6px;
   padding: ${({ theme }) => theme.spacing.md}px 6px;

@@ -1,4 +1,4 @@
-import { FadeInDown } from "react-native-reanimated";
+import { FadeIn } from "react-native-reanimated";
 
 import { IconoHabito } from "@/components";
 import type { Emblema } from "@/models";
@@ -7,6 +7,7 @@ import { theme } from "@/styled-components";
 import { EMBLEMAS } from "../models";
 import {
   EmblemaDetalle,
+  EmblemaSlot,
   EmblemaTarjeta,
   EmblemaTitulo,
   VitrinaEmblemas as Vitrina,
@@ -29,19 +30,20 @@ export const VitrinaEmblemas = ({
         const obtenido = obtenidos.has(definicion.codigo);
 
         return (
-          <EmblemaTarjeta
+          <EmblemaSlot
             key={definicion.codigo}
-            obtenido={obtenido}
-            entering={FadeInDown.delay(indice * 60).springify()}
+            entering={FadeIn.delay(indice * 60).duration(260)}
           >
-            <IconoHabito
-              nombre={definicion.icono}
-              color={obtenido ? theme.colors.accentDark : theme.colors.textMuted}
-              tamano={26}
-            />
-            <EmblemaTitulo>{definicion.titulo}</EmblemaTitulo>
-            <EmblemaDetalle>{definicion.descripcion}</EmblemaDetalle>
-          </EmblemaTarjeta>
+            <EmblemaTarjeta obtenido={obtenido}>
+              <IconoHabito
+                nombre={definicion.icono}
+                color={obtenido ? theme.colors.accentDark : theme.colors.textMuted}
+                tamano={26}
+              />
+              <EmblemaTitulo>{definicion.titulo}</EmblemaTitulo>
+              <EmblemaDetalle>{definicion.descripcion}</EmblemaDetalle>
+            </EmblemaTarjeta>
+          </EmblemaSlot>
         );
       })}
     </Vitrina>

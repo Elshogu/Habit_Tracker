@@ -56,14 +56,14 @@ export const PerfilView = () => {
 
   if (cargando || !perfil) {
     return (
-      <Pantalla edges={["top"]}>
+      <Pantalla edges={["top", "bottom"]}>
         <Cargando alto={420} />
       </Pantalla>
     );
   }
 
   return (
-    <Pantalla edges={["top"]}>
+    <Pantalla edges={["top", "bottom"]}>
       <Contenido>
         <PerfilCabecera>
           <Pressable onPress={() => navigation.goBack()}>

@@ -56,7 +56,7 @@ export const TarjetaVencido = ({
   }));
 
   return (
-    <VencidoTarjeta entering={FadeInDown.delay(indice * 90).springify()}>
+    <VencidoTarjeta entering={FadeInDown.delay(indice * 90).duration(260)}>
       <VencidoEncabezado>
         <IconoHabito nombre={habito.icono} color={tono} tamano={24} />
         <VencidoNombre>{habito.nombre}</VencidoNombre>

@@ -8,7 +8,6 @@ import Animated, {
   withDelay,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
 
@@ -70,18 +69,21 @@ export const DiaCuadrito = ({
   useEffect(() => {
     escala.value = withDelay(
       indice * 18,
-      withTiming(1, { duration: 260, easing: Easing.out(Easing.back(1.6)) })
+      withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) })
     );
   }, [escala, indice]);
 
   useEffect(() => {
     const destino = ORDEN_ESTADOS[estado];
 
-    // Solo rebota cuando el estado cambia de verdad, no en el primer render.
+    // Un latido corto, sin rebote: la escala sube y vuelve con easing suave.
+    // Un spring con overshoot se siente brusco en una accion que se repite
+    // todos los dias. Solo ocurre cuando el estado cambia de verdad, no en el
+    // primer render.
     if (color.value !== destino) {
       escala.value = withSequence(
-        withTiming(1.22, { duration: 110 }),
-        withSpring(1, { damping: 11, stiffness: 220 })
+        withTiming(1.1, { duration: 120, easing: Easing.out(Easing.quad) }),
+        withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) })
       );
     }
 

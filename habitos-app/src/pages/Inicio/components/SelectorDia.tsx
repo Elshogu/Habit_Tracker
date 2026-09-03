@@ -1,12 +1,9 @@
 import { Modal, Pressable } from "react-native";
-import { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
+import { FadeIn, FadeOut } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { EstadoDia } from "@/models";
-import {
-  BotonTextoEtiqueta,
-  Subtitulo,
-  theme,
-} from "@/styled-components";
+import { BotonTextoEtiqueta, Subtitulo, theme } from "@/styled-components";
 
 import {
   Fondo,
@@ -17,6 +14,8 @@ import {
   OpcionDiaSimbolo,
   OpcionDiaTexto,
 } from "../styled-components";
+
+const ESPACIO_INFERIOR = 24;
 
 export interface SelectorDiaProps {
   readonly fecha: string | undefined;
@@ -38,41 +37,53 @@ export const SelectorDia = ({
   onMarcar,
   onLimpiar,
   onCerrar,
-}: SelectorDiaProps) => (
-  <Modal
-    visible={fecha !== undefined}
-    transparent
-    animationType="none"
-    onRequestClose={onCerrar}
-  >
-    <Pressable style={{ flex: 1 }} onPress={onCerrar}>
-      <Fondo entering={FadeIn.duration(160)} exiting={FadeOut.duration(160)} />
-    </Pressable>
+}: SelectorDiaProps) => {
+  // La app dibuja debajo de la barra del sistema (edge-to-edge). Sin este
+  // relleno la hoja queda tapada por los botones de atras/inicio/pestanias de
+  // Android, por la barra de gestos o por el indicador de inicio de iOS.
+  const insets = useSafeAreaInsets();
 
-    <Hoja
-      entering={SlideInDown.springify().damping(18)}
-      exiting={SlideOutDown.duration(180)}
+  return (
+    <Modal
+      visible={fecha !== undefined}
+      transparent
+      // Sin estas dos, Android recorta el modal antes de las barras del
+      // sistema y el inset de abajo llegaria en cero.
+      statusBarTranslucent
+      navigationBarTranslucent
+      animationType="none"
+      onRequestClose={onCerrar}
     >
-      <HojaTitulo>{titulo}</HojaTitulo>
-      <Subtitulo>{fecha}</Subtitulo>
+      <Pressable style={{ flex: 1 }} onPress={onCerrar}>
+        <Fondo entering={FadeIn.duration(160)} exiting={FadeOut.duration(160)} />
+      </Pressable>
 
-      <HojaFila>
-        <OpcionDia tono={theme.colors.success} onPress={() => onMarcar(true)}>
-          <OpcionDiaSimbolo>✓</OpcionDiaSimbolo>
-          <OpcionDiaTexto>Lo cumpli</OpcionDiaTexto>
-        </OpcionDia>
+      <Hoja
+        entering={FadeIn.duration(200)}
+        exiting={FadeOut.duration(160)}
+        style={{ paddingBottom: insets.bottom + ESPACIO_INFERIOR }}
+      >
+        <HojaTitulo>{titulo}</HojaTitulo>
+        <Subtitulo>{fecha}</Subtitulo>
 
-        <OpcionDia tono={theme.colors.danger} onPress={() => onMarcar(false)}>
-          <OpcionDiaSimbolo>✕</OpcionDiaSimbolo>
-          <OpcionDiaTexto>No lo hice</OpcionDiaTexto>
-        </OpcionDia>
-      </HojaFila>
+        <HojaFila>
+          <OpcionDia tono={theme.colors.success} onPress={() => onMarcar(true)}>
+            <OpcionDiaSimbolo>✓</OpcionDiaSimbolo>
+            <OpcionDiaTexto>Lo cumpli</OpcionDiaTexto>
+          </OpcionDia>
 
-      {estado !== "vacio" ? (
-        <Pressable onPress={onLimpiar}>
-          <BotonTextoEtiqueta tono="peligro">Quitar la marca</BotonTextoEtiqueta>
-        </Pressable>
-      ) : null}
-    </Hoja>
-  </Modal>
-);
+          <OpcionDia tono={theme.colors.danger} onPress={() => onMarcar(false)}>
+            <OpcionDiaSimbolo>✕</OpcionDiaSimbolo>
+            <OpcionDiaTexto>No lo hice</OpcionDiaTexto>
+          </OpcionDia>
+        </HojaFila>
+
+        {estado !== "vacio" ? (
+          <Pressable onPress={onLimpiar}>
+            <BotonTextoEtiqueta tono="peligro">Quitar la marca</BotonTextoEtiqueta>
+          </Pressable>
+        ) : null}
+      </Hoja>
+    </Modal>
+  );
+};

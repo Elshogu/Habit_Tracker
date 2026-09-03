@@ -94,7 +94,7 @@ export const EditorHabito = ({
   indiceEntrada = 0,
   derecha,
 }: EditorHabitoProps) => (
-  <EditorTarjeta entering={FadeInDown.delay(indiceEntrada * 70).springify()}>
+  <EditorTarjeta entering={FadeInDown.delay(indiceEntrada * 70).duration(260)}>
     <EditorEncabezado>
       <EditorEtiqueta>{etiqueta}</EditorEtiqueta>
       {derecha}
