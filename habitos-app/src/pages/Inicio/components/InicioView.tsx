@@ -23,6 +23,7 @@ import {
 } from "@/utilities";
 
 import { useEspiralMes, useHabitosActivos } from "../hooks";
+import { fraseAlAzar } from "../models";
 import {
   AvatarBoton,
   AvatarImagen,
@@ -36,6 +37,7 @@ import {
   InicioEtiquetaTipo,
   InicioTituloHabito,
   MesTexto,
+  RaizInicio,
 } from "../styled-components";
 
 import { CarruselHabitos } from "./CarruselHabitos";
@@ -54,6 +56,9 @@ export const InicioView = () => {
   const { habitos, cargando, error, recargar } = useHabitosActivos();
   const [indiceActivo, setIndiceActivo] = useState(0);
   const [mes, setMes] = useState(mesActualLocal());
+  // Se sortea al montar y otra vez en cada vuelta a la pantalla: la frase
+  // tiene que ser distinta cada vez que se abre la vista, no una por dia.
+  const [frase, setFrase] = useState(fraseAlAzar);
   const [fechaSeleccionada, setFechaSeleccionada] = useState<string | undefined>(
     undefined
   );
@@ -82,6 +87,7 @@ export const InicioView = () => {
         return;
       }
 
+      setFrase((previa) => fraseAlAzar(previa));
       void recargar();
     }, [recargar])
   );
@@ -142,86 +148,87 @@ export const InicioView = () => {
   }
 
   return (
-    <Pantalla edges={["top", "bottom"]}>
-      <Contenido>
-        <InicioCabecera>
-          <>
-            <InicioEtiquetaTipo>
-              {habitoActivo?.tipo === "obligatorio"
-                ? "Obligatorio del mes"
-                : "Opcional"}
-            </InicioEtiquetaTipo>
-            <InicioTituloHabito>
-              {habitoActivo?.nombre ?? "Sin habitos"}
-            </InicioTituloHabito>
-          </>
+    <RaizInicio>
+      <Pantalla edges={["top", "bottom"]}>
+        <Contenido>
+          <InicioCabecera>
+            <>
+              <InicioEtiquetaTipo>
+                {habitoActivo?.tipo === "obligatorio"
+                  ? "Obligatorio del mes"
+                  : "Opcional"}
+              </InicioEtiquetaTipo>
+              <InicioTituloHabito>
+                {habitoActivo?.nombre ?? "Sin habitos"}
+              </InicioTituloHabito>
+            </>
 
-          <AvatarBoton onPress={() => navigation.navigate("Perfil")}>
-            {sesion?.fotoUrl ? (
-              <AvatarImagen source={{ uri: sesion.fotoUrl }} />
-            ) : (
-              <AvatarInicial>
-                {(sesion?.nombre ?? "?").slice(0, 1).toUpperCase()}
-              </AvatarInicial>
-            )}
-          </AvatarBoton>
-        </InicioCabecera>
+            <AvatarBoton onPress={() => navigation.navigate("Perfil")}>
+              {sesion?.fotoUrl ? (
+                <AvatarImagen source={{ uri: sesion.fotoUrl }} />
+              ) : (
+                <AvatarInicial>
+                  {(sesion?.nombre ?? "?").slice(0, 1).toUpperCase()}
+                </AvatarInicial>
+              )}
+            </AvatarBoton>
+          </InicioCabecera>
 
-        <BarraMes>
-          <FlechaMes onPress={() => setMes(desplazarMes(mes, -1))}>
-            <FlechaTexto>‹</FlechaTexto>
-          </FlechaMes>
+          <BarraMes>
+            <FlechaMes onPress={() => setMes(desplazarMes(mes, -1))}>
+              <FlechaTexto>‹</FlechaTexto>
+            </FlechaMes>
 
-          <MesTexto>{nombreMes(mes)}</MesTexto>
+            <MesTexto>{nombreMes(mes)}</MesTexto>
 
-          <FlechaMes
-            onPress={() => puedeAvanzarMes && setMes(desplazarMes(mes, 1))}
-            apagada={!puedeAvanzarMes}
-            disabled={!puedeAvanzarMes}
-          >
-            <FlechaTexto>›</FlechaTexto>
-          </FlechaMes>
-        </BarraMes>
-
-        {error ? <TextoError>{error}</TextoError> : null}
-        {errorMes ? <TextoError>{errorMes}</TextoError> : null}
-
-        {habitoActivo ? (
-          <GestureDetector gesture={gesto}>
-            <EspiralContenedor
-              key={`${habitoActivo.id}-${mes}`}
-              entering={FadeIn.duration(240)}
+            <FlechaMes
+              onPress={() => puedeAvanzarMes && setMes(desplazarMes(mes, 1))}
+              apagada={!puedeAvanzarMes}
+              disabled={!puedeAvanzarMes}
             >
-              <EspiralMes
-                mes={mes}
-                lado={lado}
-                estados={estados}
-                rachaActual={rachaActual}
-                onSeleccionarDia={setFechaSeleccionada}
-              />
-            </EspiralContenedor>
-          </GestureDetector>
-        ) : (
-          <AvisoVacio>
-            Todavia no tienes habitos activos. Agrega uno desde tu perfil.
-          </AvisoVacio>
-        )}
+              <FlechaTexto>›</FlechaTexto>
+            </FlechaMes>
+          </BarraMes>
 
-        <CarruselHabitos
-          habitos={habitos}
-          indiceActivo={indiceSeguro}
-          onSeleccionar={setIndiceActivo}
-        />
+          {error ? <TextoError>{error}</TextoError> : null}
+          {errorMes ? <TextoError>{errorMes}</TextoError> : null}
 
-        {habitoActivo ? (
-          <PieMotivacion
-            racha={rachaActual}
-            diasCumplidos={diasCumplidos}
-            diasTranscurridos={diasTranscurridos}
-            semilla={`${habitoActivo.id}-${hoyLocal()}`}
+          {habitoActivo ? (
+            <GestureDetector gesture={gesto}>
+              <EspiralContenedor
+                key={`${habitoActivo.id}-${mes}`}
+                entering={FadeIn.duration(240)}
+              >
+                <EspiralMes
+                  mes={mes}
+                  lado={lado}
+                  estados={estados}
+                  rachaActual={rachaActual}
+                  onSeleccionarDia={setFechaSeleccionada}
+                />
+              </EspiralContenedor>
+            </GestureDetector>
+          ) : (
+            <AvisoVacio>
+              Todavia no tienes habitos activos. Agrega uno desde tu perfil.
+            </AvisoVacio>
+          )}
+
+          <CarruselHabitos
+            habitos={habitos}
+            indiceActivo={indiceSeguro}
+            onSeleccionar={setIndiceActivo}
           />
-        ) : null}
-      </Contenido>
+
+          {habitoActivo ? (
+            <PieMotivacion
+              diasCumplidos={diasCumplidos}
+              diasTranscurridos={diasTranscurridos}
+              frase={frase}
+            />
+          ) : null}
+        </Contenido>
+      </Pantalla>
 
       <SelectorDia
         fecha={fechaSeleccionada}
@@ -247,6 +254,6 @@ export const InicioView = () => {
         }}
         onCerrar={() => setFechaSeleccionada(undefined)}
       />
-    </Pantalla>
+    </RaizInicio>
   );
 };

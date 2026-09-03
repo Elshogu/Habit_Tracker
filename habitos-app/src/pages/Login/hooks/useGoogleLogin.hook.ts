@@ -25,10 +25,14 @@ export const useGoogleLogin = () => {
 
   const configurado = CLIENT_ID_WEB.length > 0 || CLIENT_ID_ANDROID.length > 0;
 
+  // Las tres claves van siempre, aunque esten vacias: expo-auth-session
+  // revienta si la de la plataforma actual llega como undefined, pero si
+  // acepta la cadena vacia. Sin client IDs el boton de Google queda
+  // deshabilitado por `configurado`, asi que la peticion nunca se lanza.
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    ...(CLIENT_ID_WEB ? { clientId: CLIENT_ID_WEB } : {}),
-    ...(CLIENT_ID_ANDROID ? { androidClientId: CLIENT_ID_ANDROID } : {}),
-    ...(CLIENT_ID_IOS ? { iosClientId: CLIENT_ID_IOS } : {}),
+    clientId: CLIENT_ID_WEB,
+    androidClientId: CLIENT_ID_ANDROID,
+    iosClientId: CLIENT_ID_IOS,
   });
 
   useEffect(() => {

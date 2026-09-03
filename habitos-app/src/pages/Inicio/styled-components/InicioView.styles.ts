@@ -146,6 +146,34 @@ export const ChipPunto = styled.View<{ tono: string }>`
   background-color: ${({ tono }) => tono};
 `;
 
+/**
+ * Raiz de la pantalla. La hoja de marcado se dibuja como hermana de
+ * <Pantalla>, no dentro, para que su fondo llegue por debajo de la barra de
+ * navegacion en vez de frenar en el area segura.
+ */
+export const RaizInicio = styled.View`
+  flex: 1;
+  background-color: ${({ theme }) => theme.colors.background};
+`;
+
+/**
+ * Capa de la hoja de marcado.
+ *
+ * Antes esto era un <Modal>, que en Android abre una ventana aparte. React
+ * Native le fuerza isNavigationBarContrastEnforced = true a esa ventana
+ * (WindowUtil.kt), asi que el sistema pintaba un velo blanco tras la barra de
+ * botones y el enforceNavigationBarContrast: false de app.json no llegaba ahi:
+ * solo cubre la ventana de la actividad. Dibujando la hoja en el propio arbol
+ * no hay segunda ventana y la barra conserva el fondo de la app.
+ */
+export const CapaSelector = styled(Animated.View)`
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+`;
+
 export const Fondo = styled(Animated.View)`
   position: absolute;
   top: 0;
@@ -232,6 +260,15 @@ export const FraseTexto = styled.Text`
   font-size: 16px;
   line-height: 24px;
   color: ${({ theme }) => theme.colors.text};
+`;
+
+export const FraseAutor = styled.Text`
+  margin-top: 6px;
+  text-align: center;
+  font-family: ${({ theme }) => theme.typography.body};
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  color: ${({ theme }) => theme.colors.textMuted};
 `;
 
 export const AvanceMes = styled.Text`

@@ -1,4 +1,5 @@
-import { Modal, Pressable } from "react-native";
+import { useEffect } from "react";
+import { BackHandler, Pressable, StyleSheet } from "react-native";
 import { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -6,6 +7,7 @@ import type { EstadoDia } from "@/models";
 import { BotonTextoEtiqueta, Subtitulo, theme } from "@/styled-components";
 
 import {
+  CapaSelector,
   Fondo,
   Hoja,
   HojaFila,
@@ -16,6 +18,10 @@ import {
 } from "../styled-components";
 
 const ESPACIO_INFERIOR = 24;
+
+const estilos = StyleSheet.create({
+  zonaCierre: { flex: 1 },
+});
 
 export interface SelectorDiaProps {
   readonly fecha: string | undefined;
@@ -29,6 +35,10 @@ export interface SelectorDiaProps {
 /**
  * Solo dos opciones, como pide el producto: verde o rojo. La tercera accion no
  * es un tercer estado, es deshacer.
+ *
+ * No usa <Modal>: en Android eso abre una ventana aparte a la que React Native
+ * le impone el velo de contraste de la barra de navegacion, y la barra se veia
+ * blanca al abrir la hoja. Ver el comentario de CapaSelector.
  */
 export const SelectorDia = ({
   fecha,
@@ -42,25 +52,39 @@ export const SelectorDia = ({
   // relleno la hoja queda tapada por los botones de atras/inicio/pestanias de
   // Android, por la barra de gestos o por el indicador de inicio de iOS.
   const insets = useSafeAreaInsets();
+  const abierto = fecha !== undefined;
+
+  // Lo que antes daba onRequestClose del Modal: con la hoja abierta el boton
+  // fisico de atras la cierra en vez de salir de la pantalla.
+  useEffect(() => {
+    if (!abierto) {
+      return;
+    }
+
+    const suscripcion = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        onCerrar();
+
+        return true;
+      }
+    );
+
+    return () => suscripcion.remove();
+  }, [abierto, onCerrar]);
+
+  if (!abierto) {
+    return null;
+  }
 
   return (
-    <Modal
-      visible={fecha !== undefined}
-      transparent
-      // Sin estas dos, Android recorta el modal antes de las barras del
-      // sistema y el inset de abajo llegaria en cero.
-      statusBarTranslucent
-      navigationBarTranslucent
-      animationType="none"
-      onRequestClose={onCerrar}
-    >
-      <Pressable style={{ flex: 1 }} onPress={onCerrar}>
-        <Fondo entering={FadeIn.duration(160)} exiting={FadeOut.duration(160)} />
+    <CapaSelector exiting={FadeOut.duration(160)}>
+      <Pressable style={estilos.zonaCierre} onPress={onCerrar}>
+        <Fondo entering={FadeIn.duration(160)} />
       </Pressable>
 
       <Hoja
         entering={FadeIn.duration(200)}
-        exiting={FadeOut.duration(160)}
         style={{ paddingBottom: insets.bottom + ESPACIO_INFERIOR }}
       >
         <HojaTitulo>{titulo}</HojaTitulo>
@@ -84,6 +108,6 @@ export const SelectorDia = ({
           </Pressable>
         ) : null}
       </Hoja>
-    </Modal>
+    </CapaSelector>
   );
 };

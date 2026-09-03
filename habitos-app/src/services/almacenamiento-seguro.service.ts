@@ -8,9 +8,19 @@ const CLAVE_REFRESH = "caracol.refreshToken";
  * en AsyncStorage: AsyncStorage guarda texto plano y en un telefono con root
  * cualquier aplicacion podria leer la sesion.
  *
- * SecureStore no existe en web; ahi las llamadas se vuelven no-op y la sesion
- * simplemente no persiste, que es preferible a dejarla en localStorage.
+ * SecureStore no existe en web. Ahi los tokens se quedan en memoria de este
+ * modulo, no en localStorage: en localStorage un XSS se lleva la sesion y ademas
+ * sobrevive al cierre del navegador. En memoria la sesion dura lo que la
+ * pestania y recargar obliga a entrar de nuevo, que es el precio de poder probar
+ * la app en el navegador.
+ *
+ * Antes este respaldo no existia y las escrituras se descartaban en silencio:
+ * en web el login respondia 201 y la siguiente peticion salia sin Authorization,
+ * asi que la app rebotaba entre Login y un 401 sin fin.
  */
+let accessEnMemoria: string | undefined;
+let refreshEnMemoria: string | undefined;
+
 const disponible = async (): Promise<boolean> => {
   try {
     return await SecureStore.isAvailableAsync();
@@ -24,6 +34,9 @@ export const guardarTokens = async (
   refreshToken: string
 ): Promise<void> => {
   if (!(await disponible())) {
+    accessEnMemoria = accessToken;
+    refreshEnMemoria = refreshToken;
+
     return;
   }
 
@@ -33,7 +46,7 @@ export const guardarTokens = async (
 
 export const leerAccessToken = async (): Promise<string | undefined> => {
   if (!(await disponible())) {
-    return undefined;
+    return accessEnMemoria;
   }
 
   return (await SecureStore.getItemAsync(CLAVE_ACCESS)) ?? undefined;
@@ -41,7 +54,7 @@ export const leerAccessToken = async (): Promise<string | undefined> => {
 
 export const leerRefreshToken = async (): Promise<string | undefined> => {
   if (!(await disponible())) {
-    return undefined;
+    return refreshEnMemoria;
   }
 
   return (await SecureStore.getItemAsync(CLAVE_REFRESH)) ?? undefined;
@@ -49,6 +62,9 @@ export const leerRefreshToken = async (): Promise<string | undefined> => {
 
 export const borrarTokens = async (): Promise<void> => {
   if (!(await disponible())) {
+    accessEnMemoria = undefined;
+    refreshEnMemoria = undefined;
+
     return;
   }
 

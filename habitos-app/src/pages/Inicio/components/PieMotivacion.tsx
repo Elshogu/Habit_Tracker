@@ -1,37 +1,39 @@
 import Animated, { FadeIn } from "react-native-reanimated";
 
-import { fraseDelDia } from "../models";
+import type { Frase } from "../models";
 import {
   AvanceMes,
+  FraseAutor,
   FraseTexto,
   LineaDivisoria,
   PieMotivacion as Pie,
 } from "../styled-components";
 
 export interface PieMotivacionProps {
-  readonly racha: number;
+  readonly frase: Frase;
   readonly diasCumplidos: number;
   readonly diasTranscurridos: number;
-  /** Cambia la frase de un dia a otro, y de un habito a otro. */
-  readonly semilla: string;
 }
 
 /**
  * Ocupa el hueco que quedaba debajo del carrusel con algo util: una frase
- * acorde a la racha y el avance del mes. Es texto quieto a proposito; una
+ * celebre o un versiculo, con su referencia. Es texto quieto a proposito; una
  * animacion mas en esta pantalla competiria con la espiral.
+ *
+ * Quien sortea la frase es la vista, no este componente: asi la frase cambia al
+ * volver a la pantalla y no en cada render del pie.
  */
 export const PieMotivacion = ({
-  racha,
+  frase,
   diasCumplidos,
   diasTranscurridos,
-  semilla,
 }: PieMotivacionProps) => (
   <Pie>
     <LineaDivisoria />
 
-    <Animated.View key={semilla} entering={FadeIn.duration(320)}>
-      <FraseTexto>{fraseDelDia(racha, semilla)}</FraseTexto>
+    <Animated.View key={frase.texto} entering={FadeIn.duration(320)}>
+      <FraseTexto>{frase.texto}</FraseTexto>
+      <FraseAutor>{frase.autor}</FraseAutor>
     </Animated.View>
 
     {diasTranscurridos > 0 ? (
