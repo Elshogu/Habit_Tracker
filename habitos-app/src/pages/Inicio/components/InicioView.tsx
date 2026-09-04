@@ -41,6 +41,7 @@ import {
 } from "../styled-components";
 
 import { CarruselHabitos } from "./CarruselHabitos";
+import { CelebracionEmblema } from "./CelebracionEmblema";
 import { EspiralMes } from "./EspiralMes";
 import { PieMotivacion } from "./PieMotivacion";
 import { SelectorDia } from "./SelectorDia";
@@ -69,8 +70,15 @@ export const InicioView = () => {
     habitos.length === 0 ? 0 : Math.min(indiceActivo, habitos.length - 1);
   const habitoActivo = habitos[indiceSeguro];
 
-  const { estados, rachaActual, marcar, limpiar, error: errorMes } =
-    useEspiralMes(habitoActivo?.id, mes);
+  const {
+    estados,
+    rachaActual,
+    marcar,
+    limpiar,
+    error: errorMes,
+    emblemasNuevos,
+    limpiarEmblemas,
+  } = useEspiralMes(habitoActivo?.id, mes);
 
   const lado = useMemo(() => Math.min(width - 32, 380), [width]);
 
@@ -228,6 +236,13 @@ export const InicioView = () => {
             />
           ) : null}
         </Contenido>
+
+        {emblemasNuevos.length > 0 ? (
+          <CelebracionEmblema
+            codigos={emblemasNuevos}
+            alCerrar={limpiarEmblemas}
+          />
+        ) : null}
       </Pantalla>
 
       <SelectorDia
