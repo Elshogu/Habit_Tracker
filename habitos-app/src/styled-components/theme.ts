@@ -1,11 +1,7 @@
-/**
- * Paleta ámbar / miel. Fondo tostado, nunca blanco: el blanco puro se lee como
- * formulario y este tracker se abre todos los días.
- *
- * Los colores de hábito se guardan en el backend por clave ("ambar",
- * "terracota"...), no por hexadecimal, para poder retocar el tono sin migrar
- * datos.
-*/
+// Paleta ámbar / miel. Fondo tostado, nunca blanco: el blanco puro se lee como
+// formulario y este tracker se abre todos los días.
+// Los colores de hábito se guardan por clave, no por hexadecimal, para retocar
+// el tono sin migrar datos.
 export const habitColors = {
   ambar: "#E89B3C",
   terracota: "#CE6A47",
@@ -13,6 +9,12 @@ export const habitColors = {
   ciruela: "#9B5A6B",
   miel: "#D9A441",
   oliva: "#8A8F4A",
+  durazno: "#E9A87C",
+  lavanda: "#9080A8",
+  jade: "#5E9080",
+  rosa: "#C98B96",
+  cielo: "#7C93A8",
+  cacao: "#7A5340",
 } as const;
 
 export type HabitColorKey = keyof typeof habitColors;
@@ -26,12 +28,16 @@ export const theme = {
     textMuted: "#8A7360",
     accent: "#E89B3C",
     accentDark: "#C97B22",
+    // Ámbar rebajado, para halos y fondos que no compiten con el texto.
+    accentSoft: "#F7DDB8",
     success: "#6A994E",
     danger: "#BC4749",
     // Cuadrito sin marcar: se distingue del fondo sin gritar.
     empty: "#E7D5BF",
     border: "#DDC5A9",
     shell: "#B5651D",
+    // Lila apagado para lo privado: se lee como "aparte" sin alarmar.
+    privado: "#9080A8",
     overlay: "rgba(61, 43, 31, 0.45)",
     habit: habitColors,
   },
