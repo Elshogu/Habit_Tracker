@@ -43,3 +43,25 @@ export const LoginNota = styled.Text`
   text-align: center;
   color: ${({ theme }) => theme.colors.textMuted};
 `;
+
+// Fondo claro y borde ámbar. El relleno naranja competía con la ilustración,
+// que es lo que debe mirarse en esta pantalla.
+export const BotonGoogle = styled.Pressable<{ deshabilitado?: boolean }>`
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 22px;
+  border-radius: ${({ theme }) => theme.radius.pill}px;
+  border-width: 1.5px;
+  border-color: ${({ theme, deshabilitado }) =>
+    deshabilitado ? theme.colors.border : theme.colors.accent};
+  background-color: ${({ theme }) => theme.colors.surface};
+`;
+
+export const BotonGoogleTexto = styled.Text<{ deshabilitado?: boolean }>`
+  font-family: ${({ theme }) => theme.typography.bodyBold};
+  font-size: 16px;
+  color: ${({ theme, deshabilitado }) =>
+    deshabilitado ? theme.colors.textMuted : theme.colors.accentDark};
+`;

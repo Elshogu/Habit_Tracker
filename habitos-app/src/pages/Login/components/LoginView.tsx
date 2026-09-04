@@ -2,8 +2,6 @@ import { ActivityIndicator } from "react-native";
 
 import { CaracolIlustracion, GoogleIcono } from "@/components";
 import {
-  BotonPrincipal,
-  BotonPrincipalTexto,
   BotonSecundario,
   BotonSecundarioTexto,
   Pantalla,
@@ -13,6 +11,8 @@ import {
 
 import { useGoogleLogin } from "../hooks";
 import {
+  BotonGoogle,
+  BotonGoogleTexto,
   LoginBajada,
   LoginCabecera,
   LoginContenido,
@@ -24,6 +24,8 @@ import {
 export const LoginView = () => {
   const { configurado, listo, procesando, error, entrar, entrarEnModoDemo } =
     useGoogleLogin();
+
+  const bloqueado = !listo || procesando;
 
   return (
     <Pantalla edges={["top", "bottom"]}>
@@ -42,18 +44,20 @@ export const LoginView = () => {
           {error ? <TextoError>{error}</TextoError> : null}
 
           {configurado ? (
-            <BotonPrincipal
+            <BotonGoogle
               onPress={() => void entrar()}
-              disabled={!listo || procesando}
-              deshabilitado={!listo || procesando}
+              disabled={bloqueado}
+              deshabilitado={bloqueado}
             >
               {procesando ? (
-                <ActivityIndicator color={theme.colors.surface} />
+                <ActivityIndicator color={theme.colors.accentDark} />
               ) : (
                 <GoogleIcono />
               )}
-              <BotonPrincipalTexto>Continuar con Google</BotonPrincipalTexto>
-            </BotonPrincipal>
+              <BotonGoogleTexto deshabilitado={bloqueado}>
+                Continuar con Google
+              </BotonGoogleTexto>
+            </BotonGoogle>
           ) : (
             <BotonSecundario onPress={() => void entrarEnModoDemo()} disabled={procesando}>
               {procesando ? (
