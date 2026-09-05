@@ -6,6 +6,7 @@ import {
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { useAuth } from "@/hooks";
+import { AmigosView } from "@/pages/Amigos";
 import { CierreMesView } from "@/pages/CierreMes";
 import { InicioView } from "@/pages/Inicio";
 import { LoginView } from "@/pages/Login";
@@ -19,6 +20,7 @@ export type RootStackParamList = {
   CierreMes: undefined;
   Inicio: undefined;
   Perfil: undefined;
+  Amigos: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -34,11 +36,8 @@ const navigationTheme: Theme = {
   },
 };
 
-/**
- * No hay pantallas de sesion y de invitado montadas a la vez: el arbol cambia
- * segun el estado de autenticacion, asi que desde la pantalla de login no
- * existe manera de navegar hacia adentro sin sesion.
- */
+// El arbol cambia segun el estado de autenticacion: desde el login no existe
+// manera de navegar hacia adentro sin sesion.
 export const AppNavigator = () => {
   const { estado, sesion } = useAuth();
 
@@ -63,6 +62,11 @@ export const AppNavigator = () => {
             <Stack.Screen
               name="Perfil"
               component={PerfilView}
+              options={{ animation: "slide_from_right" }}
+            />
+            <Stack.Screen
+              name="Amigos"
+              component={AmigosView}
               options={{ animation: "slide_from_right" }}
             />
           </>

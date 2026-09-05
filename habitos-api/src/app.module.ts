@@ -1,6 +1,7 @@
 import { MongoModule } from "@/shared/infraestructura/clases/nestJS/modules/mongo.module"
 import { ThrottleModule } from "@/shared/infraestructura/clases/nestJS/modules/throttle.module"
 import { SharedModule } from "@/shared/shared.module"
+import { AmigosModule } from "@/src/amigos/amigos.module"
 import { AuthModule } from "@/src/auth/auth.module"
 import { CierreMesModule } from "@/src/cierreMes/cierre-mes.module"
 import { HabitosModule } from "@/src/habitos/habitos.module"
@@ -21,6 +22,7 @@ import { ThrottlerGuard } from "@nestjs/throttler"
 		HabitosModule,
 		RegistrosModule,
 		CierreMesModule,
+		AmigosModule
 	],
 	providers : [
 		{ provide : APP_GUARD, useClass : AuthGuard },

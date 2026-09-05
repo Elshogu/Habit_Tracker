@@ -1,3 +1,4 @@
+export * from "./amigos.service";
 export * from "./almacenamiento-seguro.service";
 export * from "./cierre-mes.service";
 export * from "./habitos.service";

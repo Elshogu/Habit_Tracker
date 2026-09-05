@@ -1,7 +1,9 @@
 import { ActivityIndicator, Pressable } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { Cargando, colorDeHabito, EditorHabito, IconoHabito } from "@/components";
+import type { RootStackParamList } from "@/navigation";
 import {
   BotonPrincipal,
   BotonPrincipalTexto,
@@ -37,7 +39,8 @@ import {
 import { VitrinaEmblemas } from "./VitrinaEmblemas";
 
 export const PerfilView = () => {
-  const navigation = useNavigation();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const {
     perfil,
@@ -110,6 +113,12 @@ export const PerfilView = () => {
 
             <Separador alto={12} />
 
+            <BotonSecundario onPress={() => navigation.navigate("Amigos")}>
+              <BotonSecundarioTexto>Amigos</BotonSecundarioTexto>
+            </BotonSecundario>
+
+            <Separador alto={12} />
+
             <Titulo>Emblemas</Titulo>
             <Subtitulo>
               Se ganan con dias seguidos en verde. Ninguno se pierde despues.
@@ -131,6 +140,7 @@ export const PerfilView = () => {
                     iconos={gestion.catalogo.iconos}
                     colores={gestion.catalogo.colores}
                     etiqueta="Editando"
+                    permitePrivado
                   />
                   <BotonPrincipal onPress={() => void gestion.guardarEdicion()}>
                     <BotonPrincipalTexto>Guardar cambios</BotonPrincipalTexto>
@@ -150,6 +160,10 @@ export const PerfilView = () => {
 
                   {habito.tipo === "obligatorio" ? (
                     <HabitoInsignia>del mes</HabitoInsignia>
+                  ) : null}
+
+                  {habito.privado ? (
+                    <HabitoInsignia>privado</HabitoInsignia>
                   ) : null}
 
                   <Pressable onPress={() => gestion.abrirEdicion(habito)}>
@@ -173,6 +187,7 @@ export const PerfilView = () => {
                   iconos={gestion.catalogo.iconos}
                   colores={gestion.catalogo.colores}
                   etiqueta="Habito nuevo"
+                  permitePrivado
                 />
                 <BotonPrincipal onPress={() => void gestion.guardarEdicion()}>
                   <BotonPrincipalTexto>Agregar</BotonPrincipalTexto>

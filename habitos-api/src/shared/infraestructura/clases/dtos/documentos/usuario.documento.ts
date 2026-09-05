@@ -1,9 +1,6 @@
 import { ObjectId } from "mongodb"
 
-/**
- * Forma del documento en la colección "usuarios". Es el contrato con la base:
- * si cambia aquí, cambia en Mongo.
-*/
+// Contrato con la base: si cambia aquí, cambia en Mongo.
 export interface UsuarioDocumento{
 	_id : ObjectId
 	googleSub : string
@@ -12,8 +9,10 @@ export interface UsuarioDocumento{
 	fotoUrl : string
 	creadoEn : Date
 	ultimoAcceso : Date
-	/** El onboarding pide los 2 hábitos obligatorios; hasta entonces es false. */
+	// El onboarding pide los 2 hábitos obligatorios; hasta entonces es false.
 	onboardingCompletado : boolean
-	/** Mes "AAAA-MM" al que pertenecen los obligatorios vigentes. */
+	// Mes "AAAA-MM" al que pertenecen los obligatorios vigentes.
 	mesObligatoriosVigente : string
+	// Código público para que otros te agreguen. Se crea al pedirlo.
+	codigoAmigo ?: string
 }

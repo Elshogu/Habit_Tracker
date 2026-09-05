@@ -1,23 +1,19 @@
 import { COLECCIONES } from "@/shared/infraestructura/constantes/colecciones.consts"
 import { Db } from "mongodb"
 
-/**
- * Los índices son parte del contrato de datos, no una optimización opcional:
- *
- * - `registros` lleva un único compuesto (usuarioId, habitoId, fecha). Es lo
- *   que impide que un doble toque cree dos marcas del mismo día y lo que hace
- *   que el upsert sea idempotente.
- * - `usuarios.googleSub` único evita dos cuentas para la misma identidad de
- *   Google si dos peticiones de login llegan a la vez.
- * - `sesiones.expiraEn` es un índice TTL: Mongo borra solo los refresh tokens
- *   vencidos, así que la colección no crece para siempre.
- *
- * createIndex es idempotente: correrlo en cada arranque no cuesta nada.
-*/
+// Parte del contrato de datos, no una optimización: el compuesto de `registros`
+// es lo que hace idempotente el upsert, `usuarios.googleSub` impide cuentas
+// duplicadas y el TTL de `sesiones` limpia los refresh vencidos solo.
 export const CrearIndices = async (db : Db) : Promise<void> => {
 	await db.collection(COLECCIONES.USUARIOS).createIndexes([
 		{ key : { googleSub : 1 }, name : "usuarios_googleSub_unico", unique : true },
-		{ key : { correo : 1 }, name : "usuarios_correo_unico", unique : true }
+		{ key : { correo : 1 }, name : "usuarios_correo_unico", unique : true },
+		{
+			key : { codigoAmigo : 1 },
+			name : "usuarios_codigo_amigo_unico",
+			unique : true,
+			sparse : true
+		}
 	])
 
 	await db.collection(COLECCIONES.HABITOS).createIndexes([
@@ -40,6 +36,15 @@ export const CrearIndices = async (db : Db) : Promise<void> => {
 			name : "emblemas_usuario_codigo_habito_unico",
 			unique : true
 		}
+	])
+
+	await db.collection(COLECCIONES.AMISTADES).createIndexes([
+		{
+			key : { participantes : 1 },
+			name : "amistades_participantes_unico",
+			unique : true
+		},
+		{ key : { destinatarioId : 1, estado : 1 }, name : "amistades_destinatario_estado" }
 	])
 
 	await db.collection(COLECCIONES.SESIONES).createIndexes([
