@@ -51,7 +51,8 @@ export class HabitosController{
 			habito.color,
 			habito.tipo,
 			habito.mesAsignado,
-			habito.orden
+			habito.orden,
+			habito.privado
 		)
 	}
 
@@ -117,7 +118,8 @@ export class HabitosController{
 					usuario.usuarioId,
 					requestDTO.nombre,
 					requestDTO.icono,
-					requestDTO.color
+					requestDTO.color,
+					requestDTO.privado === true
 				)
 			)
 
@@ -143,7 +145,8 @@ export class HabitosController{
 					habitoId,
 					requestDTO.nombre,
 					requestDTO.icono,
-					requestDTO.color
+					requestDTO.color,
+					requestDTO.privado === true
 				)
 			)
 

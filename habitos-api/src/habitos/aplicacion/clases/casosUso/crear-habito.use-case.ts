@@ -13,11 +13,8 @@ import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos
 import { HabitosInsertarInput } from "@/src/habitos/infraestructura/clases/repositorios/habitos-insertar.repository"
 import { Inject } from "@nestjs/common"
 
-/**
- * Sólo crea opcionales. Los obligatorios nacen en el onboarding y se renuevan
- * en el cierre de mes: si se pudieran crear por aquí, el compromiso mensual
- * dejaría de significar algo.
-*/
+// Sólo opcionales. Los obligatorios nacen en el onboarding y se renuevan en el
+// cierre de mes; si se crearan aquí, el compromiso mensual no significaría nada.
 export class CrearHabitoUseCase implements ICrearHabitoUseCase{
 	constructor(
 		@Inject("IHabitosActivosQuery")
@@ -48,7 +45,8 @@ export class CrearHabitoUseCase implements ICrearHabitoUseCase{
 					icono : input.icono,
 					color : input.color,
 					tipo : TipoHabito.OPCIONAL,
-					mesAsignado : null
+					mesAsignado : null,
+					privado : input.privado
 				}],
 				ordenInicial
 			})

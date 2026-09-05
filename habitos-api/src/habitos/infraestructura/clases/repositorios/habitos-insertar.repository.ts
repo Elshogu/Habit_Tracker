@@ -10,6 +10,7 @@ export interface HabitoNuevo{
 	readonly color : string
 	readonly tipo : TipoHabito
 	readonly mesAsignado : string | null
+	readonly privado ?: boolean
 }
 
 export interface HabitosInsertarInput{
@@ -18,7 +19,7 @@ export interface HabitosInsertarInput{
 	readonly ordenInicial : number
 }
 
-/** Sirve para uno o para varios: el onboarding inserta siete de un golpe. */
+// Sirve para uno o para varios: el onboarding inserta siete de un golpe.
 export class HabitosInsertarRepository extends MongoRepositorio<
 	HabitosInsertarInput,
 	HabitoDocumento[],
@@ -46,7 +47,8 @@ export class HabitosInsertarRepository extends MongoRepositorio<
 			estado : EstadoHabito.ACTIVO,
 			orden : input.ordenInicial + indice,
 			creadoEn : ahora,
-			archivadoEn : null
+			archivadoEn : null,
+			privado : habito.privado === true
 		}))
 
 		if(documentos.length === 0){ return [] }

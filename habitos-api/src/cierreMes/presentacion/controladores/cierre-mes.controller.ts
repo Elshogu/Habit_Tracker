@@ -73,7 +73,8 @@ export class CierreMesController{
 				habito.color,
 				habito.tipo,
 				habito.mesAsignado,
-				habito.orden
+				habito.orden,
+				habito.privado
 			))
 		}catch(error){
 			return StatusServer.getStatus(

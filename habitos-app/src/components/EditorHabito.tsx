@@ -14,6 +14,12 @@ import {
   EditorEtiqueta,
   EditorFilaSeleccion,
   EditorTarjeta,
+  PrivadoCasilla,
+  PrivadoFila,
+  PrivadoMarca,
+  PrivadoNota,
+  PrivadoTextos,
+  PrivadoTitulo,
   PuntoColor,
   theme,
 } from "@/styled-components";
@@ -74,23 +80,20 @@ export interface EditorHabitoProps {
   readonly iconos: readonly string[];
   readonly colores: readonly string[];
   readonly etiqueta: string;
+  readonly permitePrivado?: boolean;
   readonly indiceEntrada?: number;
   readonly derecha?: React.ReactNode;
 }
 
-/**
- * Tarjeta de edicion de un habito: nombre, icono y color.
- *
- * Vive en components/ y no dentro de un feature porque la usan el onboarding,
- * el cierre de mes y el perfil; duplicarla en tres lugares es como se termina
- * con tres criterios distintos de que es un habito valido.
- */
+// Vive en components/ y no en un feature porque la usan el onboarding, el
+// cierre de mes y el perfil. Duplicarla lleva a tres criterios distintos.
 export const EditorHabito = ({
   valor,
   onChange,
   iconos,
   colores,
   etiqueta,
+  permitePrivado = false,
   indiceEntrada = 0,
   derecha,
 }: EditorHabitoProps) => (
@@ -130,5 +133,24 @@ export const EditorHabito = ({
         />
       ))}
     </EditorFilaSeleccion>
+
+    {permitePrivado ? (
+      <PrivadoFila
+        onPress={() => onChange({ ...valor, privado: !valor.privado })}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: valor.privado === true }}
+      >
+        <PrivadoCasilla activa={valor.privado === true}>
+          {valor.privado ? <PrivadoMarca>✓</PrivadoMarca> : null}
+        </PrivadoCasilla>
+        <PrivadoTextos>
+          <PrivadoTitulo>Meta privada</PrivadoTitulo>
+          <PrivadoNota>
+            Solo tu la ves. No aparece ante tus amigos, pero su racha sigue
+            contando para tus emblemas.
+          </PrivadoNota>
+        </PrivadoTextos>
+      </PrivadoFila>
+    ) : null}
   </EditorTarjeta>
 );

@@ -3,11 +3,13 @@ export class CrearHabitoUseCaseInputDTO{
 		readonly usuarioId : string,
 		readonly nombre : string,
 		readonly icono : string,
-		readonly color : string
+		readonly color : string,
+		readonly privado : boolean
 	){
 		this.usuarioId = usuarioId
 		this.nombre = nombre
 		this.icono = icono
 		this.color = color
+		this.privado = privado
 	}
 }

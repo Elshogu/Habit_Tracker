@@ -63,6 +63,7 @@ export const useGestionHabitos = () => {
       nombre: habito.nombre,
       icono: habito.icono,
       color: habito.color,
+      privado: habito.privado,
     });
   }, []);
 
@@ -72,6 +73,7 @@ export const useGestionHabitos = () => {
       nombre: "",
       icono: catalogo?.iconos[0] ?? "agua",
       color: catalogo?.colores[0] ?? "ambar",
+      privado: false,
     });
   }, [catalogo]);
 
@@ -126,11 +128,8 @@ export const useGestionHabitos = () => {
     }
   }, []);
 
-  /**
-   * Los obligatorios del mes en curso no se pueden archivar: se renuevan en el
-   * cierre de mes. El backend tambien lo impide; aqui se oculta el boton para
-   * no ofrecer una accion que va a fallar.
-   */
+  // Los obligatorios del mes no se archivan. El backend tambien lo impide; aqui
+  // se oculta el boton para no ofrecer una accion que va a fallar.
   const esArchivable = useCallback(
     (habito: Habito): boolean =>
       !(habito.tipo === "obligatorio" && habito.mesAsignado === mesActualLocal()),

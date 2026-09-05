@@ -8,7 +8,8 @@ export class HabitoDTO{
 		readonly color : string,
 		readonly tipo : string,
 		readonly mesAsignado : string | null,
-		readonly orden : number
+		readonly orden : number,
+		readonly privado : boolean
 	){
 		this.id = id
 		this.nombre = nombre
@@ -17,6 +18,7 @@ export class HabitoDTO{
 		this.tipo = tipo
 		this.mesAsignado = mesAsignado
 		this.orden = orden
+		this.privado = privado
 	}
 
 	static desdeDocumento(documento : HabitoDocumento) : HabitoDTO{
@@ -27,7 +29,8 @@ export class HabitoDTO{
 			documento.color,
 			documento.tipo,
 			documento.mesAsignado,
-			documento.orden
+			documento.orden,
+			documento.privado === true
 		)
 	}
 }

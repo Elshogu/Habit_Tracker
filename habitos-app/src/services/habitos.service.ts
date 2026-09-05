@@ -9,6 +9,7 @@ export interface HabitoDTO {
   readonly tipo: string;
   readonly mesAsignado: string | null;
   readonly orden: number;
+  readonly privado: boolean;
 }
 
 export interface CatalogoDTO {

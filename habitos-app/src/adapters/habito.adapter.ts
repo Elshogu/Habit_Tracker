@@ -12,12 +12,11 @@ export const habitoAdapter = (dto: HabitoDTO): Habito => ({
   tipo: aTipo(dto.tipo),
   mesAsignado: dto.mesAsignado,
   orden: dto.orden,
+  privado: dto.privado === true,
 });
 
-/**
- * Los obligatorios van primero aunque el backend devuelva otro orden: en el
- * carrusel de la pantalla principal tienen que aparecer al abrir la app.
- */
+// Los obligatorios van primero aunque el backend devuelva otro orden: en el
+// carrusel tienen que aparecer al abrir la app.
 export const habitoListaAdapter = (dtos: readonly HabitoDTO[]): Habito[] =>
   dtos
     .map(habitoAdapter)

@@ -1,5 +1,5 @@
 import { LONGITUD_MAXIMA_NOMBRE } from "@/src/habitos/dominio/constantes/habito.consts"
-import { IsNotEmpty, IsString, MaxLength } from "class-validator"
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator"
 
 export class CrearHabitoRequestDTO{
 	@IsNotEmpty()
@@ -15,13 +15,19 @@ export class CrearHabitoRequestDTO{
 	@IsString()
 	readonly color : string
 
+	@IsOptional()
+	@IsBoolean()
+	readonly privado ?: boolean
+
 	constructor(
 		nombre : string,
 		icono : string,
-		color : string
+		color : string,
+		privado ?: boolean
 	){
 		this.nombre = nombre
 		this.icono = icono
 		this.color = color
+		this.privado = privado
 	}
 }

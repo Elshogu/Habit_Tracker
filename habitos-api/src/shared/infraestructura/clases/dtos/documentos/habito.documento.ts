@@ -8,10 +8,12 @@ export interface HabitoDocumento{
 	icono : string
 	color : string
 	tipo : TipoHabito
-	/** Mes "AAAA-MM" en que se asumió como obligatorio; null si es opcional. */
+	// Mes "AAAA-MM" en que se asumió como obligatorio; null si es opcional.
 	mesAsignado : string | null
 	estado : EstadoHabito
 	orden : number
 	creadoEn : Date
 	archivadoEn : Date | null
+	// Privado: no se muestra a los amigos. Sus rachas sí dan emblemas.
+	privado : boolean
 }

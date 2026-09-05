@@ -9,6 +9,7 @@ export interface HabitoActualizarInput{
 	readonly nombre : string
 	readonly icono : string
 	readonly color : string
+	readonly privado : boolean
 }
 
 export class HabitoActualizarRepository extends MongoRepositorio<
@@ -33,7 +34,8 @@ export class HabitoActualizarRepository extends MongoRepositorio<
 				$set : {
 					nombre : input.nombre.trim(),
 					icono : input.icono,
-					color : input.color
+					color : input.color,
+					privado : input.privado
 				}
 			},
 			{ returnDocument : "after" }

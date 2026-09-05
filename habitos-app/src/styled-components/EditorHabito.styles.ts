@@ -51,3 +51,49 @@ export const PuntoColor = styled(Animated.View)<{ tono: string; activa: boolean 
   border-width: ${({ activa }) => (activa ? 3 : 0)}px;
   border-color: ${({ theme }) => theme.colors.text};
 `;
+
+// Interruptor de hábito privado. Lila apagado en vez de rojo: es una
+// preferencia, no una advertencia.
+export const PrivadoFila = styled.Pressable`
+  flex-direction: row;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm}px;
+  padding-top: ${({ theme }) => theme.spacing.xs}px;
+`;
+
+export const PrivadoCasilla = styled(Animated.View)<{ activa: boolean }>`
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: ${({ theme }) => theme.radius.sm}px;
+  border-width: 1.5px;
+  border-color: ${({ theme, activa }) =>
+    activa ? theme.colors.privado : theme.colors.border};
+  background-color: ${({ theme, activa }) =>
+    activa ? theme.colors.privado : "transparent"};
+`;
+
+export const PrivadoMarca = styled.Text`
+  font-family: ${({ theme }) => theme.typography.bodyBold};
+  font-size: 13px;
+  color: ${({ theme }) => theme.colors.surface};
+`;
+
+export const PrivadoTextos = styled.View`
+  flex: 1;
+  gap: 1px;
+`;
+
+export const PrivadoTitulo = styled.Text`
+  font-family: ${({ theme }) => theme.typography.bodyMedium};
+  font-size: 14px;
+  color: ${({ theme }) => theme.colors.text};
+`;
+
+export const PrivadoNota = styled.Text`
+  font-family: ${({ theme }) => theme.typography.body};
+  font-size: 12px;
+  line-height: 17px;
+  color: ${({ theme }) => theme.colors.textMuted};
+`;

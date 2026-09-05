@@ -30,7 +30,8 @@ export class ActualizarHabitoUseCase implements IActualizarHabitoUseCase{
 				usuarioId : input.usuarioId,
 				nombre : input.nombre,
 				icono : input.icono,
-				color : input.color
+				color : input.color,
+				privado : input.privado
 			})
 
 			if(!actualizado){ throw new HabitoAppEx("El hábito no existe") }
