@@ -15,14 +15,8 @@ export interface PieMotivacionProps {
   readonly diasTranscurridos: number;
 }
 
-/**
- * Ocupa el hueco que quedaba debajo del carrusel con algo util: una frase
- * celebre o un versiculo, con su referencia. Es texto quieto a proposito; una
- * animacion mas en esta pantalla competiria con la espiral.
- *
- * Quien sortea la frase es la vista, no este componente: asi la frase cambia al
- * volver a la pantalla y no en cada render del pie.
- */
+// Texto quieto a proposito: otra animacion competiria con la espiral. Quien
+// sortea la frase es la vista, para que cambie al volver y no en cada render.
 export const PieMotivacion = ({
   frase,
   diasCumplidos,

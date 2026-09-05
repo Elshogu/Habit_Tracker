@@ -11,13 +11,8 @@ const CLIENT_ID_WEB = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID_WEB ?? "";
 const CLIENT_ID_ANDROID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID_ANDROID ?? "";
 const CLIENT_ID_IOS = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID_IOS ?? "";
 
-/**
- * Login con Google.
- *
- * Se pide un id_token, no un access_token: el id_token viene firmado por
- * Google y el backend puede verificarlo por su cuenta. El telefono nunca es
- * fuente de verdad de la identidad, solo el mensajero.
- */
+// Se pide un id_token, no un access_token: viene firmado por Google y el
+// backend lo verifica solo. El telefono es mensajero, no fuente de verdad.
 export const useGoogleLogin = () => {
   const { entrarConGoogle, error: errorSesion } = useAuth();
   const [procesando, setProcesando] = useState(false);
@@ -71,10 +66,8 @@ export const useGoogleLogin = () => {
     await promptAsync();
   }, [promptAsync]);
 
-  /**
-   * Atajo de desarrollo contra un backend en AUTH_PROVEEDOR=demo. La cadena
-   * viaja como si fuera un id_token y el backend la usa de identidad ficticia.
-   */
+  // Atajo de desarrollo contra un backend en AUTH_PROVEEDOR=demo: la cadena viaja
+  // como id_token y el backend la usa de identidad ficticia.
   const entrarEnModoDemo = useCallback(async (): Promise<void> => {
     setErrorLocal(undefined);
     setProcesando(true);

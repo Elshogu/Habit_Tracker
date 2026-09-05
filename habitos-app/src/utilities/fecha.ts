@@ -15,13 +15,8 @@ const MESES = [
 
 const dosDigitos = (valor: number): string => String(valor).padStart(2, "0");
 
-/**
- * El dia se calcula en la zona horaria del telefono, no en UTC.
- *
- * toISOString() daria el dia UTC: quien marca a las 23:50 en Mexico veria su
- * palomita caer en el dia siguiente. Aqui se arma la cadena con los getters
- * locales del Date.
- */
+// El dia se calcula en la zona del telefono, no en UTC: toISOString() haria que
+// quien marca a las 23:50 en Mexico viera su palomita en el dia siguiente.
 export const aDiaLocal = (momento: Date = new Date()): string =>
   `${momento.getFullYear()}-${dosDigitos(momento.getMonth() + 1)}-${dosDigitos(
     momento.getDate()
@@ -45,7 +40,7 @@ export const diasDelMes = (mes: string): number => {
   return new Date(anio, numeroMes, 0).getDate();
 };
 
-/** Dia de la semana del primer dia del mes, 0 = domingo. */
+// Dia de la semana del primer dia del mes, 0 = domingo.
 export const primerDiaSemana = (mes: string): number => {
   const [anio = 0, numeroMes = 1] = mes.split("-").map(Number);
 

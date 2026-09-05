@@ -7,11 +7,8 @@ import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
 import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces/600SemiBold";
 import { Fraunces_700Bold } from "@expo-google-fonts/fraunces/700Bold";
 
-/**
- * Fraunces para los titulos y los numeros de la espiral: tiene serifas suaves
- * y se ve escrito a mano, no generado. DM Sans para el texto corrido, que
- * necesita leerse rapido.
- */
+// Fraunces para titulos y numeros: serifas suaves, se ve escrito a mano. DM
+// Sans para el texto corrido, que necesita leerse rapido.
 export const fontAssets = {
   Fraunces: Fraunces_600SemiBold,
   FrauncesBold: Fraunces_700Bold,

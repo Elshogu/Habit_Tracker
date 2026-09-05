@@ -1,30 +1,12 @@
-/**
- * Frases del pie de la pantalla principal.
- *
- * Dos origenes mezclados: frases celebres y versiculos. Se sortea entre todas
- * por igual, sin favorecer a ninguno de los dos.
- *
- * El corpus va dentro del bundle en vez de raspado de una web ajena, asi que el
- * pie nunca se queda vacio por falta de red ni por un cambio de HTML en un sitio
- * de terceros.
- *
- * Criterio de seleccion: motivadoras y de tono sereno. La app tiene fondo calido
- * y ritmo de caracol; nada de arengas ni signos de exclamacion. Se descartan las
- * frases de exito, dinero o competicion aunque sean celebres.
- *
- * Sobre la autoria de las frases celebres: se usa la atribucion habitual de cada
- * una. Donde la atribucion popular es falsa se pone la real (la de la excelencia
- * como habito es de Will Durant resumiendo a Aristoteles, no de Aristoteles), y
- * lo que no tiene autor conocido va como refran o proverbio en vez de
- * colgarselo a nadie.
- *
- * Sobre los versiculos: el texto es Reina Valera 1909, no la 1960. La 1960 es de
- * las Sociedades Biblicas Unidas y distribuirla dentro de una app necesita
- * permiso; la 1909 es de dominio publico. De ahi la ortografia antigua ("á
- * Jehová"): esta copiada literal de la fuente, no es una errata. Varias entradas
- * citan solo una parte del versiculo, siempre un fragmento textual y continuo,
- * nunca una parafrasis.
- */
+// Frases celebres y versiculos mezclados, sorteados por igual. El corpus va en
+// el bundle y no raspado de una web ajena, asi el pie nunca se queda vacio.
+// Tono sereno: nada de arengas, exito, dinero ni competicion.
+// Atribuciones: la habitual de cada frase, salvo donde la popular es falsa (la
+// de la excelencia es de Will Durant resumiendo a Aristoteles). Lo anonimo va
+// como refran en vez de colgarselo a alguien.
+// Versiculos en Reina Valera 1909, de dominio publico; la 1960 necesita permiso.
+// De ahi la ortografia antigua ("á Jehová"): es literal, no una errata. Las
+// citas parciales son siempre fragmento textual y continuo.
 export type EtiquetaFrase =
   | "empezar"
   | "constancia"
@@ -488,11 +470,8 @@ const VERSICULOS: readonly Frase[] = [
 
 export const FRASES: readonly Frase[] = [...CELEBRES, ...VERSICULOS];
 
-/**
- * Sorteo sin memoria: cada vez que se abre la pantalla sale una frase nueva al
- * azar entre todas. Lo unico que se evita es repetir la de justo antes, porque
- * volver de Perfil y encontrar la misma frase se lee como que no cambio nada.
- */
+// Sorteo sin memoria, salvo la frase de justo antes: volver de Perfil y
+// encontrar la misma se lee como que no cambio nada.
 export const fraseAlAzar = (anterior?: Frase): Frase => {
   const candidatas =
     anterior === undefined

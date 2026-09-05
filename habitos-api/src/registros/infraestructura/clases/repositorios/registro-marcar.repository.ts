@@ -10,14 +10,8 @@ export interface RegistroMarcarInput{
 	readonly cumplido : boolean
 }
 
-/**
- * Upsert sobre (usuarioId, habitoId, fecha), que tiene índice único.
- *
- * Es idempotente por diseño: tocar dos veces el mismo cuadrito con el mismo
- * valor deja exactamente un documento, y cambiar de verde a rojo sólo
- * sobreescribe el campo. Así el reintento del teléfono tras perder señal no
- * duplica nada.
-*/
+// Upsert sobre el índice único (usuarioId, habitoId, fecha). Idempotente: el
+// reintento del teléfono tras perder señal no duplica nada.
 export class RegistroMarcarRepository extends MongoRepositorio<
 	RegistroMarcarInput,
 	RegistroDocumento,

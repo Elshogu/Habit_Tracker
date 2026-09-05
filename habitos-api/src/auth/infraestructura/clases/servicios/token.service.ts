@@ -21,20 +21,14 @@ export class TokenService implements ITokenService{
 		return await this.jwtService.verifyAsync<{ sub : string, correo : string }>(accessToken)
 	}
 
-	/**
-	 * El refresh token es opaco: 32 bytes de randomBytes, no un JWT. No lleva
-	 * información dentro, así que no hay nada que descifrar si se filtra, y
-	 * revocarlo es borrar un renglón.
-	*/
+	// Opaco a propósito: 32 bytes aleatorios, no un JWT. Nada que descifrar si se
+	// filtra, y revocarlo es borrar un renglón.
 	GenerarRefresh() : string{
 		return randomBytes(BYTES_REFRESH).toString("base64url")
 	}
 
-	/**
-	 * SHA-256 sin salt a propósito: la entrada ya son 256 bits aleatorios, no
-	 * una contraseña humana. No hay diccionario que atacar y sí hace falta que
-	 * el hash sea determinista para poder buscarlo por índice.
-	*/
+	// SHA-256 sin salt a propósito: la entrada ya son 256 bits aleatorios, no una
+	// contraseña. Y hace falta que sea determinista para buscarlo por índice.
 	HashRefresh(refreshToken : string) : string{
 		return createHash("sha256").update(refreshToken).digest("hex")
 	}

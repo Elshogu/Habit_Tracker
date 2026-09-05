@@ -9,14 +9,8 @@ export interface SesionRotarInput{
 	readonly expiraEn : Date
 }
 
-/**
- * Rotación atómica del refresh token.
- *
- * El findOneAndUpdate filtra por hash + no revocada + no vencida y en la misma
- * operación escribe el hash nuevo. Al ser atómico, dos peticiones simultáneas
- * con el mismo token sólo pueden ganar una: la perdedora recibe null, que el
- * servicio interpreta como reutilización y revoca la sesión entera.
-*/
+// findOneAndUpdate atómico: dos peticiones con el mismo token, sólo gana una.
+// La perdedora recibe null, que el servicio lee como reutilización.
 export class SesionRotarRepository extends MongoRepositorio<
 	SesionRotarInput,
 	SesionDocumento | null,

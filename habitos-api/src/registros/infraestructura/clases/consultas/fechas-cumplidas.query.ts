@@ -10,10 +10,7 @@ export interface FechasCumplidasInput{
 	readonly hasta : string
 }
 
-/**
- * Sólo las fechas en verde de una ventana, para calcular la racha. Se proyecta
- * únicamente el campo fecha: no hace falta traer el documento entero.
-*/
+// Sólo se proyecta la fecha: no hace falta traer el documento entero.
 export class FechasCumplidasQuery extends MongoConsulta<
 	FechasCumplidasInput,
 	string[],

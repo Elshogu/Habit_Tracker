@@ -1,6 +1,6 @@
 import Svg, { Path } from "react-native-svg";
 
-/** Logotipo de Google en sus cuatro colores oficiales. */
+// Logotipo de Google en sus cuatro colores oficiales.
 export const GoogleIcono = ({ tamano = 20 }: { tamano?: number }) => (
   <Svg width={tamano} height={tamano} viewBox="0 0 48 48">
     <Path

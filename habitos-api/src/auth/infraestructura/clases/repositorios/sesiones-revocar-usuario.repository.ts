@@ -7,11 +7,8 @@ export interface SesionesRevocarUsuarioInput{
 	readonly usuarioId : string
 }
 
-/**
- * Se dispara cuando se detecta un refresh token reutilizado: o el usuario
- * restauró un respaldo viejo, o alguien le robó el token. En los dos casos lo
- * correcto es tirar todas sus sesiones y obligar a entrar con Google de nuevo.
-*/
+// Refresh token reutilizado: o respaldo viejo, o robo. En los dos casos se
+// tiran todas las sesiones del usuario.
 export class SesionesRevocarUsuarioRepository extends MongoRepositorio<
 	SesionesRevocarUsuarioInput,
 	void,

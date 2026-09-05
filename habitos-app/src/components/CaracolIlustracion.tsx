@@ -10,11 +10,8 @@ export interface CaracolIlustracionProps {
   readonly colorCuerpo?: string;
 }
 
-/**
- * El caracol de la marca: la concha es la misma espiral de Arquimedes que usa
- * el tracker, no un dibujo aparte, para que el simbolo y la funcion sean
- * literalmente la misma figura.
- */
+// La concha es la misma espiral de Arquimedes que usa el tracker, no un dibujo
+// aparte: el simbolo y la funcion son la misma figura.
 export const CaracolIlustracion = ({
   tamano = 180,
   colorConcha = theme.colors.shell,

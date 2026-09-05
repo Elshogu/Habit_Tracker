@@ -22,11 +22,8 @@ import {
 import { UsuarioMarcarOnboardingInput } from "@/src/perfil/infraestructura/clases/repositorios/usuario-marcar-onboarding.repository"
 import { Inject } from "@nestjs/common"
 
-/**
- * Primer arranque: el usuario nombra sus 2 obligatorios y, si quiere, hasta
- * cinco opcionales. Todo entra en una sola operación para que no exista el
- * estado a medias de "tiene un obligatorio y la app cree que ya terminó".
-*/
+// Todo entra en una sola operación para que no exista el estado a medias de
+// "tiene un obligatorio y la app cree que ya terminó".
 export class CompletarOnboardingUseCase implements ICompletarOnboardingUseCase{
 	constructor(
 		@Inject("IHabitosActivosQuery")

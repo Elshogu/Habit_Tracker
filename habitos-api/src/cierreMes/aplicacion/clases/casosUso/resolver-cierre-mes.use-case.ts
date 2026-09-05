@@ -20,14 +20,8 @@ import { HabitosInsertarInput } from "@/src/habitos/infraestructura/clases/repos
 import { UsuarioActualizarMesObligatoriosInput } from "@/src/perfil/infraestructura/clases/repositorios/usuario-actualizar-mes-obligatorios.repository"
 import { Inject } from "@nestjs/common"
 
-/**
- * Cierra el mes en un solo paso: qué pasa con los dos obligatorios que
- * vencieron y cuáles son los dos nuevos.
- *
- * El orden importa. Primero se resuelven los vencidos (conservar o archivar) y
- * después se cuenta el cupo, porque archivar libera lugar; si se contara antes,
- * un usuario con siete activos no podría cerrar el mes nunca.
-*/
+// El orden importa: primero se resuelven los vencidos y después se cuenta el
+// cupo, porque archivar libera lugar.
 export class ResolverCierreMesUseCase implements IResolverCierreMesUseCase{
 	constructor(
 		@Inject("IPerfilQuery")
@@ -141,11 +135,8 @@ export class ResolverCierreMesUseCase implements IResolverCierreMesUseCase{
 		}
 	}
 
-	/**
-	 * Cada obligatorio vencido necesita exactamente una decisión, y no se
-	 * aceptan decisiones sobre hábitos que no vencieron: así el cliente no
-	 * puede colar el archivado de un hábito cualquiera por esta vía.
-	*/
+	// Cada vencido necesita exactamente una decisión, y ninguna sobre hábitos que
+	// no vencieron: así no se cuela el archivado de un hábito cualquiera.
 	private validarDecisionesCompletas(
 		vencidos : HabitoDocumento[],
 		input : ResolverCierreMesUseCaseInputDTO

@@ -4,13 +4,8 @@ import { AuthServiceInfraEx } from "@/src/auth/infraestructura/clases/excepcione
 import { IIdentidadService } from "@/src/auth/infraestructura/interfaces/servicios/identidad.service.interface"
 import { Injectable } from "@nestjs/common"
 
-/**
- * Identidad falsa para desarrollar la app sin credenciales de Google Cloud.
- *
- * Acepta cualquier cadena como "idToken" y la usa de identificador, así se
- * pueden simular varios usuarios mandando cadenas distintas. Se niega a
- * arrancar con APP_ENV=prod: es la única barrera que impide subirlo por error.
-*/
+// Identidad falsa para desarrollar sin credenciales de Google Cloud. Cualquier
+// cadena sirve de identificador. Se niega a arrancar con APP_ENV=prod.
 @Injectable()
 export class IdentidadDemoService implements IIdentidadService{
 	constructor(){

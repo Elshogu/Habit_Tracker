@@ -38,11 +38,8 @@ export class RegistrosController{
 			private fechasCumplidasQuery : IQuery<FechasCumplidasInput, string[]>
 	){}
 
-	/**
-	 * PUT y no POST: marcar el mismo día dos veces con el mismo valor deja el
-	 * sistema igual. Es la operación idempotente que el teléfono puede
-	 * reintentar sin pensarlo cuando se le cae la señal.
-	*/
+	// PUT y no POST: marcar el mismo día dos veces deja el sistema igual, así el
+	// teléfono puede reintentar sin pensarlo.
 	@Put()
 	async marcar(
 		@UsuarioAutenticado() usuario : UsuarioPeticion,

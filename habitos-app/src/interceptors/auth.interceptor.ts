@@ -20,11 +20,8 @@ type Escucha = () => void;
 
 const escuchas = new Set<Escucha>();
 
-/**
- * El contexto de autenticacion se suscribe aqui para sacar al usuario cuando
- * el refresh token ya no sirve. El interceptor no conoce la navegacion ni el
- * estado de React: solo avisa.
- */
+// El contexto de autenticacion se suscribe aqui para sacar al usuario cuando el
+// refresh ya no sirve. El interceptor no conoce navegacion ni estado: solo avisa.
 export const suscribirSesionExpirada = (escucha: Escucha): (() => void) => {
   escuchas.add(escucha);
 
@@ -77,10 +74,8 @@ const refrescarUnaVez = async (): Promise<string | undefined> => {
   }
 };
 
-/**
- * Peticion con Bearer. Ante un 401 intenta refrescar una sola vez y reintenta;
- * si el refresco tampoco sirve, cierra la sesion.
- */
+// Ante un 401 intenta refrescar una sola vez y reintenta; si tampoco sirve,
+// cierra la sesion.
 export const peticionAutenticada = async <T>(
   endpoint: string,
   options: PeticionOptions = {}

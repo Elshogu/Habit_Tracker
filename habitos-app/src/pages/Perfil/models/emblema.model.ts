@@ -5,11 +5,8 @@ export interface EmblemaDefinicion {
   readonly icono: string;
 }
 
-/**
- * Catalogo de emblemas. El servidor solo guarda el codigo; el nombre y el
- * dibujo son cosa de la interfaz, asi se puede rebautizar un emblema sin
- * migrar nada.
- */
+// El servidor solo guarda el codigo; nombre y dibujo son de la interfaz, asi se
+// rebautiza un emblema sin migrar nada.
 export const EMBLEMAS: readonly EmblemaDefinicion[] = [
   {
     codigo: "racha3",

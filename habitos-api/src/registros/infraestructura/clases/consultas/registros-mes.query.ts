@@ -9,13 +9,8 @@ export interface RegistrosMesInput{
 	readonly mes : string
 }
 
-/**
- * Todos los días marcados de un mes en una sola consulta: la espiral se pinta
- * de golpe y no hace 31 peticiones.
- *
- * El filtro por prefijo funciona porque la fecha es "AAAA-MM-DD" ordenable
- * como texto; el índice (usuarioId, habitoId, fecha) lo resuelve por rango.
-*/
+// El mes entero en una consulta: la espiral se pinta de golpe, no en 31
+// peticiones. El filtro por prefijo funciona porque la fecha es texto ordenable.
 export class RegistrosMesQuery extends MongoConsulta<
 	RegistrosMesInput,
 	RegistroDocumento[],

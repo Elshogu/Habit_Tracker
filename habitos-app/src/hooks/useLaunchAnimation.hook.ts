@@ -21,13 +21,8 @@ const MARCA_DURACION = 450;
 const SALIDA_RETARDO = 1500;
 const SALIDA_DURACION = 420;
 
-/**
- * Animacion de arranque: la espiral del caracol se dibuja sola, aparece el
- * nombre y el velo se disuelve sobre la pantalla que ya estaba montada debajo.
- *
- * Todo corre en el hilo de UI (worklets de Reanimated), asi que el arranque
- * sigue fluido aunque JavaScript este ocupado restaurando la sesion.
- */
+// Todo corre en el hilo de UI (worklets), asi que el arranque sigue fluido
+// aunque JavaScript este ocupado restaurando la sesion.
 export const useLaunchAnimation = (): LaunchAnimation => {
   const progresoTrazo = useSharedValue(0);
   const opacidadMarca = useSharedValue(0);

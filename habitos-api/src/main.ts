@@ -8,10 +8,8 @@ import { NestExpressApplication } from "@nestjs/platform-express"
 
 const LONGITUD_MINIMA_SECRETO = 32
 
-/**
- * Arrancar sin secreto de JWT, o con uno corto, deja la API firmando tokens
- * que cualquiera puede falsificar. Es mejor no levantar el servicio.
-*/
+// Sin secreto de JWT, o con uno corto, la API firma tokens falsificables. Mejor
+// no levantar el servicio.
 function ValidarConfiguracionCritica() : void{
 	if(appConfig.auth.jwtSecret.length < LONGITUD_MINIMA_SECRETO){
 		throw new Error(

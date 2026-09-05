@@ -9,14 +9,8 @@ export interface EmblemasOtorgarInput{
 	readonly codigos : readonly string[]
 }
 
-/**
- * Devuelve sólo los emblemas que de verdad se otorgaron ahora, para que la app
- * anime los nuevos y no vuelva a celebrar los de la semana pasada.
- *
- * El índice único (usuarioId, codigo, habitoId) hace el trabajo: los que ya
- * existían chocan y se descartan con ordered:false, sin necesidad de leer
- * primero.
-*/
+// Devuelve sólo los otorgados ahora, para no volver a celebrar los de la semana
+// pasada. El índice único descarta los repetidos con ordered:false.
 export class EmblemasOtorgarRepository extends MongoRepositorio<
 	EmblemasOtorgarInput,
 	string[],

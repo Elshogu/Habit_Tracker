@@ -9,11 +9,8 @@ export interface UsuarioActualizarMesObligatoriosInput{
 	readonly mesNuevo : string
 }
 
-/**
- * Avanza el mes de los obligatorios. El filtro incluye el mes anterior a
- * propósito: si dos peticiones de cierre llegan juntas, sólo la primera
- * encuentra el documento y la segunda no vuelve a aplicar el cierre.
-*/
+// El filtro incluye el mes anterior a propósito: si dos cierres llegan juntos,
+// sólo el primero encuentra el documento.
 export class UsuarioActualizarMesObligatoriosRepository extends MongoRepositorio<
 	UsuarioActualizarMesObligatoriosInput,
 	boolean,

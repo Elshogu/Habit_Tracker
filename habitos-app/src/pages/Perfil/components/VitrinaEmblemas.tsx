@@ -13,10 +13,8 @@ import {
   VitrinaEmblemas as Vitrina,
 } from "../styled-components";
 
-/**
- * Se muestran todos los emblemas, incluidos los que faltan, apagados: ver el
- * siguiente escalon motiva mas que ver solo lo ya conseguido.
- */
+// Se muestran todos, incluidos los que faltan, apagados: ver el siguiente
+// escalon motiva mas que ver solo lo conseguido.
 export const VitrinaEmblemas = ({
   emblemas,
 }: {

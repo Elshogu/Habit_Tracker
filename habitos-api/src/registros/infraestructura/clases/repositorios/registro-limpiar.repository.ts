@@ -9,7 +9,7 @@ export interface RegistroLimpiarInput{
 	readonly fecha : string
 }
 
-/** Volver a tocar la opción ya marcada deja el cuadrito vacío otra vez. */
+// Volver a tocar la opción ya marcada deja el cuadrito vacío otra vez.
 export class RegistroLimpiarRepository extends MongoRepositorio<
 	RegistroLimpiarInput,
 	void,

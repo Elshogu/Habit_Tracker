@@ -17,13 +17,8 @@ const VACIO: EstadoEspiral = {
   mejorRacha: 0,
 };
 
-/**
- * Los dias marcados de un habito en un mes, con marcado optimista.
- *
- * El cuadrito se pinta en cuanto lo tocas y solo se revierte si el servidor
- * dice que no: esperar la respuesta se sentiria lento en una accion que la
- * gente hace de pasada.
- */
+// Marcado optimista: el cuadrito se pinta al tocarlo y solo se revierte si el
+// servidor dice que no. Esperar se sentiria lento en un gesto de paso.
 export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
   const [datos, setDatos] = useState<EstadoEspiral>(VACIO);
   const [cargando, setCargando] = useState(true);

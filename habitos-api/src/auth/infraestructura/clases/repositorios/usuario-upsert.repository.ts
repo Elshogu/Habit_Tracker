@@ -5,11 +5,8 @@ import { UsuarioDocumento } from "@/shared/infraestructura/clases/dtos/documento
 import { IdentidadDTO } from "@/src/auth/infraestructura/clases/dtos/servicios/identidad.dto"
 import { Collection } from "mongodb"
 
-/**
- * Crea el usuario en su primer login y actualiza nombre/foto en los
- * siguientes. La llave es googleSub, no el correo: Google permite cambiar el
- * correo de una cuenta, pero el sub es permanente.
-*/
+// La llave es googleSub, no el correo: Google permite cambiar el correo de una
+// cuenta, pero el sub es permanente.
 export class UsuarioUpsertRepository extends MongoRepositorio<
 	IdentidadDTO,
 	UsuarioDocumento,

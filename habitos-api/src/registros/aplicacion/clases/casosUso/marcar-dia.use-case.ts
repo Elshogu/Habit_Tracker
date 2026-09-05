@@ -17,12 +17,8 @@ import { EmblemasOtorgarInput } from "@/src/registros/infraestructura/clases/rep
 import { RegistroMarcarInput } from "@/src/registros/infraestructura/clases/repositorios/registro-marcar.repository"
 import { Inject } from "@nestjs/common"
 
-/**
- * El único camino para pintar un cuadrito. Aquí se decide, del lado del
- * servidor, cuánta racha lleva el usuario y qué emblemas gana: si eso se
- * calculara en el teléfono, bastaría con editar la petición para presumir una
- * racha de cien días.
-*/
+// La racha y los emblemas se deciden en el servidor: calcularlos en el teléfono
+// dejaría presumir cien días editando la petición.
 export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 	constructor(
 		@Inject("IHabitoPorIdQuery")

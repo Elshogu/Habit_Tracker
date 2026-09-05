@@ -5,18 +5,9 @@ const FORMATO_MES = /^\d{4}-\d{2}$/
 
 const MILISEGUNDOS_POR_DIA = 86_400_000
 
-/**
- * Las fechas del tracker son días de calendario, no instantes.
- *
- * El teléfono manda "2026-09-02" ya calculado en la zona horaria del usuario:
- * si el servidor derivara el día de un Date en UTC, quien marca a las 23:50 en
- * México vería su palomita caer en el día siguiente.
- *
- * El servidor no puede confiar ciegamente en esa cadena, pero tampoco puede
- * saber la zona del teléfono. La regla es una ventana de un día alrededor de
- * hoy en UTC: cubre las 26 horas de diferencia horaria que existen en el mundo
- * y sigue rechazando el "marco todo diciembre por adelantado".
-*/
+// Días de calendario, no instantes. El teléfono manda el día ya calculado en su
+// zona horaria; el servidor sólo valida una ventana de un día alrededor de hoy
+// en UTC, que cubre las 26 horas de diferencia que existen en el mundo.
 export class FechaHabito{
 	static validarFormato(fecha : string) : void{
 		if(!FORMATO_FECHA.test(fecha)){
@@ -65,7 +56,7 @@ export class FechaHabito{
 		return FechaHabito.aDiaUTC(momento).slice(0, 7)
 	}
 
-	/** Días de un mes "2026-09". Lo usa la espiral y el cálculo de rachas. */
+	// Días de un mes "2026-09". Lo usan la espiral y el cálculo de rachas.
 	static diasDelMes(mes : string) : number{
 		FechaHabito.validarMes(mes)
 
@@ -74,7 +65,7 @@ export class FechaHabito{
 		return new Date(Date.UTC(anio, numeroMes, 0)).getUTCDate()
 	}
 
-	/** "2026-09-02" menos un día -> "2026-09-01". Para recorrer rachas. */
+	// "2026-09-02" menos un día -> "2026-09-01". Para recorrer rachas.
 	static diaAnterior(fecha : string) : string{
 		return FechaHabito.restarDias(fecha, 1)
 	}

@@ -53,11 +53,8 @@ export const usePerfil = () => {
     };
   }, []);
 
-  /**
-   * La foto se recorta a un cuadrado de 256 px y viaja como data URI. No hay
-   * servidor de archivos y no hace falta: un avatar de ese tamano pesa unos
-   * 30 KB, que caben de sobra en el documento del usuario.
-   */
+  // Cuadrado de 256 px como data URI. No hay servidor de archivos ni hace falta:
+  // pesa unos 30 KB, que caben en el documento del usuario.
   const elegirFoto = useCallback(async (): Promise<void> => {
     setError(undefined);
 

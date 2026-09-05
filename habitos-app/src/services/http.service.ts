@@ -17,10 +17,8 @@ export interface ApiErrorBody {
   readonly message: string;
 }
 
-/**
- * La API DIyS contesta los errores de negocio con estado 2xx y un cuerpo
- * {code, message}, asi que revisar response.ok no alcanza para detectarlos.
- */
+// La API contesta los errores de negocio con estado 2xx y un cuerpo
+// {code, message}, asi que response.ok no alcanza para detectarlos.
 export const isApiError = (data: unknown): data is ApiErrorBody =>
   typeof data === "object" &&
   data !== null &&
@@ -63,10 +61,8 @@ const armarUrl = (
   return parametros.length > 0 ? `${base}?${parametros}` : base;
 };
 
-/**
- * Unico punto de salida a la red. Devuelve el dato crudo del backend: darle
- * forma es trabajo de los adapters de cada feature.
- */
+// Unico punto de salida a la red. Devuelve el dato crudo: darle forma es
+// trabajo de los adapters.
 export const peticion = async <T>(
   endpoint: string,
   options: PeticionOptions = {}

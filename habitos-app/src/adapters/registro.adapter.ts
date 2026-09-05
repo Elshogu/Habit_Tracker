@@ -10,10 +10,8 @@ export const registrosMesAdapter = (dto: RegistrosMesDTO): RegistrosMes => ({
   mejorRacha: dto.mejorRacha,
 });
 
-/**
- * De la lista de dias marcados a un mapa fecha -> estado, que es lo que la
- * espiral necesita para pintar cada cuadrito sin recorrer el arreglo 31 veces.
- */
+// De lista a mapa fecha -> estado, que es lo que la espiral necesita para
+// pintar sin recorrer el arreglo 31 veces.
 export const mapaEstadosAdapter = (
   registros: RegistrosMes
 ): ReadonlyMap<string, EstadoDia> =>

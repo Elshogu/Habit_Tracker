@@ -28,11 +28,8 @@ export interface TarjetaVencidoProps {
   readonly onDecidir: (accion: AccionHabitoVencido) => void;
 }
 
-/**
- * Muestra como le fue al habito en el mes que termino antes de pedir la
- * decision: conservarlo o archivarlo se decide con el dato enfrente, no de
- * memoria.
- */
+// Muestra como le fue en el mes que termino antes de pedir la decision:
+// conservar o archivar se decide con el dato enfrente.
 export const TarjetaVencido = ({
   habito,
   decision,

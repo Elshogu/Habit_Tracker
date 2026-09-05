@@ -15,10 +15,8 @@ import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/con
 import { RegistroLimpiarInput } from "@/src/registros/infraestructura/clases/repositorios/registro-limpiar.repository"
 import { Inject } from "@nestjs/common"
 
-/**
- * Los emblemas ya ganados no se quitan al limpiar un día: se ganaron cuando la
- * racha existió. Lo que sí baja es la racha actual que ve la app.
-*/
+// Los emblemas ganados no se quitan al limpiar un día: se ganaron cuando la
+// racha existió. Lo que baja es la racha actual.
 export class LimpiarDiaUseCase implements ILimpiarDiaUseCase{
 	constructor(
 		@Inject("IHabitoPorIdQuery")

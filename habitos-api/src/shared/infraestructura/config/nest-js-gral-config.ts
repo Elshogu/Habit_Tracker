@@ -3,9 +3,7 @@ import { ValidationPipe, VersioningType } from "@nestjs/common"
 import { NestExpressApplication } from "@nestjs/platform-express"
 import helmet from "helmet"
 
-/**
- * Configuración general de la API
-*/
+// Configuración general de la API.
 export function InicializarConfiguracionGeneral(
 	app : NestExpressApplication,
 	prefijoGlobal = "caracol/api",

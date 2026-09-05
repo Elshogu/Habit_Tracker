@@ -1,4 +1,4 @@
-/** Un dia puede estar sin marcar, cumplido (verde) o fallado (rojo). */
+// Un dia puede estar sin marcar, cumplido (verde) o fallado (rojo).
 export type EstadoDia = "vacio" | "cumplido" | "fallado";
 
 export interface DiaMarcado {

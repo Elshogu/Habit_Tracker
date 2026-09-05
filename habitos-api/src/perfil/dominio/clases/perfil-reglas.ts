@@ -21,10 +21,8 @@ export class PerfilReglas{
 		}
 	}
 
-	/**
-	 * Sólo https o data URI de imagen. Aceptar cualquier cadena permitiría
-	 * meter javascript: o un http:// que la app terminaría cargando.
-	*/
+	// Sólo https o data URI de imagen. Cualquier cadena permitiría meter
+	// javascript: o un http:// que la app terminaría cargando.
 	static validarFoto(fotoUrl : string) : void{
 		if(fotoUrl.length === 0){ return }
 

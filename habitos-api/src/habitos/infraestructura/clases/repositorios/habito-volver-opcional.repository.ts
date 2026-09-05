@@ -9,10 +9,8 @@ export interface HabitoVolverOpcionalInput{
 	readonly usuarioId : string
 }
 
-/**
- * Al cerrar el mes, un obligatorio que el usuario decide conservar deja de
- * serlo y pasa a la lista de opcionales, con su historial intacto.
-*/
+// Al cerrar el mes, un obligatorio que se conserva pasa a opcional con su
+// historial intacto.
 export class HabitoVolverOpcionalRepository extends MongoRepositorio<
 	HabitoVolverOpcionalInput,
 	HabitoDocumento | null,

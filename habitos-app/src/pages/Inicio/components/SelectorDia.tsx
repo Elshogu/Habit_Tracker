@@ -32,14 +32,9 @@ export interface SelectorDiaProps {
   readonly onCerrar: () => void;
 }
 
-/**
- * Solo dos opciones, como pide el producto: verde o rojo. La tercera accion no
- * es un tercer estado, es deshacer.
- *
- * No usa <Modal>: en Android eso abre una ventana aparte a la que React Native
- * le impone el velo de contraste de la barra de navegacion, y la barra se veia
- * blanca al abrir la hoja. Ver el comentario de CapaSelector.
- */
+// Verde o rojo; la tercera accion es deshacer, no un tercer estado. No usa
+// <Modal>: en Android abre otra ventana y React Native le fuerza el velo de
+// contraste de la barra. Ver el comentario de CapaSelector.
 export const SelectorDia = ({
   fecha,
   estado,

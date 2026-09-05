@@ -18,17 +18,8 @@ import { AuthController } from "@/src/auth/presentacion/controladores/auth.contr
 import { Module } from "@nestjs/common"
 import { JwtModule } from "@nestjs/jwt"
 
-/**
- * AUTH_PROVEEDOR decide contra qué se verifica la identidad:
- *
- * - "google" : id_token real, firma validada contra las llaves de Google.
- * - "demo"   : identidad ficticia, para desarrollar la app sin credenciales de
- *              Google Cloud. IdentidadDemoService se niega a construirse si
- *              APP_ENV=prod.
- *
- * Sólo cambia la implementación detrás de "IIdentidadService"; el caso de uso,
- * el guard y el controlador no se enteran.
-*/
+// AUTH_PROVEEDOR elige la implementación de IIdentidadService: "google" valida
+// el id_token real; "demo" inventa identidad y se niega a construirse en prod.
 const ES_AUTH_DEMO = appConfig.auth.proveedor === "demo"
 
 @Module({

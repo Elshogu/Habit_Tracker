@@ -7,10 +7,8 @@ import {
 	OBLIGATORIOS_POR_MES
 } from "@/src/habitos/dominio/constantes/habito.consts"
 
-/**
- * Las reglas viven aquí, sin Nest ni Mongo enfrente, para poder probarlas
- * solas y para que ningún caso de uso las reinvente a su manera.
-*/
+// Sin Nest ni Mongo enfrente: se prueban solas y ningún caso de uso las
+// reinventa a su manera.
 export class HabitoReglas{
 	static validarNombre(nombre : string) : void{
 		const limpio = nombre.trim()

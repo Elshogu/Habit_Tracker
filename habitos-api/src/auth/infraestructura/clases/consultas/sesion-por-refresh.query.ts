@@ -3,11 +3,8 @@ import { COLECCIONES } from "@/shared/infraestructura/constantes/colecciones.con
 import { SesionDocumento } from "@/shared/infraestructura/clases/dtos/documentos/sesion.documento"
 import { Collection } from "mongodb"
 
-/**
- * Sólo se usa para el caso feo: la rotación no encontró sesión viva con ese
- * hash. Si el hash sí existe pero está revocado o vencido, es un token
- * reutilizado y hay que revocar todo lo del usuario.
-*/
+// Sólo para el caso feo: si el hash existe pero está revocado o vencido, es un
+// token reutilizado y hay que revocar todo lo del usuario.
 export class SesionPorRefreshQuery extends MongoConsulta<
 	string,
 	SesionDocumento | null,

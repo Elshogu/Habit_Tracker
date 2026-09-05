@@ -13,13 +13,8 @@ import { HabitosObligatoriosMesInput } from "@/src/habitos/infraestructura/clase
 import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
 import { Inject } from "@nestjs/common"
 
-/**
- * ¿Toca preguntar por los obligatorios nuevos?
- *
- * Toca cuando el mes guardado en el usuario ya no es el mes de hoy. Se
- * acompaña del resultado del mes que terminó (cuántos días de cada obligatorio
- * salieron en verde) para que el usuario decida con datos y no de memoria.
-*/
+// Toca preguntar cuando el mes guardado en el usuario ya no es el de hoy. Va
+// con el resultado del mes que terminó para decidir con datos, no de memoria.
 export class EstadoCierreMesUseCase implements IEstadoCierreMesUseCase{
 	constructor(
 		@Inject("IPerfilQuery")

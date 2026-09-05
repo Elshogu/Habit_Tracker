@@ -26,13 +26,8 @@ const ESPIRAL: OpcionesEspiral = {
   anguloInicial: -Math.PI / 2,
 };
 
-/**
- * La concha del caracol se dibuja sola: un unico trazo con strokeDasharray del
- * largo real y el offset animado de ese largo a cero.
- *
- * El velo se queda montado encima de la aplicacion, que ya arranco debajo; asi
- * la primera pantalla no aparece de golpe cuando termina la animacion.
- */
+// La concha se dibuja sola con strokeDasharray del largo real y el offset
+// animado a cero. El velo tapa la app, que ya arranco debajo.
 export const SplashScreen = () => {
   const { isVisible, progresoTrazo, opacidadMarca, opacidadOverlay } =
     useLaunchAnimation();

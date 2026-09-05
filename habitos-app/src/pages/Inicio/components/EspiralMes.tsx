@@ -30,13 +30,8 @@ export interface EspiralMesProps {
   readonly onSeleccionarDia: (fecha: string) => void;
 }
 
-/**
- * El caracol.
- *
- * Los dias del mes se reparten sobre una espiral de Arquimedes que arranca en
- * el centro (dia 1) y sale hacia afuera. La geometria se calcula una vez por
- * mes y la vista solo lee coordenadas ya resueltas.
- */
+// Los dias se reparten sobre una espiral de Arquimedes desde el centro. La
+// geometria se calcula una vez por mes; la vista solo lee coordenadas.
 export const EspiralMes = ({
   mes,
   lado,

@@ -5,11 +5,8 @@ export interface UsuarioPeticion{
 	readonly correo : string
 }
 
-/**
- * Lee lo que dejó el AuthGuard. Es la única fuente válida del usuarioId dentro
- * de un controlador: tomarlo del body o de un query param permitiría que un
- * usuario operara sobre los datos de otro.
-*/
+// Única fuente válida del usuarioId en un controlador. Tomarlo del body o de un
+// query param dejaría operar sobre los datos de otro.
 export const UsuarioAutenticado = createParamDecorator(
 	(_data : unknown, context : ExecutionContext) : UsuarioPeticion => {
 		const request = context.switchToHttp().getRequest()

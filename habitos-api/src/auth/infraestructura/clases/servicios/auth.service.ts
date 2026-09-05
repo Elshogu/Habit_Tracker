@@ -106,11 +106,8 @@ export class AuthService implements IAuthService{
 		return this.ArmarUsuarioLogged(usuario, accessToken, refreshToken)
 	}
 
-	/**
-	 * El hash no abrió ninguna sesión viva. Si además existe en la colección,
-	 * es un token ya rotado que alguien volvió a presentar: se cierran todas
-	 * las sesiones del usuario y tendrá que entrar con Google otra vez.
-	*/
+	// El hash no abrió sesión viva. Si además existe, es un token ya rotado que
+	// alguien volvió a presentar: se cierran todas las sesiones.
 	private async ReaccionarATokenReutilizado(hash : string) : Promise<void>{
 		const sesionVieja = await this.sesionPorRefreshQuery.obtener(hash)
 

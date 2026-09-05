@@ -44,13 +44,8 @@ export interface DiaCuadritoProps {
   readonly onPress: () => void;
 }
 
-/**
- * Un dia del mes.
- *
- * El cuadrito va rotado segun la tangente de la espiral: asi los lados siguen
- * la curva y la figura se lee como una concha y no como cuadros sueltos
- * puestos en circulo.
- */
+// El cuadrito va rotado segun la tangente de la espiral: asi la figura se lee
+// como una concha y no como cuadros sueltos en circulo.
 export const DiaCuadrito = ({
   punto,
   dia,

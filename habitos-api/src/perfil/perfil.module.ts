@@ -8,11 +8,8 @@ import { UsuarioMarcarOnboardingRepository } from "@/src/perfil/infraestructura/
 import { PerfilController } from "@/src/perfil/presentacion/controladores/perfil.controller"
 import { Module } from "@nestjs/common"
 
-/**
- * Esta feature es la dueña de la colección "usuarios" fuera del login: el
- * perfil, la bandera de onboarding y el mes de obligatorios vigente. Habitos y
- * cierreMes la importan en lugar de escribir en usuarios por su cuenta.
-*/
+// Dueña de la colección "usuarios" fuera del login. Habitos y cierreMes la
+// importan en vez de escribir en usuarios por su cuenta.
 @Module({
 	controllers : [ PerfilController ],
 	providers : [

@@ -8,10 +8,8 @@ export interface UsuarioMarcarOnboardingInput{
 	readonly mesObligatoriosVigente : string
 }
 
-/**
- * Cierra el onboarding y fija a qué mes pertenecen los obligatorios recién
- * elegidos. Ese mes es lo que después dispara el cierre de mes.
-*/
+// Fija a qué mes pertenecen los obligatorios recién elegidos. Ese mes es lo que
+// después dispara el cierre.
 export class UsuarioMarcarOnboardingRepository extends MongoRepositorio<
 	UsuarioMarcarOnboardingInput,
 	void,

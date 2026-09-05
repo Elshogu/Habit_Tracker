@@ -8,11 +8,8 @@ export interface HabitoPorIdInput{
 	readonly usuarioId : string
 }
 
-/**
- * El usuarioId va en el filtro, no en una comprobación posterior: si el hábito
- * es de otra persona la consulta devuelve null y el caso de uso ni se entera de
- * que existe.
-*/
+// El usuarioId va en el filtro, no en una comprobación posterior: si el hábito
+// es de otro, la consulta devuelve null y el caso de uso ni se entera.
 export class HabitoPorIdQuery extends MongoConsulta<
 	HabitoPorIdInput,
 	HabitoDocumento | null,

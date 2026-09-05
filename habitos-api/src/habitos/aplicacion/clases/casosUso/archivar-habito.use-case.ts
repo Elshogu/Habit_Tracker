@@ -11,10 +11,7 @@ import { HabitoArchivarInput } from "@/src/habitos/infraestructura/clases/reposi
 import { HabitoPorIdInput } from "@/src/habitos/infraestructura/clases/consultas/habito-por-id.query"
 import { Inject } from "@nestjs/common"
 
-/**
- * Un obligatorio del mes en curso no se puede archivar: para eso está el
- * cierre de mes. Los opcionales sí, cuando el usuario quiera.
-*/
+// Un obligatorio del mes en curso no se archiva: para eso está el cierre de mes.
 export class ArchivarHabitoUseCase implements IArchivarHabitoUseCase{
 	constructor(
 		@Inject("IHabitoPorIdQuery")

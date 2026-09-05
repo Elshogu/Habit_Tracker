@@ -1,17 +1,11 @@
 import { FechaHabito } from "@/shared/dominio/clases/fecha-habito"
 import { EMBLEMAS_POR_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 
-/**
- * Cálculo de racha, puro y sin base de datos enfrente: recibe las fechas
- * cumplidas y devuelve números. Se prueba sin levantar Mongo.
-*/
+// Puro, sin base de datos enfrente: recibe fechas y devuelve números. Se prueba
+// sin levantar Mongo.
 export class Racha{
-	/**
-	 * Días consecutivos cumplidos terminando en `hasta`.
-	 *
-	 * Si `hasta` no está cumplido, se intenta desde el día anterior: alguien
-	 * que aún no marca hoy no debería ver su racha en cero a media mañana.
-	*/
+	// Si `hasta` no está cumplido se intenta desde el día anterior: quien aún no
+	// marca hoy no debería ver su racha en cero a media mañana.
 	static actual(cumplidas : ReadonlySet<string>, hasta : string) : number{
 		let cursor = cumplidas.has(hasta) ? hasta : FechaHabito.diaAnterior(hasta)
 		let total = 0
@@ -24,7 +18,7 @@ export class Racha{
 		return total
 	}
 
-	/** La racha más larga que haya existido dentro de las fechas recibidas. */
+	// La racha más larga que haya existido dentro de las fechas recibidas.
 	static mejor(cumplidas : ReadonlySet<string>) : number{
 		let mejor = 0
 

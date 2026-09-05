@@ -9,10 +9,8 @@ export interface HabitoArchivarInput{
 	readonly usuarioId : string
 }
 
-/**
- * Archivar, nunca borrar: el histórico de registros del hábito sigue contando
- * para las estadísticas y los emblemas ya ganados.
-*/
+// Archivar, nunca borrar: el histórico sigue contando para estadísticas y
+// emblemas ya ganados.
 export class HabitoArchivarRepository extends MongoRepositorio<
 	HabitoArchivarInput,
 	HabitoDocumento | null,

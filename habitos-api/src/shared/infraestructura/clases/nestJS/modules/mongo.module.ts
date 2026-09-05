@@ -8,13 +8,8 @@ const MENSAJE_SIN_URI =
 	"Falta MONGO_URI. Copia .env.example a .env y pon la cadena de conexión de " +
 	"tu cluster de MongoDB Atlas."
 
-/**
- * Ocupa el lugar de DatabaseModule (TypeORM) en la plantilla de web_tickets.
- *
- * Abre un único MongoClient para todo el proceso: el driver ya trae su propio
- * pool de conexiones, así que crear uno por petición sería más lento, no más
- * seguro.
-*/
+// Un único MongoClient para todo el proceso: el driver ya trae su propio pool,
+// así que uno por petición sería más lento, no más seguro.
 @Global()
 @Module({})
 export class MongoModule implements OnApplicationShutdown{

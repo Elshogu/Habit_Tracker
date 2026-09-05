@@ -2,17 +2,9 @@ import Svg, { Circle, Path } from "react-native-svg";
 
 import { habitColors, theme, type HabitColorKey } from "@/styled-components";
 
-/**
- * Iconos propios, trazados a mano en un viewBox de 24.
- *
- * Son de linea y con las mismas terminaciones redondeadas que la espiral, para
- * que todo el producto parezca dibujado por la misma mano en vez de tomado de
- * tres paquetes distintos.
- *
- * El catalogo son habitos comunes: agua, comida, ejercicio, dormir, dientes,
- * ahorro. "planta" y "caracol" no estan en el catalogo del backend pero se
- * quedan aqui porque los usan los emblemas del perfil.
- */
+// Trazados a mano en un viewBox de 24, de linea y con las mismas terminaciones
+// que la espiral. "planta" y "caracol" no estan en el catalogo del backend: los
+// usan los emblemas del perfil.
 const TRAZOS: Readonly<Record<string, readonly string[]>> = {
   agua: ["M12 3C12 3 5 11 5 15a7 7 0 0 0 14 0C19 11 12 3 12 3Z"],
   comida: [

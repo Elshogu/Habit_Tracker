@@ -4,10 +4,7 @@ import { MONGO_DATABASE } from "@/shared/infraestructura/clases/mongo/mongo.toke
 import { Inject } from "@nestjs/common"
 import { Collection, Db, Document } from "mongodb"
 
-/**
- * Base de toda lectura. Equivale a las clases *.query.ts de web_tickets, que
- * ahí ejecutaban SQL contra una vista.
-*/
+// Base de toda lectura contra Mongo.
 export abstract class MongoConsulta<INPUT, OUTPUT, DOC extends Document = Document>
 	implements IQuery<INPUT, OUTPUT>{
 

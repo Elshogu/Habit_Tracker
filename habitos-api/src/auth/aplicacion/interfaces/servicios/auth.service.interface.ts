@@ -1,11 +1,8 @@
 import { UsuarioAutenticadoDTO } from "@/src/auth/aplicacion/clases/dtos/usuario-autenticado.dto"
 import { UsuarioLoggedDTO } from "@/src/auth/aplicacion/clases/dtos/usuario-logged.dto"
 
-/**
- * Contrato de autenticación. Detrás vive AuthGoogleService (producción) o
- * AuthDemoService (desarrollo sin credenciales de Google Cloud); ni el caso de
- * uso, ni el guard, ni el controlador se enteran de cuál está montado.
-*/
+// Detrás vive AuthGoogleService o AuthDemoService. Ni el caso de uso, ni el
+// guard, ni el controlador saben cuál.
 export interface IAuthService{
 	Login(idToken : string, dispositivo : string) : Promise<UsuarioLoggedDTO>
 	Refrescar(refreshToken : string, dispositivo : string) : Promise<UsuarioLoggedDTO>

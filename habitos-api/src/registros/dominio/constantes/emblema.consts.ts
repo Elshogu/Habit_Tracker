@@ -1,10 +1,5 @@
-/**
- * Emblemas por racha. La racha se cuenta en días consecutivos cumplidos del
- * mismo hábito; un día en rojo o sin marcar la corta.
- *
- * Los umbrales bajos existen a propósito: el primer emblema tiene que llegar
- * en la primera semana o la recompensa nunca engancha.
-*/
+// Los umbrales bajos son a propósito: el primer emblema tiene que llegar en la
+// primera semana o la recompensa no engancha.
 export const EMBLEMAS_POR_RACHA = [
 	{ codigo : "racha3", dias : 3 },
 	{ codigo : "racha7", dias : 7 },
@@ -16,9 +11,6 @@ export const EMBLEMAS_POR_RACHA = [
 
 export const EMBLEMA_MES_PERFECTO = "mesPerfecto"
 
-/**
- * Cuántos días hacia atrás se leen para calcular la racha. 140 cubre el
- * emblema más alto (100) con holgura y evita traer el histórico completo en
- * cada toque.
-*/
+// 140 cubre el emblema más alto (100) con holgura y evita traer el histórico
+// completo en cada toque.
 export const DIAS_VENTANA_RACHA = 140

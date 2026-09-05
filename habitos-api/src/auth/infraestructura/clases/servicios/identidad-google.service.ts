@@ -5,14 +5,8 @@ import { IIdentidadService } from "@/src/auth/infraestructura/interfaces/servici
 import { Injectable } from "@nestjs/common"
 import { OAuth2Client } from "google-auth-library"
 
-/**
- * Verificación del id_token de Google.
- *
- * verifyIdToken comprueba la firma contra las llaves públicas de Google (que
- * la librería cachea y rota sola), el emisor, la expiración y que el "aud" sea
- * uno de nuestros client IDs. Sin ese último punto cualquiera podría entrar
- * con un token válido emitido para otra aplicación.
-*/
+// verifyIdToken comprueba firma, emisor, expiración y que el "aud" sea uno de
+// nuestros client IDs. Sin lo último entraría un token emitido para otra app.
 @Injectable()
 export class IdentidadGoogleService implements IIdentidadService{
 	private cliente = new OAuth2Client()
