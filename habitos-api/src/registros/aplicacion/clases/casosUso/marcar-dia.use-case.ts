@@ -5,6 +5,7 @@ import { FechaHabito } from "@/shared/dominio/clases/fecha-habito"
 import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos/habito.documento"
 import { RegistroDocumento } from "@/shared/infraestructura/clases/dtos/documentos/registro.documento"
 import { IMongoRepositorio } from "@/shared/infraestructura/interfaces/mongo/mongo-repositorio.interface"
+import { EstadoHabito } from "@/src/habitos/dominio/enums/habito.enums"
 import { HabitoPorIdInput } from "@/src/habitos/infraestructura/clases/consultas/habito-por-id.query"
 import { MarcarDiaUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/marcarDia/marcar-dia.use-case.input.dto"
 import { MarcarDiaUseCaseOutputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/marcarDia/marcar-dia.use-case.output.dto"
@@ -43,6 +44,14 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 			})
 
 			if(!habito){ throw new RegistroAppEx("El hábito no existe") }
+
+			// Archivar saca al hábito de juego. La consulta de arriba no filtra por
+			// estado porque archivar-habito también la usa, así que el corte va
+			// aquí: sin esto se podían seguir marcando días, y con ellos ganar
+			// emblemas, sobre un hábito que la app ya no muestra.
+			if(habito.estado !== EstadoHabito.ACTIVO){
+				throw new RegistroAppEx("Ese hábito está archivado")
+			}
 
 			await this.registroMarcarRepository.Execute({
 				usuarioId : input.usuarioId,

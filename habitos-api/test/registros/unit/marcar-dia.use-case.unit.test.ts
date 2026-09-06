@@ -2,6 +2,7 @@ import { FechaHabito } from "@/shared/dominio/clases/fecha-habito"
 import { MarcarDiaUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/marcarDia/marcar-dia.use-case.input.dto"
 import { RegistroAppEx } from "@/src/registros/aplicacion/clases/excepciones/registro.app.ex"
 import { MarcarDiaUseCase } from "@/src/registros/aplicacion/clases/casosUso/marcar-dia.use-case"
+import { EstadoHabito } from "@/src/habitos/dominio/enums/habito.enums"
 
 const USUARIO_ID = "6650000000000000000000a1"
 const HABITO_ID = "6650000000000000000000b2"
@@ -12,7 +13,9 @@ const armarCasoUso = (opciones : {
 } = {}) => {
 	// "habito" in opciones y no ?? : la prueba del hábito ajeno pasa null a
 	// propósito, y ?? lo sustituiría por el hábito por defecto.
-	const habito = "habito" in opciones ? opciones.habito : { _id : HABITO_ID }
+	const habito = "habito" in opciones
+		? opciones.habito
+		: { _id : HABITO_ID, estado : EstadoHabito.ACTIVO }
 	const habitoPorIdQuery = { obtener : jest.fn().mockResolvedValue(habito) }
 	const registroMarcarRepository = { Execute : jest.fn().mockResolvedValue({}) }
 	const fechasCumplidasQuery = { obtener : jest.fn().mockResolvedValue(opciones.cumplidas ?? []) }
@@ -79,5 +82,22 @@ describe("MarcarDiaUseCase", () => {
 
 		expect(emblemasOtorgarRepository.Execute).not.toHaveBeenCalled()
 		expect(salida.emblemasNuevos).toEqual([])
+	})
+})
+
+describe("MarcarDiaUseCase con un hábito archivado", () => {
+	it("no deja marcar: archivar saca al hábito de juego", async () => {
+		const { casoUso, registroMarcarRepository } = armarCasoUso({
+			habito : { _id : HABITO_ID, estado : EstadoHabito.ARCHIVADO }
+		})
+
+		await expect(
+			casoUso.execute(
+				new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, FechaHabito.aDiaUTC(), true)
+			)
+		).rejects.toBeInstanceOf(RegistroAppEx)
+
+		// Lo que importa: no llegó a escribirse ninguna marca.
+		expect(registroMarcarRepository.Execute).not.toHaveBeenCalled()
 	})
 })
