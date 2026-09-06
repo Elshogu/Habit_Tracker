@@ -1,5 +1,10 @@
+import { memo, useCallback, useEffect } from "react";
 import { Pressable } from "react-native";
-import { useAnimatedStyle, withSpring } from "react-native-reanimated";
+import {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 
 import { colorDeHabito, IconoHabito } from "@/components";
 import type { Habito } from "@/models";
@@ -13,23 +18,35 @@ import {
   ChipTexto,
 } from "../styled-components";
 
-const ChipHabito = ({
+const ChipHabitoBase = ({
   habito,
+  indice,
   activo,
   onPress,
 }: {
   habito: Habito;
+  indice: number;
   activo: boolean;
-  onPress: () => void;
+  onPress: (indice: number) => void;
 }) => {
   const tono = colorDeHabito(habito.color);
 
+  const pulsar = useCallback(() => onPress(indice), [onPress, indice]);
+
+  // El muelle se lanza al cambiar de activo, no dentro del estilo: ahi se
+  // relanzaba cada vez que el worklet se reevaluaba.
+  const escala = useSharedValue(activo ? 1 : 0.96);
+
+  useEffect(() => {
+    escala.value = withSpring(activo ? 1 : 0.96, { damping: 15 });
+  }, [activo, escala]);
+
   const estilo = useAnimatedStyle(() => ({
-    transform: [{ scale: withSpring(activo ? 1 : 0.96, { damping: 15 }) }],
+    transform: [{ scale: escala.value }],
   }));
 
   return (
-    <Pressable onPress={onPress}>
+    <Pressable onPress={pulsar}>
       <Chip activo={activo} tono={tono} style={estilo}>
         <IconoHabito
           nombre={habito.icono}
@@ -42,6 +59,8 @@ const ChipHabito = ({
     </Pressable>
   );
 };
+
+const ChipHabito = memo(ChipHabitoBase);
 
 export interface CarruselHabitosProps {
   readonly habitos: readonly Habito[];
@@ -60,8 +79,9 @@ export const CarruselHabitos = ({
         <ChipHabito
           key={habito.id}
           habito={habito}
+          indice={indice}
           activo={indice === indiceActivo}
-          onPress={() => onSeleccionar(indice)}
+          onPress={onSeleccionar}
         />
       ))}
     </CarruselContenido>

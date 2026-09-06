@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as Haptics from "expo-haptics";
 
 import { mapaEstadosAdapter, registrosMesAdapter } from "@/adapters";
@@ -17,9 +17,17 @@ const VACIO: EstadoEspiral = {
   mejorRacha: 0,
 };
 
+const claveDe = (habitoId: string, mes: string): string => `${habitoId}|${mes}`;
+
 // Marcado optimista: el cuadrito se pinta al tocarlo y solo se revierte si el
 // servidor dice que no. Esperar se sentiria lento en un gesto de paso.
+//
+// Lo ya visto se guarda en un ref y se pinta de inmediato al volver, mientras
+// la peticion revalida por detras. Sin esto, cambiar de habito dejaba la
+// espiral en blanco durante toda la ida y vuelta a la red.
 export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
+  const cache = useRef(new Map<string, EstadoEspiral>());
+
   const [datos, setDatos] = useState<EstadoEspiral>(VACIO);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | undefined>(undefined);
@@ -33,12 +41,15 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
       return;
     }
 
+    const clave = claveDe(habitoId, mes);
+    const guardado = cache.current.get(clave);
     let activo = true;
 
-    const cargar = async (): Promise<void> => {
-      setCargando(true);
-      setError(undefined);
+    setDatos(guardado ?? VACIO);
+    setCargando(!guardado);
+    setError(undefined);
 
+    const cargar = async (): Promise<void> => {
       try {
         const registros = registrosMesAdapter(
           await obtenerRegistrosMes(habitoId, mes)
@@ -48,13 +59,18 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
           return;
         }
 
-        setDatos({
+        const fresco: EstadoEspiral = {
           estados: mapaEstadosAdapter(registros),
           rachaActual: registros.rachaActual,
           mejorRacha: registros.mejorRacha,
-        });
+        };
+
+        cache.current.set(clave, fresco);
+        setDatos(fresco);
       } catch (fallo) {
-        if (activo) {
+        // Con algo guardado se deja lo viejo en pantalla: es mejor que un
+        // error sobre una espiral vacia.
+        if (activo && !guardado) {
           setError(
             fallo instanceof Error ? fallo.message : "No se pudo cargar el mes"
           );
@@ -73,8 +89,16 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
     };
   }, [habitoId, mes]);
 
+  // Escribe en el estado y en lo guardado a la vez, y no depende de `datos`:
+  // asi `marcar` y `limpiar` no se recrean en cada marca.
   const aplicarEstado = useCallback(
     (fecha: string, estado: EstadoDia | undefined) => {
+      if (!habitoId) {
+        return;
+      }
+
+      const clave = claveDe(habitoId, mes);
+
       setDatos((previo) => {
         const estados = new Map(previo.estados);
 
@@ -84,10 +108,37 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
           estados.delete(fecha);
         }
 
-        return { ...previo, estados };
+        const siguiente = { ...previo, estados };
+
+        cache.current.set(clave, siguiente);
+
+        return siguiente;
       });
     },
-    []
+    [habitoId, mes]
+  );
+
+  const fijarRachas = useCallback(
+    (rachaActual: number, mejorRacha?: number) => {
+      if (!habitoId) {
+        return;
+      }
+
+      const clave = claveDe(habitoId, mes);
+
+      setDatos((previo) => {
+        const siguiente = {
+          ...previo,
+          rachaActual,
+          mejorRacha: mejorRacha ?? previo.mejorRacha,
+        };
+
+        cache.current.set(clave, siguiente);
+
+        return siguiente;
+      });
+    },
+    [habitoId, mes]
   );
 
   const marcar = useCallback(
@@ -96,7 +147,9 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
         return;
       }
 
-      const anterior = datos.estados.get(fecha);
+      const anterior = cache.current
+        .get(claveDe(habitoId, mes))
+        ?.estados.get(fecha);
 
       aplicarEstado(fecha, cumplido ? "cumplido" : "fallado");
       void Haptics.impactAsync(
@@ -108,11 +161,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
       try {
         const resultado = await marcarDia(habitoId, fecha, cumplido);
 
-        setDatos((previo) => ({
-          ...previo,
-          rachaActual: resultado.rachaActual,
-          mejorRacha: resultado.mejorRacha,
-        }));
+        fijarRachas(resultado.rachaActual, resultado.mejorRacha);
 
         if (resultado.emblemasNuevos.length > 0) {
           setEmblemasNuevos(resultado.emblemasNuevos);
@@ -125,7 +174,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
         );
       }
     },
-    [habitoId, datos.estados, aplicarEstado]
+    [habitoId, mes, aplicarEstado, fijarRachas]
   );
 
   const limpiar = useCallback(
@@ -134,14 +183,16 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
         return;
       }
 
-      const anterior = datos.estados.get(fecha);
+      const anterior = cache.current
+        .get(claveDe(habitoId, mes))
+        ?.estados.get(fecha);
 
       aplicarEstado(fecha, undefined);
 
       try {
         const resultado = await limpiarDia(habitoId, fecha);
 
-        setDatos((previo) => ({ ...previo, rachaActual: resultado.rachaActual }));
+        fijarRachas(resultado.rachaActual);
       } catch (fallo) {
         aplicarEstado(fecha, anterior);
         setError(
@@ -149,8 +200,15 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
         );
       }
     },
-    [habitoId, datos.estados, aplicarEstado]
+    [habitoId, mes, aplicarEstado, fijarRachas]
   );
+
+  // Los habitos cambiaron fuera de esta pantalla: lo guardado ya no vale.
+  const invalidar = useCallback(() => {
+    cache.current.clear();
+  }, []);
+
+  const limpiarEmblemas = useCallback(() => setEmblemasNuevos([]), []);
 
   return {
     estados: datos.estados,
@@ -159,7 +217,8 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
     cargando,
     error,
     emblemasNuevos,
-    limpiarEmblemas: () => setEmblemasNuevos([]),
+    limpiarEmblemas,
+    invalidar,
     marcar,
     limpiar,
   };

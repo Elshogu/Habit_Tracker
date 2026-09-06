@@ -62,6 +62,29 @@ export const EspiralMes = ({
 
   const camino = useMemo(() => caminoEspiral(opciones), [opciones]);
 
+  // fecha, tamano y las banderas del dia no dependen del habito ni de las
+  // marcas: se calculan una vez por mes en vez de 31 veces por render.
+  const celdas = useMemo(
+    () =>
+      puntos.map((punto, indice) => {
+        const dia = indice + 1;
+        const fecha = armarFecha(mes, dia);
+
+        return {
+          punto,
+          dia,
+          fecha,
+          // El cuadrito crece con el radio: los ultimos dias quedan mas
+          // afuera, donde hay mas espacio para el dedo.
+          tamano:
+            lado * 0.072 + (punto.radio / opciones.radioFinal) * lado * 0.03,
+          esHoy: esHoy(fecha),
+          esFuturo: esFutura(fecha),
+        };
+      }),
+    [puntos, mes, lado, opciones.radioFinal]
+  );
+
   return (
     <View style={{ width: lado, height: lado }}>
       <Svg width={lado} height={lado} style={{ position: "absolute" }}>
@@ -89,27 +112,20 @@ export const EspiralMes = ({
         </EspiralCentroEtiqueta>
       </EspiralCentro>
 
-      {puntos.map((punto, indice) => {
-        const dia = indice + 1;
-        const fecha = armarFecha(mes, dia);
-        // El cuadrito crece con el radio: los ultimos dias del mes quedan mas
-        // afuera, donde hay mas espacio para el dedo.
-        const tamano = lado * 0.072 + (punto.radio / opciones.radioFinal) * lado * 0.03;
-
-        return (
-          <DiaCuadrito
-            key={fecha}
-            punto={punto}
-            dia={dia}
-            estado={estados.get(fecha) ?? "vacio"}
-            tamano={tamano}
-            esHoy={esHoy(fecha)}
-            esFuturo={esFutura(fecha)}
-            indice={indice}
-            onPress={() => onSeleccionarDia(fecha)}
-          />
-        );
-      })}
+      {celdas.map((celda) => (
+        <DiaCuadrito
+          key={celda.fecha}
+          punto={celda.punto}
+          dia={celda.dia}
+          fecha={celda.fecha}
+          estado={estados.get(celda.fecha) ?? "vacio"}
+          tamano={celda.tamano}
+          esHoy={celda.esHoy}
+          esFuturo={celda.esFuturo}
+          indice={celda.dia - 1}
+          onPress={onSeleccionarDia}
+        />
+      ))}
     </View>
   );
 };

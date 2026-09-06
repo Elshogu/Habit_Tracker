@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { memo, useCallback, useEffect } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import Animated, {
   Easing,
@@ -40,22 +40,26 @@ export interface DiaCuadritoProps {
   readonly tamano: number;
   readonly esHoy: boolean;
   readonly esFuturo: boolean;
+  readonly fecha: string;
   readonly indice: number;
-  readonly onPress: () => void;
+  readonly onPress: (fecha: string) => void;
 }
 
 // El cuadrito va rotado segun la tangente de la espiral: asi la figura se lee
 // como una concha y no como cuadros sueltos en circulo.
-export const DiaCuadrito = ({
+const DiaCuadritoBase = ({
   punto,
   dia,
   estado,
   tamano,
   esHoy,
   esFuturo,
+  fecha,
   indice,
   onPress,
 }: DiaCuadritoProps) => {
+  const pulsar = useCallback(() => onPress(fecha), [onPress, fecha]);
+
   const color = useSharedValue(ORDEN_ESTADOS[estado]);
   const escala = useSharedValue(0);
   const pulso = useSharedValue(0);
@@ -63,7 +67,7 @@ export const DiaCuadrito = ({
   // Entrada escalonada: la espiral se arma desde el centro hacia afuera.
   useEffect(() => {
     escala.value = withDelay(
-      indice * 18,
+      Math.min(indice * 10, 260),
       withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) })
     );
   }, [escala, indice]);
@@ -115,7 +119,7 @@ export const DiaCuadrito = ({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={pulsar}
       disabled={esFuturo}
       accessibilityRole="button"
       accessibilityLabel={`Dia ${dia}`}
@@ -171,3 +175,7 @@ export const DiaCuadrito = ({
     </Pressable>
   );
 };
+
+// Son 31 en pantalla y el padre se vuelve a renderizar en cada marca. Sin
+// memo, cambiar un cuadrito repintaba los 31.
+export const DiaCuadrito = memo(DiaCuadritoBase);

@@ -78,6 +78,7 @@ export const InicioView = () => {
     error: errorMes,
     emblemasNuevos,
     limpiarEmblemas,
+    invalidar,
   } = useEspiralMes(habitoActivo?.id, mes);
 
   const lado = useMemo(() => Math.min(width - 32, 380), [width]);
@@ -96,8 +97,9 @@ export const InicioView = () => {
       }
 
       setFrase((previa) => fraseAlAzar(previa));
+      invalidar();
       void recargar();
-    }, [recargar])
+    }, [recargar, invalidar])
   );
 
   const cambiarHabito = useCallback(
@@ -203,8 +205,12 @@ export const InicioView = () => {
 
           {habitoActivo ? (
             <GestureDetector gesture={gesto}>
+              {/* La clave lleva solo el mes. Al cambiar de habito los
+                  cuadritos siguen montados y solo transicionan de color;
+                  incluir el id remontaba los 31 y con ellos sus animaciones
+                  de entrada. */}
               <EspiralContenedor
-                key={`${habitoActivo.id}-${mes}`}
+                key={mes}
                 entering={FadeIn.duration(240)}
               >
                 <EspiralMes
