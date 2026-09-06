@@ -72,9 +72,14 @@ commit del tema principal, y se avisa en la conversación de qué se coló.
 
 ## 6. Fechas
 
-Cuando se suben varios commits de una tanda, se reparten en fechas y horas
-distintas, con progresión creíble. Nunca dos con la misma marca de tiempo, y
-nunca por delante de la fecha real.
+**No se tocan.** Cada commit se queda con la fecha y la hora reales del momento
+en que se hizo.
+
+Nada de `GIT_AUTHOR_DATE` ni `GIT_COMMITTER_DATE` por iniciativa propia: el
+historial tiene que reflejar cuándo pasaron las cosas de verdad.
+
+Solo se reparten en fechas distintas si se pide expresamente y para esa tanda
+concreta.
 
 ## 7. Subida
 
