@@ -272,6 +272,127 @@ Cada una costó tiempo o causó un fallo:
 
 ---
 
+# Probar en otro dispositivo o en otra red
+
+Todo esto hay que rehacerlo al cambiar de máquina, de teléfono o de wifi. Es la
+causa número uno de "no conecta".
+
+## 1. Los `.env` no están en git
+
+Están en `.gitignore` a propósito, así que en una máquina nueva no existen. Hay
+que crearlos a mano copiando los `.env.example` y rellenando los valores.
+
+`habitos-api/.env` necesita: `APP_ENV`, `APP_PORT`, `APP_CORS_ORIGENES`,
+`MONGO_URI`, `MONGO_DATABASE`, `MONGO_TIMEOUT_MS`, `AUTH_PROVEEDOR`,
+`AUTH_JWT_SECRET`, `AUTH_JWT_MINUTOS_VIGENCIA`, `AUTH_REFRESH_DIAS_VIGENCIA`,
+`GOOGLE_CLIENT_IDS`, `RATE_LIMIT_TTL_MS`, `RATE_LIMIT_MAX`,
+`RATE_LIMIT_AUTH_MAX`.
+
+`habitos-app/.env` necesita: `EXPO_PUBLIC_CARACOL_API_URL`,
+`EXPO_PUBLIC_GOOGLE_CLIENT_ID_WEB`, `EXPO_PUBLIC_GOOGLE_CLIENT_ID_ANDROID`,
+`EXPO_PUBLIC_GOOGLE_CLIENT_ID_IOS`.
+
+Comprobar que quedaron bien, sin imprimir secretos:
+
+```bash
+cd habitos-api && npm run diagnostico
+```
+
+## 2. La IP de la API
+
+Es lo que más se olvida. `EXPO_PUBLIC_CARACOL_API_URL` lleva la IP de la máquina
+en la red local, **no** `localhost`: el teléfono no comparte el localhost del
+ordenador.
+
+```
+EXPO_PUBLIC_CARACOL_API_URL=http://<IP-DE-TU-MAQUINA>:5001/caracol/api/v1
+```
+
+Sacar la IP en Windows:
+
+```powershell
+Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -ne '127.0.0.1' }
+```
+
+Esa IP **cambia al reconectarse al router o al cambiar de wifi**. Si la app deja
+de conectar de golpe, es lo primero que hay que mirar.
+
+Después de tocar este archivo hay que reiniciar Metro con `--clear`: las
+variables `EXPO_PUBLIC_*` se hornean dentro del bundle y no se releen solas.
+
+```bash
+cd habitos-app && npm start -- --clear
+```
+
+## 3. El cortafuegos de la máquina nueva
+
+Windows bloquea las conexiones entrantes cuando la red está marcada como
+**pública**, que es lo que hace por defecto con una wifi desconocida. El
+teléfono no alcanzará ni la API ni Metro.
+
+En PowerShell **como administrador**:
+
+```powershell
+Set-NetConnectionProfile -InterfaceAlias Ethernet -NetworkCategory Private
+New-NetFirewallRule -DisplayName "Caracol API 5001" -Direction Inbound -Protocol TCP -LocalPort 5001 -Action Allow -Profile Private
+New-NetFirewallRule -DisplayName "Expo Metro 8081" -Direction Inbound -Protocol TCP -LocalPort 8081 -Action Allow -Profile Private
+```
+
+Cambiar `Ethernet` por el nombre real del adaptador si es wifi.
+
+## 4. La lista de IPs de MongoDB Atlas
+
+Atlas sólo acepta conexiones desde IPs autorizadas. Una red nueva significa una
+IP pública nueva, y el síntoma es un timeout al arrancar la API, no un error de
+credenciales.
+
+En Atlas: *Network Access* → *Add IP Address* → *Add Current IP Address*.
+
+Si el error dice `bad auth : Authentication failed` **no es esto**: eso es
+usuario o contraseña mal en `MONGO_URI`.
+
+## 5. El teléfono y el APK
+
+El dispositivo tiene que estar en **la misma red** que la máquina. Datos móviles
+no sirven: la IP local no es alcanzable desde fuera.
+
+Hay módulos nativos en juego (`expo-clipboard`, `expo-notifications`), así que
+un teléfono nuevo necesita el APK del development build, no Expo Go:
+
+```bash
+cd habitos-app && npx eas-cli@latest build --profile development --platform android
+```
+
+El APK se instala escaneando el QR de la página de EAS. Después se abre la app
+**Caracol**, no Expo Go, y desde ahí se conecta a Metro.
+
+## 6. Google, sólo si cambia el keystore
+
+Si se compila con EAS el keystore es el mismo siempre, así que **no hay que
+tocar nada** en Google Cloud aunque cambie la máquina.
+
+Sólo hace falta volver a registrar la huella SHA-1 si se compila en local con
+`npx expo run:android`, porque ahí se usa el keystore de depuración de esa
+máquina, que es distinto. La huella se saca así:
+
+```bash
+npx eas-cli@latest credentials --platform android
+```
+
+Y se pega en Google Cloud Console, en el client ID de Android, junto con el
+paquete `com.karel.caracol`.
+
+## Orden para diagnosticar cuando no conecta
+
+1. ¿La API responde en la propia máquina? `curl http://127.0.0.1:5001/caracol/api/v1/habitos/catalogo`
+2. ¿Responde por la IP de red? Mismo `curl` cambiando `127.0.0.1` por la IP.
+   Si aquí falla, es el cortafuegos.
+3. ¿La IP del `.env` de la app coincide con la real?
+4. ¿Se reinició Metro con `--clear` después de cambiarla?
+5. ¿El teléfono está en la misma wifi?
+
+---
+
 # Prompt para retomar en otra sesión
 
 Copiar tal cual al empezar un chat nuevo:
@@ -288,7 +409,8 @@ Antes de escribir una sola línea, lee y entiende:
    semántico, autoría únicamente de elshogu sin coautores ni firmas, y no se
    tocan las fechas.
 3. ROADMAP.md — este archivo: lo que falta, cómo se está trabajando, las
-   trampas concretas de este código y el prompt de revisión de seguridad.
+   trampas concretas de este código, qué cambiar para probar en otra máquina o
+   en otra red, y el prompt de revisión de seguridad.
 4. habitos-api/src/shared/ — las clases base de Mongo y la configuración, que
    es donde se ve el patrón que sigue todo lo demás.
 5. Una rebanada vertical completa de la API, por ejemplo habitos-api/src/amigos/
@@ -313,6 +435,11 @@ Método de trabajo esperado:
 Cuando termines una funcionalidad: pasa el prompt de revisión de seguridad que
 está en ROADMAP.md, actualiza la tabla de estado de ese mismo archivo, haz el
 commit siguiendo COMMITS.md y súbelo.
+
+Si algo deja de conectar entre el teléfono y la API, no improvises: sigue el
+apartado "Probar en otro dispositivo o en otra red" de ROADMAP.md, que tiene
+el orden exacto para diagnosticarlo. La causa casi siempre es la IP del .env,
+el cortafuegos o la lista de IPs de Atlas.
 
 Empieza diciéndome qué entendiste y cuál es el siguiente punto pendiente del
 roadmap, sin escribir código todavía.
