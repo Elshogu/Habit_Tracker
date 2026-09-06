@@ -1,7 +1,8 @@
 import { AmistadDocumento } from "@/shared/infraestructura/clases/dtos/documentos/amistad.documento"
 import { MongoConsulta } from "@/shared/infraestructura/clases/mongo/mongo-consulta"
 import { COLECCIONES } from "@/shared/infraestructura/constantes/colecciones.consts"
-import { Collection, ObjectId } from "mongodb"
+import { ParAmistad } from "@/src/amigos/dominio/clases/par-amistad"
+import { Collection } from "mongodb"
 
 export interface AmistadEntreInput{
 	readonly unoId : string
@@ -24,9 +25,7 @@ export class AmistadEntreQuery extends MongoConsulta<
 		input : AmistadEntreInput
 	) : Promise<AmistadDocumento | null>{
 		return await coleccion.findOne({
-			participantes : {
-				$all : [ new ObjectId(input.unoId), new ObjectId(input.otroId) ]
-			}
+			par : ParAmistad.de(input.unoId, input.otroId)
 		})
 	}
 }

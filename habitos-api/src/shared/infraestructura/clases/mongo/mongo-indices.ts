@@ -1,5 +1,5 @@
 import { COLECCIONES } from "@/shared/infraestructura/constantes/colecciones.consts"
-import { Db } from "mongodb"
+import { Db, ObjectId } from "mongodb"
 
 // Parte del contrato de datos, no una optimización: el compuesto de `registros`
 // es lo que hace idempotente el upsert, `usuarios.googleSub` impide cuentas
@@ -38,12 +38,36 @@ export const CrearIndices = async (db : Db) : Promise<void> => {
 		}
 	])
 
+	// El único vivía sobre el arreglo participantes, que Mongo indexa como
+	// multikey: exigía que cada usuario estuviera en una sola amistad y el
+	// segundo amigo fallaba con E11000. Se cambia por uno sobre el par escalar.
+	await db.collection(COLECCIONES.AMISTADES)
+		.dropIndex("amistades_participantes_unico")
+		.catch(() => undefined)
+
+	// Las filas creadas antes del cambio no traen `par`. Se rellena aquí, antes
+	// de crear el único, o esas filas chocarían todas contra el mismo null.
+	const sinPar = await db.collection(COLECCIONES.AMISTADES)
+		.find({ par : { $exists : false } })
+		.toArray()
+
+	for(const amistad of sinPar){
+		await db.collection(COLECCIONES.AMISTADES).updateOne(
+			{ _id : amistad._id },
+			{
+				$set : {
+					par : (amistad.participantes as ObjectId[])
+						.map(id => id.toHexString())
+						.sort((uno, otro) => uno.localeCompare(otro))
+						.join("|")
+				}
+			}
+		)
+	}
+
 	await db.collection(COLECCIONES.AMISTADES).createIndexes([
-		{
-			key : { participantes : 1 },
-			name : "amistades_participantes_unico",
-			unique : true
-		},
+		{ key : { par : 1 }, name : "amistades_par_unico", unique : true },
+		{ key : { participantes : 1, estado : 1 }, name : "amistades_participantes_estado" },
 		{ key : { destinatarioId : 1, estado : 1 }, name : "amistades_destinatario_estado" }
 	])
 
