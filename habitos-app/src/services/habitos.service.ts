@@ -46,6 +46,14 @@ export const actualizarHabito = (
     body: habito,
   });
 
+export const obtenerHabitosArchivados = (): Promise<HabitoDTO[]> =>
+  peticionAutenticada<HabitoDTO[]>("habitos/archivados");
+
+export const restaurarHabito = (habitoId: string): Promise<HabitoDTO> =>
+  peticionAutenticada<HabitoDTO>(`habitos/${habitoId}/restaurar`, {
+    metodo: "POST",
+  });
+
 export const archivarHabito = (habitoId: string): Promise<unknown> =>
   peticionAutenticada<unknown>(`habitos/${habitoId}/archivar`, {
     metodo: "POST",

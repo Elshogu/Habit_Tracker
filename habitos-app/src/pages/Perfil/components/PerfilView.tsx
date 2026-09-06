@@ -15,6 +15,7 @@ import {
   BotonPrincipalTexto,
   BotonSecundario,
   BotonSecundarioTexto,
+  BotonTexto,
   BotonTextoEtiqueta,
   CampoTexto,
   Contenido,
@@ -214,6 +215,41 @@ export const PerfilView = () => {
                 agregar otro.
               </Subtitulo>
             )}
+
+            <Separador alto={20} />
+
+            <BotonTexto onPress={() => void gestion.alternarArchivados()}>
+              <BotonTextoEtiqueta>
+                {gestion.verArchivados
+                  ? "Ocultar archivados"
+                  : "Ver habitos archivados"}
+              </BotonTextoEtiqueta>
+            </BotonTexto>
+
+            {gestion.verArchivados ? (
+              gestion.archivados.length === 0 ? (
+                <Subtitulo>Todavia no has archivado ningun habito.</Subtitulo>
+              ) : (
+                gestion.archivados.map((habito) => (
+                  <HabitoFila key={habito.id}>
+                    <IconoHabito
+                      nombre={habito.icono}
+                      color={theme.colors.textMuted}
+                      tamano={22}
+                    />
+                    <HabitoNombre>{habito.nombre}</HabitoNombre>
+
+                    {habito.privado ? (
+                      <HabitoInsignia>privado</HabitoInsignia>
+                    ) : null}
+
+                    <Pressable onPress={() => void gestion.restaurar(habito.id)}>
+                      <BotonTextoEtiqueta>Restaurar</BotonTextoEtiqueta>
+                    </Pressable>
+                  </HabitoFila>
+                ))
+              )
+            ) : null}
 
             <Separador alto={40} />
           </PerfilBloque>

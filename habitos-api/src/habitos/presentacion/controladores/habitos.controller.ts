@@ -10,6 +10,8 @@ import { CompletarOnboardingUseCaseInputDTO } from "@/src/habitos/aplicacion/cla
 import { CrearHabitoUseCaseInputDTO } from "@/src/habitos/aplicacion/clases/dtos/casosUso/crearHabito/crear-habito.use-case.input.dto"
 import { HabitoDTO } from "@/src/habitos/aplicacion/clases/dtos/habito.dto"
 import { IActualizarHabitoUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/actualizar-habito.use-case.interface"
+import { IRestaurarHabitoUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/restaurar-habito.use-case.interface"
+import { RestaurarHabitoUseCaseInputDTO } from "@/src/habitos/aplicacion/clases/dtos/casosUso/restaurarHabito/restaurar-habito.use-case.input.dto"
 import { IArchivarHabitoUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/archivar-habito.use-case.interface"
 import { ICompletarOnboardingUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/completar-onboarding.use-case.interface"
 import { ICrearHabitoUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/crear-habito.use-case.interface"
@@ -40,7 +42,11 @@ export class HabitosController{
 		@Inject("IArchivarHabitoUseCase")
 			private archivarHabitoUseCase : IArchivarHabitoUseCase,
 		@Inject("IHabitosActivosQuery")
-			private habitosActivosQuery : IQuery<string, HabitoDocumento[]>
+			private habitosActivosQuery : IQuery<string, HabitoDocumento[]>,
+		@Inject("IHabitosArchivadosQuery")
+			private habitosArchivadosQuery : IQuery<string, HabitoDocumento[]>,
+		@Inject("IRestaurarHabitoUseCase")
+			private restaurarHabitoUseCase : IRestaurarHabitoUseCase
 	){}
 
 	private aResponse(habito : HabitoDTO) : HabitoResponseDTO{
@@ -76,6 +82,43 @@ export class HabitosController{
 			return documentos
 				.map(documento => HabitoDTO.desdeDocumento(documento))
 				.map(habito => this.aResponse(habito))
+		}catch(error){
+			return StatusServer.getStatus(
+				StatusServer.INVALID,
+				error instanceof Error ? error.message : error
+			)
+		}
+	}
+
+	@Get("archivados")
+	async obtenerArchivados(
+		@UsuarioAutenticado() usuario : UsuarioPeticion
+	) : Promise<HabitoResponseDTO[] | ErrorDTOResponse>{
+		try{
+			const documentos = await this.habitosArchivadosQuery.obtener(usuario.usuarioId)
+
+			return documentos
+				.map(documento => HabitoDTO.desdeDocumento(documento))
+				.map(habito => this.aResponse(habito))
+		}catch(error){
+			return StatusServer.getStatus(
+				StatusServer.INVALID,
+				error instanceof Error ? error.message : error
+			)
+		}
+	}
+
+	@Post(":habitoId/restaurar")
+	async restaurar(
+		@UsuarioAutenticado() usuario : UsuarioPeticion,
+		@Param("habitoId") habitoId : string
+	) : Promise<HabitoResponseDTO | ErrorDTOResponse>{
+		try{
+			const salida = await this.restaurarHabitoUseCase.execute(
+				new RestaurarHabitoUseCaseInputDTO(usuario.usuarioId, habitoId)
+			)
+
+			return this.aResponse(salida.habito)
 		}catch(error){
 			return StatusServer.getStatus(
 				StatusServer.INVALID,

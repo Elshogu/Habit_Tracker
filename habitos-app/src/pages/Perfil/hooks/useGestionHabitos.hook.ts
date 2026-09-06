@@ -8,6 +8,8 @@ import {
   crearHabito,
   obtenerCatalogo,
   obtenerHabitos,
+  obtenerHabitosArchivados,
+  restaurarHabito,
 } from "@/services";
 import { mesActualLocal } from "@/utilities";
 
@@ -18,6 +20,8 @@ export const useGestionHabitos = () => {
   const [error, setError] = useState<string | undefined>(undefined);
   const [enEdicion, setEnEdicion] = useState<string | undefined>(undefined);
   const [borrador, setBorrador] = useState<HabitoElegido | undefined>(undefined);
+  const [archivados, setArchivados] = useState<Habito[]>([]);
+  const [verArchivados, setVerArchivados] = useState(false);
 
   useEffect(() => {
     let activo = true;
@@ -120,10 +124,56 @@ export const useGestionHabitos = () => {
     try {
       await archivarHabito(habitoId);
 
-      setHabitos((previos) => previos.filter((habito) => habito.id !== habitoId));
+      setHabitos((previos) => {
+        const archivado = previos.find((habito) => habito.id === habitoId);
+
+        if (archivado) {
+          setArchivados((viejos) => [archivado, ...viejos]);
+        }
+
+        return previos.filter((habito) => habito.id !== habitoId);
+      });
     } catch (fallo) {
       setError(
         fallo instanceof Error ? fallo.message : "No se pudo archivar el habito"
+      );
+    }
+  }, []);
+
+  // La lista de archivados se pide solo al abrirla: quien nunca archiva nada
+  // no tiene por que pagar esa consulta cada vez que entra al perfil.
+  const alternarArchivados = useCallback(async (): Promise<void> => {
+    if (verArchivados) {
+      setVerArchivados(false);
+
+      return;
+    }
+
+    setVerArchivados(true);
+    setError(undefined);
+
+    try {
+      setArchivados(habitoListaAdapter(await obtenerHabitosArchivados()));
+    } catch (fallo) {
+      setError(
+        fallo instanceof Error
+          ? fallo.message
+          : "No se pudieron cargar los habitos archivados"
+      );
+    }
+  }, [verArchivados]);
+
+  const restaurar = useCallback(async (habitoId: string): Promise<void> => {
+    setError(undefined);
+
+    try {
+      const vuelto = habitoAdapter(await restaurarHabito(habitoId));
+
+      setArchivados((previos) => previos.filter((habito) => habito.id !== habitoId));
+      setHabitos((previos) => [...previos, vuelto]);
+    } catch (fallo) {
+      setError(
+        fallo instanceof Error ? fallo.message : "No se pudo restaurar el habito"
       );
     }
   }, []);
@@ -154,5 +204,9 @@ export const useGestionHabitos = () => {
     guardarEdicion,
     archivar,
     esArchivable,
+    archivados,
+    verArchivados,
+    alternarArchivados,
+    restaurar,
   };
 };
