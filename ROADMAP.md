@@ -12,7 +12,7 @@ Las normas para subirlas están en [COMMITS.md](./COMMITS.md).
 | 1 | Borrar cuenta | Bloqueante | ✅ Hecho | `alpha 1.8.0` |
 | 2 | Recordatorios | Alta | ✅ Hecho | `alpha 1.9.0` |
 | 3 | Frecuencia por hábito | Alta | ✅ Hecho | `alpha 1.10.0` |
-| 4 | Día de gracia | Alta | ⬜ Pendiente | — |
+| 4 | Día de gracia | Alta | ✅ Hecho | `alpha 1.11.0` |
 | 5 | Estadísticas e histórico | Media | ⬜ Pendiente | — |
 | 6 | Modo oscuro | Media | ⬜ Pendiente | — |
 | 7 | Exportar datos | Media | ⬜ Pendiente | — |
@@ -61,12 +61,45 @@ mismo en los tres. Lo que cambia entre modos es qué rompe el tramo.
 Los hábitos anteriores no traen el campo y se leen como diarios, que es lo que
 eran. Sin migración.
 
-### 4. Día de gracia ⬜
+### 4. Día de gracia ✅
 
-Un comodín al mes que salva la racha ante un fallo. Perder 60 días por un
-despiste hace abandonar.
+Un comodín **por hábito y por mes**, automático: nadie lo pide, se gasta solo al
+toparse con el primer fallo del mes.
 
-Barato y encaja con el tono tranquilo de la app.
+El comodín **no suma** a la racha, sólo impide que el tramo se rompa. Así se
+conserva lo de la frecuencia: la racha sigue siendo días marcados en verde, y
+"racha7" quiere decir siete días hechos, con comodín o sin él.
+
+Qué perdona cada modo:
+
+- **Diario**: ese día suelto.
+- **Días fijos**: ese día que tocaba. Un día que no tocaba nunca gasta comodín.
+- **N por semana**: esa semana floja entera, a cuenta del mes de su lunes.
+
+Dos reglas que lo acotan:
+
+- Sólo hace de puente **entre dos días verdes**. Sin un día cumplido por detrás
+  no hay racha que salvar; sin esta condición el recorrido se iría hacia atrás
+  perdonando un día por mes para siempre y el bucle no terminaría.
+- Uno al mes de verdad: dos fallos seguidos vuelven a cortar el tramo.
+
+**Sin cambios en la base.** El gasto se deduce recorriendo las fechas cumplidas,
+así que no hay campo nuevo, ni migración, ni nada que pueda quedar
+desincronizado con los registros.
+
+La API devuelve `diasGracia` en `PUT /registros`, `DELETE /registros` y
+`GET /registros/mes`. La espiral los pinta en ámbar, con borde marcado: ni verde
+ni rojo, porque no se cumplió pero tampoco rompió nada.
+
+Incluye dos arreglos que salieron de aquí:
+
+- `GET /registros/mes` calculaba la racha con el cálculo **diario**, ignorando la
+  frecuencia del hábito, mientras que marcar el día sí la usaba. En un hábito de
+  días fijos, marcar daba un número y recargar el mes daba otro. Entró en
+  `alpha 1.10.0`; ahora el controlador carga el hábito y usa `RachaFrecuencia`.
+- `FechaHabito.diaAnterior` está memoizado. El cálculo de la mejor racha con
+  comodín recorre la ventana hacia atrás desde cada día cumplido y pedía el
+  mismo día anterior miles de veces: eran 52 ms por marcado. Ahora 1.3 ms.
 
 ### 5. Estadísticas e histórico ⬜
 
@@ -376,7 +409,7 @@ Sólo hace falta volver a registrar la huella SHA-1 si se compila en local con
 máquina, que es distinto. La huella se saca así:
 
 ```bash
-npx eas-cli@latest credentials --platform android
+cd habitos-app && npx eas-cli@latest credentials --platform android
 ```
 
 Y se pega en Google Cloud Console, en el client ID de Android, junto con el

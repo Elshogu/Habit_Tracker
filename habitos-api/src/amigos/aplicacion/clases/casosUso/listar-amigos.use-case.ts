@@ -124,7 +124,7 @@ export class ListarAmigosUseCase implements IListarAmigosUseCase{
 
 		for(const fila of filas){
 			const previo = resumen.get(fila.usuarioId) ?? { mejorRacha : 0, habitos : 0 }
-			const mejor = Racha.mejor(new Set(fila.fechas))
+			const mejor = Racha.mejor(new Set(fila.fechas), true)
 
 			resumen.set(fila.usuarioId, {
 				mejorRacha : Math.max(previo.mejorRacha, mejor),

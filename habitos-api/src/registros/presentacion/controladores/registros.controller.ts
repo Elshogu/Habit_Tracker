@@ -1,16 +1,20 @@
 import { IQuery } from "@/shared/aplicacion/interfaces/query.interface"
 import { FechaHabito } from "@/shared/dominio/clases/fecha-habito"
+import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos/habito.documento"
 import { RegistroDocumento } from "@/shared/infraestructura/clases/dtos/documentos/registro.documento"
 import { ErrorDTOResponse } from "@/shared/presentacion/clases/dtos/respuesta/error.dto.response"
 import {
 	UsuarioAutenticado,
 	UsuarioPeticion
 } from "@/shared/presentacion/decorators/usuario-autenticado.decorator"
+import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
+import { HabitoPorIdInput } from "@/src/habitos/infraestructura/clases/consultas/habito-por-id.query"
 import { LimpiarDiaUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/limpiarDia/limpiar-dia.use-case.input.dto"
 import { MarcarDiaUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/marcarDia/marcar-dia.use-case.input.dto"
 import { ILimpiarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/limpiar-dia.use-case.interface"
 import { IMarcarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/marcar-dia.use-case.interface"
-import { Racha } from "@/src/registros/dominio/clases/racha"
+import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
+import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
 import { RegistrosMesInput } from "@/src/registros/infraestructura/clases/consultas/registros-mes.query"
@@ -35,7 +39,9 @@ export class RegistrosController{
 		@Inject("IRegistrosMesQuery")
 			private registrosMesQuery : IQuery<RegistrosMesInput, RegistroDocumento[]>,
 		@Inject("IFechasCumplidasQuery")
-			private fechasCumplidasQuery : IQuery<FechasCumplidasInput, string[]>
+			private fechasCumplidasQuery : IQuery<FechasCumplidasInput, string[]>,
+		@Inject("IHabitoPorIdQuery")
+			private habitoPorIdQuery : IQuery<HabitoPorIdInput, HabitoDocumento | null>
 	){}
 
 	// PUT y no POST: marcar el mismo día dos veces deja el sistema igual, así el
@@ -60,7 +66,8 @@ export class RegistrosController{
 				salida.cumplido,
 				salida.rachaActual,
 				salida.mejorRacha,
-				salida.emblemasNuevos
+				salida.emblemasNuevos,
+				salida.diasGracia
 			)
 		}catch(error){
 			return StatusServer.getStatus(
@@ -74,7 +81,11 @@ export class RegistrosController{
 	async limpiar(
 		@UsuarioAutenticado() usuario : UsuarioPeticion,
 		@Body() requestDTO : LimpiarDiaRequestDTO
-	) : Promise<{ fecha : string, rachaActual : number } | ErrorDTOResponse>{
+	) : Promise<{
+		fecha : string,
+		rachaActual : number,
+		diasGracia : readonly string[]
+	} | ErrorDTOResponse>{
 		try{
 			const salida = await this.limpiarDiaUseCase.execute(
 				new LimpiarDiaUseCaseInputDTO(
@@ -84,7 +95,11 @@ export class RegistrosController{
 				)
 			)
 
-			return { fecha : salida.fecha, rachaActual : salida.rachaActual }
+			return {
+				fecha : salida.fecha,
+				rachaActual : salida.rachaActual,
+				diasGracia : salida.diasGracia
+			}
 		}catch(error){
 			return StatusServer.getStatus(
 				StatusServer.INVALID,
@@ -99,6 +114,14 @@ export class RegistrosController{
 		@Query() requestDTO : RegistrosMesRequestDTO
 	) : Promise<RegistrosMesResponseDTO | ErrorDTOResponse>{
 		try{
+			// El hábito hace falta por su frecuencia: sin ella esta vista
+			// calculaba la racha como si todo fuera diario y contestaba un
+			// número distinto al que devolvía marcar el día.
+			const habito = await this.habitoPorIdQuery.obtener({
+				habitoId : requestDTO.habitoId,
+				usuarioId : usuario.usuarioId
+			})
+
 			const registros = await this.registrosMesQuery.obtener({
 				usuarioId : usuario.usuarioId,
 				habitoId : requestDTO.habitoId,
@@ -114,6 +137,9 @@ export class RegistrosController{
 				hasta : hoy
 			}))
 
+			const frecuencia = FrecuenciaHabito.desdeDocumento(habito?.frecuencia)
+			const gracia = new DiaGracia()
+
 			return new RegistrosMesResponseDTO(
 				requestDTO.habitoId,
 				requestDTO.mes,
@@ -122,8 +148,9 @@ export class RegistrosController{
 					registro.fecha,
 					registro.cumplido
 				)),
-				Racha.actual(cumplidas, hoy),
-				Racha.mejor(cumplidas)
+				RachaFrecuencia.actual(cumplidas, hoy, frecuencia, gracia),
+				RachaFrecuencia.mejor(cumplidas, hoy, frecuencia, true),
+				gracia.perdonadasDelMes(requestDTO.mes)
 			)
 		}catch(error){
 			return StatusServer.getStatus(

@@ -12,6 +12,7 @@ import { MarcarDiaUseCaseOutputDTO } from "@/src/registros/aplicacion/clases/dto
 import { RegistroAppEx } from "@/src/registros/aplicacion/clases/excepciones/registro.app.ex"
 import { IMarcarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/marcar-dia.use-case.interface"
 import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
+import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
 import { Racha } from "@/src/registros/dominio/clases/racha"
 import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
@@ -76,8 +77,13 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 
 			const frecuencia = FrecuenciaHabito.desdeDocumento(habito.frecuencia)
 
-			const rachaActual = RachaFrecuencia.actual(cumplidas, hoy, frecuencia)
-			const mejorRacha = RachaFrecuencia.mejor(cumplidas, hoy, frecuencia)
+			// Presupuesto propio para el tramo que se está midiendo: lo que
+			// gaste aquí no se le descuenta al cálculo de la mejor racha, que
+			// estrena el suyo en cada tramo candidato.
+			const gracia = new DiaGracia()
+
+			const rachaActual = RachaFrecuencia.actual(cumplidas, hoy, frecuencia, gracia)
+			const mejorRacha = RachaFrecuencia.mejor(cumplidas, hoy, frecuencia, true)
 
 			// Los emblemas salen de la mejor racha, no de la que termina en el día
 			// marcado: una racha de tres días se gana igual se marque en orden o
@@ -96,7 +102,8 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 				input.cumplido,
 				rachaActual,
 				mejorRacha,
-				emblemasNuevos
+				emblemasNuevos,
+				gracia.perdonadasDelMes(FechaHabito.mesDe(input.fecha))
 			)
 		}catch(error){
 			console.error("MarcarDiaUseCase: ", error)

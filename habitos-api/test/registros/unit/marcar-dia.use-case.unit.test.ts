@@ -133,15 +133,34 @@ describe("MarcarDiaUseCase rellenando huecos", () => {
 		)
 	})
 
-	it("la racha actual se cuenta desde hoy, no desde el dia marcado", async () => {
+	// Antes del dia de gracia esto daba cero: ayer vacio cortaba el tramo. Ahora
+	// el comodin del mes cubre ese unico hueco y los dos dias siguen contando.
+	// Hoy sigue sin contar como fallo, que es lo que esta prueba vigila.
+	it("el comodin del mes cubre el hueco de ayer y el tramo sigue vivo", async () => {
 		const { casoUso } = armarCasoUso({ cumplidas : [ traspasado, antier ] })
 
 		const salida = await casoUso.execute(
 			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, traspasado, true)
 		)
 
-		// Hoy y ayer estan vacios, asi que la racha viva es cero aunque el tramo
-		// de hace dos dias tuviera dos dias.
+		expect(salida.rachaActual).toBe(2)
+		expect(salida.mejorRacha).toBe(2)
+		expect(salida.diasGracia).toContain(ayer)
+	})
+
+	// El comodin es uno al mes: con dos dias caidos seguidos no alcanza y la
+	// racha viva vuelve a ser cero. Es la version fuerte de la prueba de arriba,
+	// para que el cero siga estando protegido por algo.
+	it("dos dias caidos seguidos agotan el comodin y la racha viva es cero", async () => {
+		const anteayer = FechaHabito.diaAnterior(traspasado)
+		const { casoUso } = armarCasoUso({
+			cumplidas : [ FechaHabito.diaAnterior(anteayer), anteayer ]
+		})
+
+		const salida = await casoUso.execute(
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, anteayer, true)
+		)
+
 		expect(salida.rachaActual).toBe(0)
 		expect(salida.mejorRacha).toBe(2)
 	})

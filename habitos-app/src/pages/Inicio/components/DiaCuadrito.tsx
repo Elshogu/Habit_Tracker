@@ -19,19 +19,26 @@ const ORDEN_ESTADOS: Record<EstadoDia, number> = {
   vacio: 0,
   cumplido: 1,
   fallado: 2,
+  gracia: 3,
 };
 
+// El dia salvado va en ambar, ni verde ni rojo: no se cumplio, pero tampoco
+// rompio la racha. Que se lea como "te lo perdone", no como un logro.
 const COLORES_FONDO = [
   theme.colors.empty,
   theme.colors.success,
   theme.colors.danger,
+  theme.colors.accentSoft,
 ];
 
 const COLORES_TEXTO = [
   theme.colors.textMuted,
   theme.colors.surface,
   theme.colors.surface,
+  theme.colors.accentDark,
 ];
+
+const RANGO_ESTADOS = [0, 1, 2, 3];
 
 // Cuantos cuadritos entran a la vez. Mas alto, onda mas ancha y suave; mas
 // bajo, mas parecido a una fila de fichas cayendo una por una.
@@ -120,13 +127,17 @@ const DiaCuadritoBase = ({
 
     return {
       opacity: entrada,
-      backgroundColor: interpolateColor(color.value, [0, 1, 2], COLORES_FONDO),
+      backgroundColor: interpolateColor(
+        color.value,
+        RANGO_ESTADOS,
+        COLORES_FONDO
+      ),
       transform: [{ scale: entrada * latido.value }],
     };
   });
 
   const estiloTexto = useAnimatedStyle(() => ({
-    color: interpolateColor(color.value, [0, 1, 2], COLORES_TEXTO),
+    color: interpolateColor(color.value, RANGO_ESTADOS, COLORES_TEXTO),
   }));
 
   const estiloPulso = useAnimatedStyle(() => ({
@@ -175,7 +186,10 @@ const DiaCuadritoBase = ({
             borderWidth: esHoy ? 1.5 : 1,
             // Discontinuo para que se lea como "no toca" y no como "vacio".
             borderStyle: noToca ? "dashed" : "solid",
-            borderColor: esHoy ? theme.colors.accentDark : theme.colors.border,
+            borderColor:
+              esHoy || estado === "gracia"
+                ? theme.colors.accentDark
+                : theme.colors.border,
           },
           estiloCelda,
         ]}

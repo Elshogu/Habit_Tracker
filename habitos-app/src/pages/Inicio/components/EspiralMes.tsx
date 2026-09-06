@@ -32,6 +32,8 @@ export interface EspiralMesProps {
   readonly mes: string;
   readonly lado: number;
   readonly estados: ReadonlyMap<string, EstadoDia>;
+  /** Dias que el comodin del mes salvo. Pisan lo que haya en `estados`. */
+  readonly diasGracia: ReadonlySet<string>;
   readonly rachaActual: number;
   readonly generacion: string;
   readonly frecuencia: Frecuencia;
@@ -44,6 +46,7 @@ const EspiralMesBase = ({
   mes,
   lado,
   estados,
+  diasGracia,
   rachaActual,
   generacion,
   frecuencia,
@@ -148,7 +151,11 @@ const EspiralMesBase = ({
           indice={celda.dia - 1}
           total={total}
           avance={avance}
-          estado={estados.get(celda.fecha) ?? "vacio"}
+          estado={
+            diasGracia.has(celda.fecha)
+              ? "gracia"
+              : estados.get(celda.fecha) ?? "vacio"
+          }
           tamano={celda.tamano}
           esHoy={celda.esHoy}
           esFuturo={celda.esFuturo}

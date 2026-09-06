@@ -12,6 +12,7 @@ export interface RegistrosMesDTO {
   readonly dias: readonly DiaMarcadoDTO[];
   readonly rachaActual: number;
   readonly mejorRacha: number;
+  readonly diasGracia: readonly string[];
 }
 
 export interface ResultadoMarcadoDTO {
@@ -20,6 +21,7 @@ export interface ResultadoMarcadoDTO {
   readonly rachaActual: number;
   readonly mejorRacha: number;
   readonly emblemasNuevos: readonly string[];
+  readonly diasGracia: readonly string[];
 }
 
 export const obtenerRegistrosMes = (
@@ -40,11 +42,17 @@ export const marcarDia = (
     body: { habitoId, fecha, cumplido },
   });
 
+export interface ResultadoLimpiadoDTO {
+  readonly fecha: string;
+  readonly rachaActual: number;
+  readonly diasGracia: readonly string[];
+}
+
 export const limpiarDia = (
   habitoId: string,
   fecha: string
-): Promise<{ fecha: string; rachaActual: number }> =>
-  peticionAutenticada<{ fecha: string; rachaActual: number }>("registros", {
+): Promise<ResultadoLimpiadoDTO> =>
+  peticionAutenticada<ResultadoLimpiadoDTO>("registros", {
     metodo: "DELETE",
     body: { habitoId, fecha },
   });

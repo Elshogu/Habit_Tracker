@@ -8,6 +8,7 @@ export const registrosMesAdapter = (dto: RegistrosMesDTO): RegistrosMes => ({
   dias: dto.dias.map((dia) => ({ fecha: dia.fecha, cumplido: dia.cumplido })),
   rachaActual: dto.rachaActual,
   mejorRacha: dto.mejorRacha,
+  diasGracia: dto.diasGracia ?? [],
 });
 
 // De lista a mapa fecha -> estado, que es lo que la espiral necesita para
@@ -30,4 +31,5 @@ export const resultadoMarcadoAdapter = (
   rachaActual: dto.rachaActual,
   mejorRacha: dto.mejorRacha,
   emblemasNuevos: dto.emblemasNuevos,
+  diasGracia: dto.diasGracia ?? [],
 });

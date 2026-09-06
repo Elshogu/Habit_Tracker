@@ -7,12 +7,17 @@ import { limpiarDia, marcarDia, obtenerRegistrosMes } from "@/services";
 
 interface EstadoEspiral {
   readonly estados: ReadonlyMap<string, EstadoDia>;
+  // Aparte de `estados` y no dentro: un dia salvado puede estar vacio o en
+  // rojo por debajo, y machacarlo en el mapa perderia esa marca real. La
+  // espiral compone los dos al pintar; el selector solo mira `estados`.
+  readonly diasGracia: ReadonlySet<string>;
   readonly rachaActual: number;
   readonly mejorRacha: number;
 }
 
 const VACIO: EstadoEspiral = {
   estados: new Map(),
+  diasGracia: new Set(),
   rachaActual: 0,
   mejorRacha: 0,
 };
@@ -61,6 +66,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
 
         const fresco: EstadoEspiral = {
           estados: mapaEstadosAdapter(registros),
+          diasGracia: new Set(registros.diasGracia),
           rachaActual: registros.rachaActual,
           mejorRacha: registros.mejorRacha,
         };
@@ -118,8 +124,14 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
     [habitoId, mes]
   );
 
+  // Los dias salvados se recalculan en el servidor con cada marca: marcar o
+  // limpiar un dia puede mover cual es el hueco que el comodin cubre.
   const fijarRachas = useCallback(
-    (rachaActual: number, mejorRacha?: number) => {
+    (
+      rachaActual: number,
+      diasGracia: readonly string[],
+      mejorRacha?: number
+    ) => {
       if (!habitoId) {
         return;
       }
@@ -129,6 +141,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
       setDatos((previo) => {
         const siguiente = {
           ...previo,
+          diasGracia: new Set(diasGracia),
           rachaActual,
           mejorRacha: mejorRacha ?? previo.mejorRacha,
         };
@@ -161,7 +174,11 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
       try {
         const resultado = await marcarDia(habitoId, fecha, cumplido);
 
-        fijarRachas(resultado.rachaActual, resultado.mejorRacha);
+        fijarRachas(
+          resultado.rachaActual,
+          resultado.diasGracia,
+          resultado.mejorRacha
+        );
 
         if (resultado.emblemasNuevos.length > 0) {
           setEmblemasNuevos(resultado.emblemasNuevos);
@@ -192,7 +209,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
       try {
         const resultado = await limpiarDia(habitoId, fecha);
 
-        fijarRachas(resultado.rachaActual);
+        fijarRachas(resultado.rachaActual, resultado.diasGracia);
       } catch (fallo) {
         aplicarEstado(fecha, anterior);
         setError(
@@ -212,6 +229,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
 
   return {
     estados: datos.estados,
+    diasGracia: datos.diasGracia,
     rachaActual: datos.rachaActual,
     mejorRacha: datos.mejorRacha,
     cargando,

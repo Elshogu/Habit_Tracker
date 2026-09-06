@@ -82,6 +82,7 @@ export const InicioView = () => {
 
   const {
     estados,
+    diasGracia,
     rachaActual,
     marcar,
     limpiar,
@@ -246,6 +247,7 @@ export const InicioView = () => {
                   mes={mes}
                   lado={lado}
                   estados={estados}
+                  diasGracia={diasGracia}
                   rachaActual={rachaActual}
                   generacion={habitoActivo.id}
                   frecuencia={habitoActivo.frecuencia}

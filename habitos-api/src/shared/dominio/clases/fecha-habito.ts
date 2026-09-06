@@ -9,6 +9,9 @@ const MILISEGUNDOS_POR_DIA = 86_400_000
 // zona horaria; el servidor sólo valida una ventana de un día alrededor de hoy
 // en UTC, que cubre las 26 horas de diferencia que existen en el mundo.
 export class FechaHabito{
+	private static readonly memoDiaAnterior = new Map<string, string>()
+	private static readonly TOPE_MEMO = 4096
+
 	static validarFormato(fecha : string) : void{
 		if(!FORMATO_FECHA.test(fecha)){
 			throw new CustomDomainEx(`La fecha "${fecha}" no tiene el formato AAAA-MM-DD`)
@@ -66,8 +69,28 @@ export class FechaHabito{
 	}
 
 	// "2026-09-02" menos un día -> "2026-09-01". Para recorrer rachas.
+	//
+	// Memoizado porque el cálculo de la mejor racha con día de gracia recorre
+	// la ventana hacia atrás desde cada día cumplido, y acaba pidiendo el mismo
+	// día anterior miles de veces. Sin esto son 50 ms por marcado; con esto,
+	// menos de 2. La función es pura, así que guardar el resultado no cambia
+	// nada de lo que devuelve.
 	static diaAnterior(fecha : string) : string{
-		return FechaHabito.restarDias(fecha, 1)
+		const memorizado = FechaHabito.memoDiaAnterior.get(fecha)
+
+		if(memorizado !== undefined){ return memorizado }
+
+		const anterior = FechaHabito.restarDias(fecha, 1)
+
+		// Tope para que un proceso largo no acumule fechas sin fin. Al llegar se
+		// vacía entera: es una caché, no un índice, y rehacerla es barato.
+		if(FechaHabito.memoDiaAnterior.size >= FechaHabito.TOPE_MEMO){
+			FechaHabito.memoDiaAnterior.clear()
+		}
+
+		FechaHabito.memoDiaAnterior.set(fecha, anterior)
+
+		return anterior
 	}
 
 	static restarDias(fecha : string, dias : number) : string{
