@@ -27,6 +27,7 @@ export interface EspiralMesProps {
   readonly lado: number;
   readonly estados: ReadonlyMap<string, EstadoDia>;
   readonly rachaActual: number;
+  readonly generacion: string;
   readonly onSeleccionarDia: (fecha: string) => void;
 }
 
@@ -37,6 +38,7 @@ export const EspiralMes = ({
   lado,
   estados,
   rachaActual,
+  generacion,
   onSeleccionarDia,
 }: EspiralMesProps) => {
   const total = useMemo(() => diasDelMes(mes), [mes]);
@@ -118,6 +120,7 @@ export const EspiralMes = ({
           punto={celda.punto}
           dia={celda.dia}
           fecha={celda.fecha}
+          generacion={generacion}
           estado={estados.get(celda.fecha) ?? "vacio"}
           tamano={celda.tamano}
           esHoy={celda.esHoy}

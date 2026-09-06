@@ -41,6 +41,8 @@ export interface DiaCuadritoProps {
   readonly esHoy: boolean;
   readonly esFuturo: boolean;
   readonly fecha: string;
+  // Cambia al cambiar de habito: relanza la entrada sin remontar nada.
+  readonly generacion: string;
   readonly indice: number;
   readonly onPress: (fecha: string) => void;
 }
@@ -55,6 +57,7 @@ const DiaCuadritoBase = ({
   esHoy,
   esFuturo,
   fecha,
+  generacion,
   indice,
   onPress,
 }: DiaCuadritoProps) => {
@@ -64,13 +67,16 @@ const DiaCuadritoBase = ({
   const escala = useSharedValue(0);
   const pulso = useSharedValue(0);
 
-  // Entrada escalonada: la espiral se arma desde el centro hacia afuera.
+  // Entrada escalonada: la espiral se arma desde el centro hacia afuera. Se
+  // repite al cambiar de habito, pero sin desmontar: solo vuelve a correr la
+  // animacion sobre los mismos componentes.
   useEffect(() => {
+    escala.value = 0;
     escala.value = withDelay(
       Math.min(indice * 10, 260),
       withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) })
     );
-  }, [escala, indice]);
+  }, [escala, indice, generacion]);
 
   useEffect(() => {
     const destino = ORDEN_ESTADOS[estado];

@@ -1,3 +1,4 @@
+export * from "./AvisoFlotante";
 export * from "./CaracolIlustracion";
 export * from "./Cargando";
 export * from "./EditorHabito";

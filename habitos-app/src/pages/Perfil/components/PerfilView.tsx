@@ -2,7 +2,13 @@ import { ActivityIndicator, Pressable } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
-import { Cargando, colorDeHabito, EditorHabito, IconoHabito } from "@/components";
+import {
+  AvisoFlotante,
+  Cargando,
+  colorDeHabito,
+  EditorHabito,
+  IconoHabito,
+} from "@/components";
 import type { RootStackParamList } from "@/navigation";
 import {
   BotonPrincipal,
@@ -49,6 +55,8 @@ export const PerfilView = () => {
     cargando,
     guardando,
     error,
+    aviso,
+    limpiarAviso,
     setNombre,
     elegirFoto,
     guardar,
@@ -211,6 +219,8 @@ export const PerfilView = () => {
           </PerfilBloque>
         </PerfilScroll>
       </Contenido>
+
+      <AvisoFlotante texto={aviso} alTerminar={limpiarAviso} />
     </Pantalla>
   );
 };

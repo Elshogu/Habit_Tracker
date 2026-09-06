@@ -93,6 +93,8 @@ export const useAmigos = () => {
     [cargar]
   );
 
+  const limpiarAviso = useCallback(() => setAviso(undefined), []);
+
   const eliminar = useCallback(
     async (amistadId: string): Promise<void> => {
       setError(undefined);
@@ -117,7 +119,8 @@ export const useAmigos = () => {
     enviando,
     error,
     aviso,
-    limpiarAviso: () => setAviso(undefined),
+    mostrarAviso: setAviso,
+    limpiarAviso,
     recargar: cargar,
     agregar,
     responder,

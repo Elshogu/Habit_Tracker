@@ -18,6 +18,7 @@ export const usePerfil = () => {
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
+  const [aviso, setAviso] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     let activo = true;
@@ -102,6 +103,7 @@ export const usePerfil = () => {
       const guardado = await actualizarPerfil(nombre, fotoUrl);
 
       actualizarDatosPerfil(guardado.nombre, guardado.fotoUrl);
+      setAviso("Perfil guardado");
     } catch (fallo) {
       setError(
         fallo instanceof Error ? fallo.message : "No se pudo guardar tu perfil"
@@ -111,6 +113,8 @@ export const usePerfil = () => {
     }
   }, [nombre, fotoUrl, actualizarDatosPerfil]);
 
+  const limpiarAviso = useCallback(() => setAviso(undefined), []);
+
   return {
     perfil,
     nombre,
@@ -118,6 +122,8 @@ export const usePerfil = () => {
     cargando,
     guardando,
     error,
+    aviso,
+    limpiarAviso,
     setNombre,
     elegirFoto,
     guardar,

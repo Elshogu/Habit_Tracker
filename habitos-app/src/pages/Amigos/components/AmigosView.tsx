@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { ActivityIndicator, Alert, ScrollView } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { useNavigation } from "@react-navigation/native";
 
-import { Cargando } from "@/components";
+import { AvisoFlotante, Cargando } from "@/components";
 import {
   BotonTexto,
   BotonTextoEtiqueta,
@@ -27,7 +28,6 @@ import {
   CodigoTarjeta,
   CodigoTexto,
   SeccionTitulo,
-  TextoAviso,
 } from "../styled-components";
 
 import { AmigoFila } from "./AmigoFila";
@@ -43,6 +43,8 @@ export const AmigosView = () => {
     enviando,
     error,
     aviso,
+    mostrarAviso,
+    limpiarAviso,
     agregar,
     responder,
     eliminar,
@@ -57,6 +59,11 @@ export const AmigosView = () => {
       </Pantalla>
     );
   }
+
+  const copiarCodigo = async (): Promise<void> => {
+    await Clipboard.setStringAsync(codigo);
+    mostrarAviso("Codigo copiado");
+  };
 
   const confirmarQuitar = (nombre: string, amistadId: string): void => {
     Alert.alert(
@@ -97,9 +104,9 @@ export const AmigosView = () => {
             </Subtitulo>
           </AmigosCabecera>
 
-          <CodigoTarjeta>
+          <CodigoTarjeta onPress={() => void copiarCodigo()}>
             <CodigoTexto>{codigo}</CodigoTexto>
-            <CodigoPie>Tu codigo</CodigoPie>
+            <CodigoPie>Tocar para copiar</CodigoPie>
           </CodigoTarjeta>
 
           <Separador alto={20} />
@@ -131,13 +138,6 @@ export const AmigosView = () => {
             <>
               <Separador alto={10} />
               <TextoError>{error}</TextoError>
-            </>
-          ) : null}
-
-          {aviso ? (
-            <>
-              <Separador alto={10} />
-              <TextoAviso>{aviso}</TextoAviso>
             </>
           ) : null}
 
@@ -177,6 +177,8 @@ export const AmigosView = () => {
           <Separador alto={40} />
         </ScrollView>
       </Contenido>
+
+      <AvisoFlotante texto={aviso} alTerminar={limpiarAviso} />
     </Pantalla>
   );
 };

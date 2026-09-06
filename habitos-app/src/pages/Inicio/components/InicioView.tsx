@@ -33,7 +33,9 @@ import {
   EspiralContenedor,
   FlechaMes,
   FlechaTexto,
+  InicioBloqueHabito,
   InicioCabecera,
+  InicioFilaAvatar,
   InicioEtiquetaTipo,
   InicioTituloHabito,
   MesTexto,
@@ -162,26 +164,28 @@ export const InicioView = () => {
       <Pantalla edges={["top", "bottom"]}>
         <Contenido>
           <InicioCabecera>
-            <>
+            <InicioFilaAvatar>
+              <AvatarBoton onPress={() => navigation.navigate("Perfil")}>
+                {sesion?.fotoUrl ? (
+                  <AvatarImagen source={{ uri: sesion.fotoUrl }} />
+                ) : (
+                  <AvatarInicial>
+                    {(sesion?.nombre ?? "?").slice(0, 1).toUpperCase()}
+                  </AvatarInicial>
+                )}
+              </AvatarBoton>
+            </InicioFilaAvatar>
+
+            <InicioBloqueHabito>
               <InicioEtiquetaTipo>
                 {habitoActivo?.tipo === "obligatorio"
                   ? "Obligatorio del mes"
                   : "Opcional"}
               </InicioEtiquetaTipo>
-              <InicioTituloHabito>
+              <InicioTituloHabito numberOfLines={2} ellipsizeMode="tail">
                 {habitoActivo?.nombre ?? "Sin habitos"}
               </InicioTituloHabito>
-            </>
-
-            <AvatarBoton onPress={() => navigation.navigate("Perfil")}>
-              {sesion?.fotoUrl ? (
-                <AvatarImagen source={{ uri: sesion.fotoUrl }} />
-              ) : (
-                <AvatarInicial>
-                  {(sesion?.nombre ?? "?").slice(0, 1).toUpperCase()}
-                </AvatarInicial>
-              )}
-            </AvatarBoton>
+            </InicioBloqueHabito>
           </InicioCabecera>
 
           <BarraMes>
@@ -218,6 +222,7 @@ export const InicioView = () => {
                   lado={lado}
                   estados={estados}
                   rachaActual={rachaActual}
+                  generacion={habitoActivo.id}
                   onSeleccionarDia={setFechaSeleccionada}
                 />
               </EspiralContenedor>

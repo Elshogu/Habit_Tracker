@@ -2,15 +2,29 @@ import Animated from "react-native-reanimated";
 import styled from "styled-components/native";
 
 export const InicioCabecera = styled.View`
+  padding: ${({ theme }) => theme.spacing.md}px 0 ${({ theme }) => theme.spacing.sm}px;
+`;
+
+// El avatar va en su propia fila. Antes compartia fila con el nombre del
+// habito y un nombre largo lo empujaba fuera de la pantalla.
+export const InicioFilaAvatar = styled.View`
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  padding: ${({ theme }) => theme.spacing.md}px 0;
+  justify-content: flex-end;
+`;
+
+// Alto fijo para dos lineas: asi la espiral no sube ni baja segun lo largo
+// que sea el nombre del habito.
+export const InicioBloqueHabito = styled.View`
+  min-height: 74px;
+  justify-content: center;
+  padding-top: ${({ theme }) => theme.spacing.sm}px;
 `;
 
 export const InicioTituloHabito = styled.Text`
   font-family: ${({ theme }) => theme.typography.displayBold};
   font-size: 24px;
+  line-height: 30px;
   color: ${({ theme }) => theme.colors.text};
 `;
 
@@ -23,6 +37,7 @@ export const InicioEtiquetaTipo = styled.Text`
 `;
 
 export const AvatarBoton = styled.Pressable`
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   border-radius: 22px;
