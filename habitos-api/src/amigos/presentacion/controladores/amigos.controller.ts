@@ -1,3 +1,4 @@
+import { IQuery } from "@/shared/aplicacion/interfaces/query.interface"
 import { ErrorDTOResponse } from "@/shared/presentacion/clases/dtos/respuesta/error.dto.response"
 import {
 	UsuarioAutenticado,
@@ -44,8 +45,25 @@ export class AmigosController{
 		@Inject("IResponderSolicitudUseCase")
 			private responderSolicitudUseCase : IResponderSolicitudUseCase,
 		@Inject("IEliminarAmigoUseCase")
-			private eliminarAmigoUseCase : IEliminarAmigoUseCase
+			private eliminarAmigoUseCase : IEliminarAmigoUseCase,
+		@Inject("ISolicitudesPendientesQuery")
+			private solicitudesPendientesQuery : IQuery<string, number>
 	){}
+
+	// Solo el conteo, para el globo del avatar en Inicio.
+	@Get("pendientes")
+	async pendientes(
+		@UsuarioAutenticado() usuario : UsuarioPeticion
+	) : Promise<{ total : number } | ErrorDTOResponse>{
+		try{
+			return { total : await this.solicitudesPendientesQuery.obtener(usuario.usuarioId) }
+		}catch(error){
+			return StatusServer.getStatus(
+				StatusServer.INVALID,
+				error instanceof Error ? error.message : error
+			)
+		}
+	}
 
 	@Get("codigo")
 	async codigo(

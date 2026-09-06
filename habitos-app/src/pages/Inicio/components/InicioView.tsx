@@ -22,7 +22,11 @@ import {
   nombreMes,
 } from "@/utilities";
 
-import { useEspiralMes, useHabitosActivos } from "../hooks";
+import {
+  useEspiralMes,
+  useHabitosActivos,
+  useSolicitudesPendientes,
+} from "../hooks";
 import { fraseAlAzar } from "../models";
 import {
   AvatarBoton,
@@ -33,6 +37,9 @@ import {
   EspiralContenedor,
   FlechaMes,
   FlechaTexto,
+  AvatarConAviso,
+  AvisoGlobo,
+  AvisoGloboTexto,
   InicioBloqueHabito,
   InicioCabecera,
   InicioFilaAvatar,
@@ -57,6 +64,7 @@ export const InicioView = () => {
   const { width } = useWindowDimensions();
 
   const { habitos, cargando, error, recargar } = useHabitosActivos();
+  const solicitudesPendientes = useSolicitudesPendientes();
   const [indiceActivo, setIndiceActivo] = useState(0);
   const [mes, setMes] = useState(mesActualLocal());
   // Se sortea al montar y otra vez en cada vuelta a la pantalla: la frase
@@ -170,15 +178,27 @@ export const InicioView = () => {
         <Contenido>
           <InicioCabecera>
             <InicioFilaAvatar>
-              <AvatarBoton onPress={() => navigation.navigate("Perfil")}>
-                {sesion?.fotoUrl ? (
-                  <AvatarImagen source={{ uri: sesion.fotoUrl }} />
-                ) : (
-                  <AvatarInicial>
-                    {(sesion?.nombre ?? "?").slice(0, 1).toUpperCase()}
-                  </AvatarInicial>
-                )}
-              </AvatarBoton>
+              <AvatarConAviso>
+                <AvatarBoton onPress={() => navigation.navigate("Perfil")}>
+                  {sesion?.fotoUrl ? (
+                    <AvatarImagen source={{ uri: sesion.fotoUrl }} />
+                  ) : (
+                    <AvatarInicial>
+                      {(sesion?.nombre ?? "?").slice(0, 1).toUpperCase()}
+                    </AvatarInicial>
+                  )}
+                </AvatarBoton>
+
+                {solicitudesPendientes > 0 ? (
+                  <AvisoGlobo
+                    accessibilityLabel={`${solicitudesPendientes} solicitudes de amistad`}
+                  >
+                    <AvisoGloboTexto>
+                      {solicitudesPendientes > 9 ? "9+" : solicitudesPendientes}
+                    </AvisoGloboTexto>
+                  </AvisoGlobo>
+                ) : null}
+              </AvatarConAviso>
             </InicioFilaAvatar>
 
             <InicioBloqueHabito>

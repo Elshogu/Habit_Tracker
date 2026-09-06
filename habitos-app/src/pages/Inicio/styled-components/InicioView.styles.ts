@@ -5,6 +5,34 @@ export const InicioCabecera = styled.View`
   padding: ${({ theme }) => theme.spacing.md}px 0 ${({ theme }) => theme.spacing.sm}px;
 `;
 
+// Envuelve al avatar para poder colgarle el globo fuera de su recorte: el
+// avatar lleva overflow hidden por la foto redonda y el globo se cortaria.
+export const AvatarConAviso = styled.View`
+  position: relative;
+`;
+
+export const AvisoGlobo = styled.View`
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border-width: 2px;
+  border-color: ${({ theme }) => theme.colors.background};
+  background-color: ${({ theme }) => theme.colors.danger};
+`;
+
+export const AvisoGloboTexto = styled.Text`
+  font-family: ${({ theme }) => theme.typography.bodyBold};
+  font-size: 11px;
+  line-height: 14px;
+  color: ${({ theme }) => theme.colors.surface};
+`;
+
 // El avatar va en su propia fila. Antes compartia fila con el nombre del
 // habito y un nombre largo lo empujaba fuera de la pantalla.
 export const InicioFilaAvatar = styled.View`

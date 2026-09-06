@@ -26,6 +26,9 @@ export interface AmigosDTO {
 export const obtenerAmigos = (): Promise<AmigosDTO> =>
   peticionAutenticada<AmigosDTO>("amigos");
 
+export const obtenerSolicitudesPendientes = (): Promise<{ total: number }> =>
+  peticionAutenticada<{ total: number }>("amigos/pendientes");
+
 export const obtenerCodigoAmigo = (): Promise<{ codigo: string }> =>
   peticionAutenticada<{ codigo: string }>("amigos/codigo");
 

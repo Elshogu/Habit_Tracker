@@ -7,6 +7,7 @@ import { ResponderSolicitudUseCase } from "@/src/amigos/aplicacion/clases/casosU
 import { AmistadEntreQuery } from "@/src/amigos/infraestructura/clases/consultas/amistad-entre.query"
 import { AmistadesUsuarioQuery } from "@/src/amigos/infraestructura/clases/consultas/amistades-usuario.query"
 import { FechasPublicasQuery } from "@/src/amigos/infraestructura/clases/consultas/fechas-publicas.query"
+import { SolicitudesPendientesQuery } from "@/src/amigos/infraestructura/clases/consultas/solicitudes-pendientes.query"
 import { PerfilesPublicosQuery } from "@/src/amigos/infraestructura/clases/consultas/perfiles-publicos.query"
 import { UsuarioPorCodigoQuery } from "@/src/amigos/infraestructura/clases/consultas/usuario-por-codigo.query"
 import { AmistadAceptarRepository } from "@/src/amigos/infraestructura/clases/repositorios/amistad-aceptar.repository"
@@ -28,6 +29,7 @@ import { Module } from "@nestjs/common"
 		{ provide : "IAmistadEntreQuery", useClass : AmistadEntreQuery },
 		{ provide : "IPerfilesPublicosQuery", useClass : PerfilesPublicosQuery },
 		{ provide : "IFechasPublicasQuery", useClass : FechasPublicasQuery },
+		{ provide : "ISolicitudesPendientesQuery", useClass : SolicitudesPendientesQuery },
 		// repositorios
 		{ provide : "IUsuarioAsignarCodigoRepository", useClass : UsuarioAsignarCodigoRepository },
 		{ provide : "IAmistadCrearRepository", useClass : AmistadCrearRepository },
