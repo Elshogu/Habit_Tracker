@@ -224,8 +224,9 @@ por qué, en vez de recortar en silencio.
 - Arquitectura por capas en la API: `dominio / aplicacion / infraestructura /
   presentacion`. En la app: `pages / hooks / services / adapters / models`.
 - Todo en español, incluidos nombres de clases y variables.
-- Archivos con **CRLF** y tabuladores en la API. Las sustituciones de texto por
-  script tienen que usar `\r\n` o no encuentran nada.
+- Archivos con **tabuladores** y saltos **LF** en la API. Antes decía CRLF aquí,
+  pero se comprobó y ninguno de los 226 `.ts` lo usa: buscar `\r\n` en un script
+  no encuentra nada.
 - Comentarios cortos, pocos y sobre el **porqué**, nunca sobre el qué. Si el
   comentario repite lo que dice la línea de abajo, sobra.
 - Las reglas de negocio viven en `dominio`, sin Nest ni Mongo delante, para
@@ -252,21 +253,39 @@ npx expo export --platform android --output-dir <temporal>
 Y además, para cualquier cosa que toque la base o los endpoints, una prueba
 real contra la API levantada:
 
+`main.ts` hace `import "dotenv/config"`, y dotenv **no pisa** las variables que ya
+existen en el entorno. Así que no hace falta tocar el `.env`: basta con pasarlas
+delante del comando. Antes aquí se copiaba y se restauraba el `.env`, que es un
+paso de más y deja el archivo real expuesto a un fallo a media prueba.
+
 ```bash
-# 1. Copiar .env, cambiar a demo y al puerto 5002
-sed -e 's/^AUTH_PROVEEDOR=google/AUTH_PROVEEDOR=demo/' \
-    -e 's/^APP_PORT=5001/APP_PORT=5002/' .env > /tmp/pruebas.env
-cp /tmp/pruebas.env .env
+# 1. Levantar en 5002, en modo demo y contra una base aparte, sin tocar .env.
+#    La base separada evita meter usuarios demo- entre los datos reales, que es
+#    lo que luego obliga a borrar. Tarda ~55 s en arrancar.
+AUTH_PROVEEDOR=demo APP_PORT=5002 APP_ENV=dev MONGO_DATABASE=caracol_pruebas \
+  npx nest start &
 
-# 2. Levantar y esperar a que arranque (tarda ~55 s)
-npx nest start &
+# 2. Esperar a que responda antes de lanzar nada
+until curl -s -o /dev/null http://127.0.0.1:5002/caracol/api/v1/habitos/catalogo
+do sleep 2; done
 
-# 3. Ejecutar el script DESDE habitos-api, no desde una carpeta temporal:
-#    necesita node_modules para dotenv y mongodb
-node prueba.cjs
+# 3. Ejecutar el script DESDE habitos-api: necesita node_modules
+node <script-de-prueba>.cjs
 
-# 4. Restaurar el .env original SIEMPRE
+# 4. Al terminar, matar por PID sacado de ss/netstat. pkill no siempre basta
+kill $(ss -ltnp | grep ':5002' | grep -oP 'pid=\K[0-9]+' | head -1)
 ```
+
+El `prueba.cjs` que se citaba aquí no está en el repo: era un archivo suelto de
+una sesión y se perdió. Cada tanda escribe el suyo.
+
+Dos cosas que hay que saber al escribirlo:
+
+- El onboarding recibe `{ obligatorios : [...], opcionales : [...] }`, no una
+  lista plana. `GET /habitos` devuelve el arreglo directo, no envuelto.
+- La API contesta **HTTP 200 con un cuerpo `{code, message}`** cuando rechaza
+  algo. El status no distingue éxito de fallo: hay que mirar el cuerpo, igual
+  que hacen las pruebas e2e.
 
 En modo demo, cualquier cadena vale como `idToken` y crea un usuario distinto,
 que es como se simulan varios usuarios a la vez.
