@@ -9,7 +9,8 @@ export interface HabitoActualizarInput{
 	readonly nombre : string
 	readonly icono : string
 	readonly color : string
-	readonly privado : boolean
+	/** undefined = no tocar la bandera. */
+	readonly privado : boolean | undefined
 }
 
 export class HabitoActualizarRepository extends MongoRepositorio<
@@ -31,11 +32,13 @@ export class HabitoActualizarRepository extends MongoRepositorio<
 				usuarioId : new ObjectId(input.usuarioId)
 			},
 			{
+				// Un PATCH sin `privado` no debe volver publico un habito
+				// privado: la bandera solo se escribe si el cliente la mando.
 				$set : {
 					nombre : input.nombre.trim(),
 					icono : input.icono,
 					color : input.color,
-					privado : input.privado
+					...(input.privado === undefined ? {} : { privado : input.privado })
 				}
 			},
 			{ returnDocument : "after" }

@@ -5,7 +5,7 @@ export class ActualizarHabitoUseCaseInputDTO{
 		readonly nombre : string,
 		readonly icono : string,
 		readonly color : string,
-		readonly privado : boolean
+		readonly privado : boolean | undefined
 	){
 		this.usuarioId = usuarioId
 		this.habitoId = habitoId

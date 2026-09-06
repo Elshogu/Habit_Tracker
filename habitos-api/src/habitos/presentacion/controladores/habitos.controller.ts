@@ -146,7 +146,9 @@ export class HabitosController{
 					requestDTO.nombre,
 					requestDTO.icono,
 					requestDTO.color,
-					requestDTO.privado === true
+					// Sin aplastar a false: undefined significa "no tocar la
+					// bandera", no "hazlo publico".
+					requestDTO.privado
 				)
 			)
 
