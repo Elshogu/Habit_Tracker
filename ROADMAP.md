@@ -152,3 +152,168 @@ Vale la pena repetirlas en cada tanda, porque cada una destapó algo:
 | Token válido tras borrar la cuenta | Seguía creando datos durante una hora |
 | Alcance de una consulta compartida | Se podían marcar días en un hábito archivado |
 | Config parseada pero no usada | El límite de velocidad de `/auth` no se aplicaba |
+
+---
+
+# Cómo se está trabajando
+
+Esta sección existe para que otra sesión pueda retomar sin repetir errores ya
+cometidos. Describe el método, no la teoría.
+
+## Método
+
+**Leer antes de escribir.** Ningún archivo se modifica sin haberlo leído. Antes
+de añadir algo se busca cómo lo resuelve ya el proyecto y se copia ese patrón,
+no uno propio.
+
+**Verificar en vez de afirmar.** Cuando algo se puede comprobar con una
+herramienta, se comprueba. Si no se ha comprobado, se dice. Un "debería
+funcionar" sin ejecutar nada no vale como resultado.
+
+**Reproducir antes de dar por arreglado.** Para un fallo serio se revierte el
+arreglo y se comprueba que la prueba falla; luego se restaura y se comprueba que
+pasa. Si no se puede demostrar el fallo, no se afirma que existía.
+
+**Contar los fallos propios.** Cuando algo introducido aquí resulta estar mal,
+se dice claramente y se corrige. Ejemplos reales de esta sesión: se introdujo el
+token que seguía vivo tras borrar la cuenta, se dio por buena una verificación
+que en realidad no comprobaba nada, y se fecharon once commits en el futuro.
+
+**Preguntar solo cuando cambia el trabajo.** Si dos lecturas del encargo llevan
+a implementaciones distintas y caras, se pregunta antes. Para lo demás se decide
+y se explica la decisión.
+
+**Alcance.** Se entrega lo pedido, entero. Si algo queda fuera, se dice cuál y
+por qué, en vez de recortar en silencio.
+
+## Estilo del código
+
+- Arquitectura por capas en la API: `dominio / aplicacion / infraestructura /
+  presentacion`. En la app: `pages / hooks / services / adapters / models`.
+- Todo en español, incluidos nombres de clases y variables.
+- Archivos con **CRLF** y tabuladores en la API. Las sustituciones de texto por
+  script tienen que usar `\r\n` o no encuentran nada.
+- Comentarios cortos, pocos y sobre el **porqué**, nunca sobre el qué. Si el
+  comentario repite lo que dice la línea de abajo, sobra.
+- Las reglas de negocio viven en `dominio`, sin Nest ni Mongo delante, para
+  poder probarlas solas.
+
+## Cómo se verifica
+
+Nada se da por cerrado sin esto:
+
+```bash
+# API
+cd habitos-api
+npx tsc --noEmit          # 0 errores
+npm run lint              # 0 errores
+npm test                  # todas en verde
+
+# App
+cd habitos-app
+npx tsc --noEmit
+npm run lint
+npx expo export --platform android --output-dir <temporal>
+```
+
+Y además, para cualquier cosa que toque la base o los endpoints, una prueba
+real contra la API levantada:
+
+```bash
+# 1. Copiar .env, cambiar a demo y al puerto 5002
+sed -e 's/^AUTH_PROVEEDOR=google/AUTH_PROVEEDOR=demo/' \
+    -e 's/^APP_PORT=5001/APP_PORT=5002/' .env > /tmp/pruebas.env
+cp /tmp/pruebas.env .env
+
+# 2. Levantar y esperar a que arranque (tarda ~55 s)
+npx nest start &
+
+# 3. Ejecutar el script DESDE habitos-api, no desde una carpeta temporal:
+#    necesita node_modules para dotenv y mongodb
+node prueba.cjs
+
+# 4. Restaurar el .env original SIEMPRE
+```
+
+En modo demo, cualquier cadena vale como `idToken` y crea un usuario distinto,
+que es como se simulan varios usuarios a la vez.
+
+## Limpieza de datos de prueba
+
+Los usuarios de prueba quedan con `googleSub` empezando por `demo-`. Se borran
+al terminar, pero **nunca sin enseñar antes la lista exacta** de lo que va a
+caer, marcando qué se borra y qué se deja. Se borra por identificador exacto, no
+por patrón amplio.
+
+Las dos cuentas reales del dueño no se tocan jamás.
+
+## Trampas concretas de este proyecto
+
+Cada una costó tiempo o causó un fallo:
+
+| Trampa | Qué pasa |
+|---|---|
+| `PATCH` parcial | Un campo opcional ausente **no** puede significar "bórralo". Ya rompió `privado` una vez. Sólo un `null` explícito borra |
+| Índice único sobre un arreglo | Mongo lo indexa como *multikey*: el único acaba aplicando a cada elemento, no al conjunto |
+| `[ -z "$(git diff ...)" ]` | Si el comando falla devuelve vacío y da un falso positivo. Usar `git diff --quiet` |
+| Límite de `/auth` | Son 20 logins por minuto **de verdad** desde `alpha 1.0.16`. Una tanda de pruebas encadenadas devuelve 429; hay que esperar la ventana |
+| Fechas de commit | No se tocan. Y si alguna vez se piden repartidas, comparar contra el reloj real antes de asignar |
+| Puerto 5002 ocupado | `pkill -f "nest start"` no siempre basta. Matar por PID sacado de `netstat` |
+| Ventanas de racha | Al marcar un día pasado, la ventana debe llegar **hasta hoy**, no hasta el día marcado |
+
+## Estado de las herramientas
+
+- La API corre en el 5001 y Metro en el 8081, lanzados por el dueño en sus
+  propias terminales. No se matan.
+- El puerto 5002 es el de pruebas.
+- Hay módulos nativos pendientes de compilar (`expo-clipboard`,
+  `expo-notifications`): la app necesita un APK nuevo por EAS para usarlos. Todo
+  lo demás es JavaScript y basta con reiniciar Metro con `--clear`.
+
+---
+
+# Prompt para retomar en otra sesión
+
+Copiar tal cual al empezar un chat nuevo:
+
+```
+Vas a continuar el desarrollo de Caracol, un habit tracker con API NestJS +
+MongoDB Atlas (habitos-api) y app Expo + React Native (habitos-app).
+
+Antes de escribir una sola línea, lee y entiende:
+
+1. README.md — qué es el proyecto y cómo se arranca.
+2. COMMITS.md — las reglas de commits. Son obligatorias: mensaje de una sola
+   línea sin cuerpo, formato "TITULO EN MAYUSCULAS - alpha X.Y.Z", numerado
+   semántico, autoría únicamente de elshogu sin coautores ni firmas, y no se
+   tocan las fechas.
+3. ROADMAP.md — este archivo: lo que falta, cómo se está trabajando, las
+   trampas concretas de este código y el prompt de revisión de seguridad.
+4. habitos-api/src/shared/ — las clases base de Mongo y la configuración, que
+   es donde se ve el patrón que sigue todo lo demás.
+5. Una rebanada vertical completa de la API, por ejemplo habitos-api/src/amigos/
+   entera, para entender cómo se reparten dominio, aplicación,
+   infraestructura y presentación.
+6. habitos-app/src/pages/Inicio/ — la pantalla principal, la espiral y los
+   hooks, que es donde está la lógica de interfaz más delicada.
+
+Método de trabajo esperado:
+
+- Lee un archivo antes de modificarlo y copia el patrón que ya existe.
+- Verifica con herramientas en vez de afirmar. Si no lo comprobaste, dilo.
+- Para cualquier arreglo serio, reproduce el fallo antes y demuestra que
+  desaparece después.
+- Nada se da por cerrado sin tsc, lint, las pruebas, y una prueba real contra
+  la API levantada si toca endpoints o base de datos.
+- No borres nada de la base sin enseñar antes la lista exacta de lo que cae.
+- Si te equivocas, dilo claramente y corrígelo.
+- Pregunta solo cuando dos lecturas del encargo lleven a trabajos distintos y
+  caros; para lo demás decide y explica por qué.
+
+Cuando termines una funcionalidad: pasa el prompt de revisión de seguridad que
+está en ROADMAP.md, actualiza la tabla de estado de ese mismo archivo, haz el
+commit siguiendo COMMITS.md y súbelo.
+
+Empieza diciéndome qué entendiste y cuál es el siguiente punto pendiente del
+roadmap, sin escribir código todavía.
+```
