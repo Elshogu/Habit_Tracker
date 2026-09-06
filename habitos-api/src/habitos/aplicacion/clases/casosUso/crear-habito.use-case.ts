@@ -28,6 +28,7 @@ export class CrearHabitoUseCase implements ICrearHabitoUseCase{
 			HabitoReglas.validarNombre(input.nombre)
 			HabitoReglas.validarIcono(input.icono)
 			HabitoReglas.validarColor(input.color)
+			HabitoReglas.validarRecordatorio(input.recordatorio)
 
 			const activos = await this.habitosActivosQuery.obtener(input.usuarioId)
 
@@ -46,7 +47,8 @@ export class CrearHabitoUseCase implements ICrearHabitoUseCase{
 					color : input.color,
 					tipo : TipoHabito.OPCIONAL,
 					mesAsignado : null,
-					privado : input.privado
+					privado : input.privado,
+					recordatorio : input.recordatorio
 				}],
 				ordenInicial
 			})

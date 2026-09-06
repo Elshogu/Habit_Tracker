@@ -11,6 +11,7 @@ export interface HabitoNuevo{
 	readonly tipo : TipoHabito
 	readonly mesAsignado : string | null
 	readonly privado ?: boolean
+	readonly recordatorio ?: string | null
 }
 
 export interface HabitosInsertarInput{
@@ -48,7 +49,8 @@ export class HabitosInsertarRepository extends MongoRepositorio<
 			orden : input.ordenInicial + indice,
 			creadoEn : ahora,
 			archivadoEn : null,
-			privado : habito.privado === true
+			privado : habito.privado === true,
+			recordatorio : habito.recordatorio ?? null
 		}))
 
 		if(documentos.length === 0){ return [] }

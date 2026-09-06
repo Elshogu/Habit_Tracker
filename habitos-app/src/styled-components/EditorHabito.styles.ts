@@ -97,3 +97,28 @@ export const PrivadoNota = styled.Text`
   line-height: 17px;
   color: ${({ theme }) => theme.colors.textMuted};
 `;
+
+// Rejilla de horas en vez de un selector nativo: son 24 toques como mucho y
+// evita arrastrar una dependencia de calendario para elegir una hora en punto.
+export const HoraRejilla = styled.View`
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+`;
+
+export const HoraCelda = styled.Pressable<{ activa: boolean }>`
+  padding: 6px 9px;
+  border-radius: ${({ theme }) => theme.radius.sm}px;
+  border-width: 1px;
+  border-color: ${({ theme, activa }) =>
+    activa ? theme.colors.accent : theme.colors.border};
+  background-color: ${({ theme, activa }) =>
+    activa ? theme.colors.accentSoft : theme.colors.surface};
+`;
+
+export const HoraTexto = styled.Text<{ activa: boolean }>`
+  font-family: ${({ theme }) => theme.typography.bodyMedium};
+  font-size: 12px;
+  color: ${({ theme, activa }) =>
+    activa ? theme.colors.accentDark : theme.colors.textMuted};
+`;

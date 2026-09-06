@@ -58,7 +58,8 @@ export class HabitosController{
 			habito.tipo,
 			habito.mesAsignado,
 			habito.orden,
-			habito.privado
+			habito.privado,
+			habito.recordatorio
 		)
 	}
 
@@ -162,7 +163,8 @@ export class HabitosController{
 					requestDTO.nombre,
 					requestDTO.icono,
 					requestDTO.color,
-					requestDTO.privado === true
+					requestDTO.privado === true,
+					requestDTO.recordatorio ?? null
 				)
 			)
 
@@ -191,7 +193,8 @@ export class HabitosController{
 					requestDTO.color,
 					// Sin aplastar a false: undefined significa "no tocar la
 					// bandera", no "hazlo publico".
-					requestDTO.privado
+					requestDTO.privado,
+					requestDTO.recordatorio
 				)
 			)
 

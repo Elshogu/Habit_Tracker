@@ -7,6 +7,8 @@ import {
 	OBLIGATORIOS_POR_MES
 } from "@/src/habitos/dominio/constantes/habito.consts"
 
+const FORMATO_RECORDATORIO = /^([01]\d|2[0-3]):[0-5]\d$/
+
 // Sin Nest ni Mongo enfrente: se prueban solas y ningún caso de uso las
 // reinventa a su manera.
 export class HabitoReglas{
@@ -33,6 +35,19 @@ export class HabitoReglas{
 	static validarColor(color : string) : void{
 		if(!COLORES_HABITO.includes(color as never)){
 			throw new CustomDomainEx(`El color "${color}" no está en la paleta`)
+		}
+	}
+
+	// "HH:MM" en 24 horas, o null para no recordar nada. Se valida aquí y no
+	// con un regex suelto en el DTO porque la app y el cierre de mes crean
+	// hábitos por caminos distintos.
+	static validarRecordatorio(recordatorio : string | null) : void{
+		if(recordatorio === null){ return }
+
+		if(!FORMATO_RECORDATORIO.test(recordatorio)){
+			throw new CustomDomainEx(
+				`La hora "${recordatorio}" no tiene el formato HH:MM`
+			)
 		}
 	}
 

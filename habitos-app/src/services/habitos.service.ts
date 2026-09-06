@@ -10,6 +10,7 @@ export interface HabitoDTO {
   readonly mesAsignado: string | null;
   readonly orden: number;
   readonly privado: boolean;
+  readonly recordatorio: string | null;
 }
 
 export interface CatalogoDTO {

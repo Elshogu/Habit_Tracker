@@ -25,13 +25,18 @@ export class ActualizarHabitoUseCase implements IActualizarHabitoUseCase{
 			HabitoReglas.validarIcono(input.icono)
 			HabitoReglas.validarColor(input.color)
 
+			if(input.recordatorio !== undefined){
+				HabitoReglas.validarRecordatorio(input.recordatorio)
+			}
+
 			const actualizado = await this.habitoActualizarRepository.Execute({
 				habitoId : input.habitoId,
 				usuarioId : input.usuarioId,
 				nombre : input.nombre,
 				icono : input.icono,
 				color : input.color,
-				privado : input.privado
+				privado : input.privado,
+				recordatorio : input.recordatorio
 			})
 
 			if(!actualizado){ throw new HabitoAppEx("El hábito no existe") }

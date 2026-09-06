@@ -9,6 +9,7 @@ import {
   obtenerCatalogo,
   obtenerHabitos,
   obtenerHabitosArchivados,
+  reprogramarRecordatorios,
   restaurarHabito,
 } from "@/services";
 import { mesActualLocal } from "@/utilities";
@@ -68,6 +69,7 @@ export const useGestionHabitos = () => {
       icono: habito.icono,
       color: habito.color,
       privado: habito.privado,
+      recordatorio: habito.recordatorio,
     });
   }, []);
 
@@ -78,6 +80,7 @@ export const useGestionHabitos = () => {
       icono: catalogo?.iconos[0] ?? "agua",
       color: catalogo?.colores[0] ?? "ambar",
       privado: false,
+      recordatorio: null,
     });
   }, [catalogo]);
 
@@ -185,6 +188,17 @@ export const useGestionHabitos = () => {
       !(habito.tipo === "obligatorio" && habito.mesAsignado === mesActualLocal()),
     []
   );
+
+  // Los avisos se rehacen cada vez que cambia la lista: crear, editar la hora,
+  // archivar o restaurar. Reprogramar de cero evita avisos de habitos que ya
+  // no existen.
+  useEffect(() => {
+    if (cargando) {
+      return;
+    }
+
+    void reprogramarRecordatorios(habitos);
+  }, [habitos, cargando]);
 
   const hayCupo =
     catalogo === undefined || habitos.length < catalogo.limiteActivos;

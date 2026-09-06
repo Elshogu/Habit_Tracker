@@ -16,4 +16,8 @@ export interface HabitoDocumento{
 	archivadoEn : Date | null
 	// Privado: no se muestra a los amigos. Sus rachas sí dan emblemas.
 	privado : boolean
+	// Hora "HH:MM" del recordatorio diario; null si no recuerda nada. El aviso
+	// lo programa el teléfono: aquí solo vive la preferencia, para que sobreviva
+	// a reinstalar y se comparta entre dispositivos.
+	recordatorio : string | null
 }

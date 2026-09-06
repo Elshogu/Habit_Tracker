@@ -7,7 +7,8 @@ export class HabitoResponseDTO{
 		readonly tipo : string,
 		readonly mesAsignado : string | null,
 		readonly orden : number,
-		readonly privado : boolean
+		readonly privado : boolean,
+		readonly recordatorio : string | null
 	){
 		this.id = id
 		this.nombre = nombre
@@ -17,5 +18,6 @@ export class HabitoResponseDTO{
 		this.mesAsignado = mesAsignado
 		this.orden = orden
 		this.privado = privado
+		this.recordatorio = recordatorio
 	}
 }

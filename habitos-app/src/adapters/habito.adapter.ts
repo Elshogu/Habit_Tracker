@@ -13,6 +13,7 @@ export const habitoAdapter = (dto: HabitoDTO): Habito => ({
   mesAsignado: dto.mesAsignado,
   orden: dto.orden,
   privado: dto.privado === true,
+  recordatorio: dto.recordatorio ?? null,
 });
 
 // Los obligatorios van primero aunque el backend devuelva otro orden: en el

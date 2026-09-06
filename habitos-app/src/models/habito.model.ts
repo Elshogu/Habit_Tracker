@@ -9,6 +9,8 @@ export interface Habito {
   readonly mesAsignado: string | null;
   readonly orden: number;
   readonly privado: boolean;
+  /** Hora "HH:MM" del aviso diario; null si no recuerda nada. */
+  readonly recordatorio: string | null;
 }
 
 export interface HabitoElegido {
@@ -16,6 +18,7 @@ export interface HabitoElegido {
   readonly icono: string;
   readonly color: string;
   readonly privado?: boolean;
+  readonly recordatorio?: string | null;
 }
 
 export interface Catalogo {

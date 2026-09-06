@@ -11,6 +11,8 @@ export interface HabitoActualizarInput{
 	readonly color : string
 	/** undefined = no tocar la bandera. */
 	readonly privado : boolean | undefined
+	/** undefined = no tocar. null = quitar el recordatorio. */
+	readonly recordatorio : string | null | undefined
 }
 
 export class HabitoActualizarRepository extends MongoRepositorio<
@@ -38,7 +40,10 @@ export class HabitoActualizarRepository extends MongoRepositorio<
 					nombre : input.nombre.trim(),
 					icono : input.icono,
 					color : input.color,
-					...(input.privado === undefined ? {} : { privado : input.privado })
+					...(input.privado === undefined ? {} : { privado : input.privado }),
+					...(input.recordatorio === undefined
+						? {}
+						: { recordatorio : input.recordatorio })
 				}
 			},
 			{ returnDocument : "after" }

@@ -14,6 +14,9 @@ import {
   EditorEtiqueta,
   EditorFilaSeleccion,
   EditorTarjeta,
+  HoraCelda,
+  HoraRejilla,
+  HoraTexto,
   PrivadoCasilla,
   PrivadoFila,
   PrivadoMarca,
@@ -25,6 +28,10 @@ import {
 } from "@/styled-components";
 
 const RESORTE = { damping: 14, stiffness: 190 } as const;
+
+// De 5 a 23. Antes de las cinco de la manana un recordatorio diario no es un
+// recordatorio, es una alarma.
+const HORAS = Array.from({ length: 19 }, (_, i) => String(i + 5).padStart(2, "0") + ":00");
 
 const IconoSeleccionable = ({
   nombre,
@@ -133,6 +140,30 @@ export const EditorHabito = ({
         />
       ))}
     </EditorFilaSeleccion>
+
+    {permitePrivado ? (
+      <>
+        <EditorEtiqueta>Recordatorio</EditorEtiqueta>
+        <HoraRejilla>
+          <HoraCelda
+            activa={!valor.recordatorio}
+            onPress={() => onChange({ ...valor, recordatorio: null })}
+          >
+            <HoraTexto activa={!valor.recordatorio}>Sin aviso</HoraTexto>
+          </HoraCelda>
+
+          {HORAS.map((hora) => (
+            <HoraCelda
+              key={hora}
+              activa={valor.recordatorio === hora}
+              onPress={() => onChange({ ...valor, recordatorio: hora })}
+            >
+              <HoraTexto activa={valor.recordatorio === hora}>{hora}</HoraTexto>
+            </HoraCelda>
+          ))}
+        </HoraRejilla>
+      </>
+    ) : null}
 
     {permitePrivado ? (
       <PrivadoFila

@@ -12,6 +12,7 @@ import { suscribirSesionExpirada } from "@/interceptors";
 import type { Sesion } from "@/models";
 import {
   borrarTokens,
+  cancelarRecordatorios,
   cerrarSesionRemota,
   guardarTokens,
   iniciarSesionGoogle,
@@ -142,6 +143,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     }
 
+    // Los avisos viven en el sistema, no en la app: sin esto seguirian
+    // saltando en un telefono donde ya nadie tiene sesion.
+    await cancelarRecordatorios();
     await limpiarSesion();
   }, [limpiarSesion]);
 
