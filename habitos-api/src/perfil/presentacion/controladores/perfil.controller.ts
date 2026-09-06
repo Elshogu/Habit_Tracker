@@ -8,13 +8,15 @@ import {
 	UsuarioPeticion
 } from "@/shared/presentacion/decorators/usuario-autenticado.decorator"
 import { ActualizarPerfilUseCaseInputDTO } from "@/src/perfil/aplicacion/clases/dtos/casosUso/actualizarPerfil/actualizar-perfil.use-case.input.dto"
+import { EliminarCuentaUseCaseInputDTO } from "@/src/perfil/aplicacion/clases/dtos/casosUso/eliminarCuenta/eliminar-cuenta.use-case.input.dto"
+import { IEliminarCuentaUseCase } from "@/src/perfil/aplicacion/interfaces/casosUso/eliminar-cuenta.use-case.interface"
 import { IActualizarPerfilUseCase } from "@/src/perfil/aplicacion/interfaces/casosUso/actualizar-perfil.use-case.interface"
 import { ActualizarPerfilRequestDTO } from "@/src/perfil/presentacion/dtos/peticion/actualizar-perfil.request.dto"
 import {
 	EmblemaResponseDTO,
 	PerfilResponseDTO
 } from "@/src/perfil/presentacion/dtos/respuesta/perfil.response.dto"
-import { Body, Controller, Get, Inject, Patch } from "@nestjs/common"
+import { Body, Controller, Delete, Get, Inject, Patch } from "@nestjs/common"
 import { StatusServer } from "http-status-pro"
 
 @Controller("perfil")
@@ -25,7 +27,9 @@ export class PerfilController{
 		@Inject("IPerfilQuery")
 			private perfilQuery : IQuery<string, UsuarioDocumento | null>,
 		@Inject("IEmblemasUsuarioQuery")
-			private emblemasUsuarioQuery : IQuery<string, EmblemaDocumento[]>
+			private emblemasUsuarioQuery : IQuery<string, EmblemaDocumento[]>,
+		@Inject("IEliminarCuentaUseCase")
+			private eliminarCuentaUseCase : IEliminarCuentaUseCase
 	){}
 
 	@Get()
@@ -79,6 +83,25 @@ export class PerfilController{
 			)
 
 			return { nombre : salida.nombre, fotoUrl : salida.fotoUrl }
+		}catch(error){
+			return StatusServer.getStatus(
+				StatusServer.INVALID,
+				error instanceof Error ? error.message : error
+			)
+		}
+	}
+
+	// Borrado definitivo de la cuenta y de todo lo que cuelga de ella.
+	@Delete()
+	async eliminar(
+		@UsuarioAutenticado() usuario : UsuarioPeticion
+	) : Promise<{ eliminada : boolean } | ErrorDTOResponse>{
+		try{
+			const salida = await this.eliminarCuentaUseCase.execute(
+				new EliminarCuentaUseCaseInputDTO(usuario.usuarioId)
+			)
+
+			return { eliminada : salida.eliminada }
 		}catch(error){
 			return StatusServer.getStatus(
 				StatusServer.INVALID,

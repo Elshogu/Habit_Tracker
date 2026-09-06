@@ -5,7 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 import { perfilAdapter } from "@/adapters";
 import { useAuth } from "@/hooks";
 import type { Perfil } from "@/models";
-import { actualizarPerfil, obtenerPerfil } from "@/services";
+import { actualizarPerfil, eliminarCuenta, obtenerPerfil } from "@/services";
 
 const LADO_FOTO = 256;
 
@@ -113,6 +113,23 @@ export const usePerfil = () => {
     }
   }, [nombre, fotoUrl, actualizarDatosPerfil]);
 
+  // Borra en el servidor y luego limpia el telefono. Si el orden fuera al
+  // reves y el servidor fallara, la app se quedaria fuera con la cuenta viva.
+  const eliminar = useCallback(async (): Promise<void> => {
+    setError(undefined);
+    setGuardando(true);
+
+    try {
+      await eliminarCuenta();
+      await salir();
+    } catch (fallo) {
+      setError(
+        fallo instanceof Error ? fallo.message : "No se pudo eliminar la cuenta"
+      );
+      setGuardando(false);
+    }
+  }, [salir]);
+
   const limpiarAviso = useCallback(() => setAviso(undefined), []);
 
   return {
@@ -127,6 +144,7 @@ export const usePerfil = () => {
     setNombre,
     elegirFoto,
     guardar,
+    eliminar,
     salir,
   };
 };

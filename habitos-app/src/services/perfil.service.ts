@@ -28,3 +28,6 @@ export const actualizarPerfil = (
     metodo: "PATCH",
     body: { nombre, fotoUrl },
   });
+
+export const eliminarCuenta = (): Promise<{ eliminada: boolean }> =>
+  peticionAutenticada<{ eliminada: boolean }>("perfil", { metodo: "DELETE" });

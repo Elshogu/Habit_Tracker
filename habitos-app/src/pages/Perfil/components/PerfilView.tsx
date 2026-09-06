@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable } from "react-native";
+import { ActivityIndicator, Alert, Pressable } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
@@ -57,6 +57,7 @@ export const PerfilView = () => {
     guardando,
     error,
     aviso,
+    eliminar,
     limpiarAviso,
     setNombre,
     elegirFoto,
@@ -73,6 +74,36 @@ export const PerfilView = () => {
       </Pantalla>
     );
   }
+
+  // Dos pasos a proposito: el primero dice que se pierde, el segundo obliga a
+  // confirmarlo. Es definitivo y no hay papelera.
+  const confirmarEliminarCuenta = (): void => {
+    Alert.alert(
+      "Eliminar tu cuenta",
+      "Se borran para siempre tus habitos, todas tus marcas, tus emblemas y " +
+        "tus amistades. No se puede deshacer.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Continuar",
+          style: "destructive",
+          onPress: () =>
+            Alert.alert(
+              "Ultima confirmacion",
+              "Esto es definitivo. Tendrias que empezar de cero.",
+              [
+                { text: "Cancelar", style: "cancel" },
+                {
+                  text: "Eliminar cuenta",
+                  style: "destructive",
+                  onPress: () => void eliminar(),
+                },
+              ]
+            ),
+        },
+      ]
+    );
+  };
 
   return (
     <Pantalla edges={["top", "bottom"]}>
@@ -250,6 +281,14 @@ export const PerfilView = () => {
                 ))
               )
             ) : null}
+
+            <Separador alto={28} />
+
+            <Pressable onPress={confirmarEliminarCuenta} disabled={guardando}>
+              <BotonTextoEtiqueta tono="peligro">
+                Eliminar mi cuenta
+              </BotonTextoEtiqueta>
+            </Pressable>
 
             <Separador alto={40} />
           </PerfilBloque>
