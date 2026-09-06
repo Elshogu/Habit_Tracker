@@ -84,6 +84,15 @@ export class AuthService implements IAuthService{
 	async ValidarUsuario(accessToken : string) : Promise<UsuarioAutenticadoDTO>{
 		const payload = await this.tokenService.VerificarAcceso(accessToken)
 
+		// La firma valida no basta: un access token de una cuenta ya borrada
+		// sigue siendo criptográficamente correcto hasta que expira, y con él se
+		// podían crear hábitos y registros a nombre de un usuario inexistente.
+		// Cuesta una lectura por _id en cada petición, que es el precio de que
+		// borrar la cuenta surta efecto en el acto.
+		const usuario = await this.usuarioPorIdQuery.obtener(payload.sub)
+
+		if(!usuario){ throw new AuthServiceInfraEx("La cuenta ya no existe") }
+
 		return new UsuarioAutenticadoDTO(payload.sub, payload.correo)
 	}
 

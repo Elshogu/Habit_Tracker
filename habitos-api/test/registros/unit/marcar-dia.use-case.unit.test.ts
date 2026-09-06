@@ -28,7 +28,13 @@ const armarCasoUso = (opciones : {
 		emblemasOtorgarRepository as never
 	)
 
-	return { casoUso, habitoPorIdQuery, registroMarcarRepository, emblemasOtorgarRepository }
+	return {
+		casoUso,
+		habitoPorIdQuery,
+		registroMarcarRepository,
+		fechasCumplidasQuery,
+		emblemasOtorgarRepository
+	}
 }
 
 describe("MarcarDiaUseCase", () => {
@@ -99,5 +105,56 @@ describe("MarcarDiaUseCase con un hábito archivado", () => {
 
 		// Lo que importa: no llegó a escribirse ninguna marca.
 		expect(registroMarcarRepository.Execute).not.toHaveBeenCalled()
+	})
+})
+
+describe("MarcarDiaUseCase rellenando huecos", () => {
+	const hoy = FechaHabito.aDiaUTC()
+	const ayer = FechaHabito.diaAnterior(hoy)
+	const antier = FechaHabito.diaAnterior(ayer)
+	const traspasado = FechaHabito.diaAnterior(antier)
+
+	// El caso que fallaba: marcar hacia atras dejaba cada marca creyendo que su
+	// racha era de 1, porque la ventana terminaba en el dia marcado y los dias
+	// posteriores no existian todavia para el calculo.
+	it("otorga el emblema al cerrar el hueco de una racha ya existente", async () => {
+		const { casoUso, emblemasOtorgarRepository } = armarCasoUso({
+			cumplidas : [ traspasado, antier, ayer ]
+		})
+
+		const salida = await casoUso.execute(
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, traspasado, true)
+		)
+
+		// Tres dias seguidos existen, aunque el ultimo marcado sea el mas viejo.
+		expect(salida.mejorRacha).toBe(3)
+		expect(emblemasOtorgarRepository.Execute).toHaveBeenCalledWith(
+			expect.objectContaining({ codigos : [ "racha3" ] })
+		)
+	})
+
+	it("la racha actual se cuenta desde hoy, no desde el dia marcado", async () => {
+		const { casoUso } = armarCasoUso({ cumplidas : [ traspasado, antier ] })
+
+		const salida = await casoUso.execute(
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, traspasado, true)
+		)
+
+		// Hoy y ayer estan vacios, asi que la racha viva es cero aunque el tramo
+		// de hace dos dias tuviera dos dias.
+		expect(salida.rachaActual).toBe(0)
+		expect(salida.mejorRacha).toBe(2)
+	})
+
+	it("la ventana consultada llega hasta hoy", async () => {
+		const { casoUso, fechasCumplidasQuery } = armarCasoUso({ cumplidas : [] })
+
+		await casoUso.execute(
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, traspasado, true)
+		)
+
+		expect(fechasCumplidasQuery.obtener).toHaveBeenCalledWith(
+			expect.objectContaining({ hasta : hoy })
+		)
 	})
 })

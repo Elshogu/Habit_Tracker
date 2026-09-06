@@ -60,21 +60,30 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 				cumplido : input.cumplido
 			})
 
+			const hoy = FechaHabito.aDiaUTC()
+
+			// La ventana llega hasta hoy, no hasta el día marcado. Terminándola en
+			// el día marcado no se veían los días posteriores, así que rellenar
+			// hacia atrás dejaba cada marca creyendo que su racha era de 1.
 			const cumplidas = new Set(await this.fechasCumplidasQuery.obtener({
 				usuarioId : input.usuarioId,
 				habitoId : input.habitoId,
 				desde : FechaHabito.restarDias(input.fecha, DIAS_VENTANA_RACHA),
-				hasta : input.fecha
+				hasta : input.fecha > hoy ? input.fecha : hoy
 			}))
 
-			const rachaActual = Racha.actual(cumplidas, input.fecha)
+			const rachaActual = Racha.actual(cumplidas, hoy)
 			const mejorRacha = Racha.mejor(cumplidas)
 
+			// Los emblemas salen de la mejor racha, no de la que termina en el día
+			// marcado: una racha de tres días se gana igual se marque en orden o
+			// rellenando huecos después. El índice único descarta los repetidos,
+			// así que esto también recupera emblemas que se hubieran perdido.
 			const emblemasNuevos = input.cumplido
 				? await this.emblemasOtorgarRepository.Execute({
 					usuarioId : input.usuarioId,
 					habitoId : input.habitoId,
-					codigos : Racha.emblemasAlcanzados(rachaActual)
+					codigos : Racha.emblemasAlcanzados(mejorRacha)
 				})
 				: []
 
