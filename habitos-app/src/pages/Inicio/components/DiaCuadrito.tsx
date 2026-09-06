@@ -5,10 +5,10 @@ import Animated, {
   interpolateColor,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
   withRepeat,
   withSequence,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
 
 import type { EstadoDia } from "@/models";
@@ -33,6 +33,10 @@ const COLORES_TEXTO = [
   theme.colors.surface,
 ];
 
+// Cuantos cuadritos entran a la vez. Mas alto, onda mas ancha y suave; mas
+// bajo, mas parecido a una fila de fichas cayendo una por una.
+const SOLAPE = 9;
+
 export interface DiaCuadritoProps {
   readonly punto: PuntoEspiral;
   readonly dia: number;
@@ -41,9 +45,12 @@ export interface DiaCuadritoProps {
   readonly esHoy: boolean;
   readonly esFuturo: boolean;
   readonly fecha: string;
-  // Cambia al cambiar de habito: relanza la entrada sin remontar nada.
-  readonly generacion: string;
   readonly indice: number;
+  readonly total: number;
+  // Una sola onda 0 -> 1 compartida por los 31. Cada cuadrito lee de ella su
+  // propio tramo en el hilo de UI, asi que cambiar de habito no re-renderiza
+  // ninguno: antes eran 31 efectos y 31 escrituras cruzando el puente.
+  readonly avance: SharedValue<number>;
   readonly onPress: (fecha: string) => void;
 }
 
@@ -57,43 +64,35 @@ const DiaCuadritoBase = ({
   esHoy,
   esFuturo,
   fecha,
-  generacion,
   indice,
+  total,
+  avance,
   onPress,
 }: DiaCuadritoProps) => {
   const pulsar = useCallback(() => onPress(fecha), [onPress, fecha]);
 
   const color = useSharedValue(ORDEN_ESTADOS[estado]);
-  const escala = useSharedValue(0);
+  const latido = useSharedValue(1);
   const pulso = useSharedValue(0);
-
-  // Entrada escalonada: la espiral se arma desde el centro hacia afuera. Se
-  // repite al cambiar de habito, pero sin desmontar: solo vuelve a correr la
-  // animacion sobre los mismos componentes.
-  useEffect(() => {
-    escala.value = 0;
-    escala.value = withDelay(
-      Math.min(indice * 10, 260),
-      withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) })
-    );
-  }, [escala, indice, generacion]);
 
   useEffect(() => {
     const destino = ORDEN_ESTADOS[estado];
 
-    // Un latido corto, sin rebote: la escala sube y vuelve con easing suave.
-    // Un spring con overshoot se siente brusco en una accion que se repite
-    // todos los dias. Solo ocurre cuando el estado cambia de verdad, no en el
-    // primer render.
-    if (color.value !== destino) {
-      escala.value = withSequence(
+    // Un latido corto, sin rebote. Vive en su propio valor y no en el de la
+    // entrada: cuando compartian uno, cambiar de habito disparaba los dos a la
+    // vez y se pisaban.
+    //
+    // Solo una vez que la onda termino. Al cambiar de habito cambian muchos
+    // estados de golpe y no tiene sentido lanzar 31 latidos que nadie pidio.
+    if (color.value !== destino && avance.value >= 1) {
+      latido.value = withSequence(
         withTiming(1.1, { duration: 120, easing: Easing.out(Easing.quad) }),
         withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) })
       );
     }
 
     color.value = withTiming(destino, { duration: 220 });
-  }, [estado, color, escala]);
+  }, [estado, color, latido, avance]);
 
   useEffect(() => {
     if (!esHoy) {
@@ -109,10 +108,19 @@ const DiaCuadritoBase = ({
     );
   }, [esHoy, pulso]);
 
-  const estiloCelda = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(color.value, [0, 1, 2], COLORES_FONDO),
-    transform: [{ scale: escala.value }],
-  }));
+  const estiloCelda = useAnimatedStyle(() => {
+    // Tramo de la onda que le toca a este indice, recortado a 0..1.
+    const crudo = (avance.value * (total + SOLAPE) - indice) / SOLAPE;
+    const tramo = Math.min(Math.max(crudo, 0), 1);
+    // Suavizado: arranca y termina despacio, sin el corte de una rampa recta.
+    const entrada = tramo * tramo * (3 - 2 * tramo);
+
+    return {
+      opacity: entrada,
+      backgroundColor: interpolateColor(color.value, [0, 1, 2], COLORES_FONDO),
+      transform: [{ scale: entrada * latido.value }],
+    };
+  });
 
   const estiloTexto = useAnimatedStyle(() => ({
     color: interpolateColor(color.value, [0, 1, 2], COLORES_TEXTO),

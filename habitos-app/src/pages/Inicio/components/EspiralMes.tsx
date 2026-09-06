@@ -1,6 +1,11 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import {
+  Easing,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 import type { EstadoDia } from "@/models";
 import { theme } from "@/styled-components";
@@ -64,6 +69,18 @@ export const EspiralMes = ({
 
   const camino = useMemo(() => caminoEspiral(opciones), [opciones]);
 
+  // Una sola onda para los 31. Al cambiar de habito se reinicia aqui y los
+  // cuadritos la leen desde el hilo de UI: ni un re-render de React.
+  const avance = useSharedValue(0);
+
+  useEffect(() => {
+    avance.value = 0;
+    avance.value = withTiming(1, {
+      duration: 620,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [avance, generacion, total]);
+
   // fecha, tamano y las banderas del dia no dependen del habito ni de las
   // marcas: se calculan una vez por mes en vez de 31 veces por render.
   const celdas = useMemo(
@@ -120,12 +137,13 @@ export const EspiralMes = ({
           punto={celda.punto}
           dia={celda.dia}
           fecha={celda.fecha}
-          generacion={generacion}
+          indice={celda.dia - 1}
+          total={total}
+          avance={avance}
           estado={estados.get(celda.fecha) ?? "vacio"}
           tamano={celda.tamano}
           esHoy={celda.esHoy}
           esFuturo={celda.esFuturo}
-          indice={celda.dia - 1}
           onPress={onSeleccionarDia}
         />
       ))}
