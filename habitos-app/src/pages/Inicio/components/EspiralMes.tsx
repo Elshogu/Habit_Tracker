@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import {
@@ -38,7 +38,7 @@ export interface EspiralMesProps {
 
 // Los dias se reparten sobre una espiral de Arquimedes desde el centro. La
 // geometria se calcula una vez por mes; la vista solo lee coordenadas.
-export const EspiralMes = ({
+const EspiralMesBase = ({
   mes,
   lado,
   estados,
@@ -150,3 +150,8 @@ export const EspiralMes = ({
     </View>
   );
 };
+
+// Sin memo se rehacia con cada render de la pantalla: abrir la hoja de
+// marcado o cambiar la frase del pie reconstruia los 31 elementos aunque
+// ninguno hubiera cambiado.
+export const EspiralMes = memo(EspiralMesBase);

@@ -3,7 +3,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { FadeIn } from "react-native-reanimated";
+import { FadeIn, runOnJS } from "react-native-reanimated";
 
 import { Cargando } from "@/components";
 import { useAuth } from "@/hooks";
@@ -123,27 +123,32 @@ export const InicioView = () => {
     () =>
       Gesture.Pan()
         .activeOffsetX([-20, 20])
+        // El gesto se sigue en el hilo de UI y solo el cambio de habito cruza
+        // a JavaScript. Con runOnJS(true) todo el seguimiento pasaba por JS y
+        // el swipe se atascaba cada vez que ese hilo estaba ocupado.
         .onEnd((evento) => {
+          "worklet";
+
           if (evento.translationX < -DISTANCIA_SWIPE) {
-            cambiarHabito(1);
+            runOnJS(cambiarHabito)(1);
 
             return;
           }
 
           if (evento.translationX > DISTANCIA_SWIPE) {
-            cambiarHabito(-1);
+            runOnJS(cambiarHabito)(-1);
           }
-        })
-        .runOnJS(true),
+        }),
     [cambiarHabito]
   );
 
-  const puedeAvanzarMes = mes < mesActualLocal();
+  const mesEnCurso = mesActualLocal();
+  const puedeAvanzarMes = mes < mesEnCurso;
 
   // En el mes en curso el avance se mide contra los dias que ya pasaron, no
   // contra el mes completo: "3 de 5" motiva, "3 de 31" a mitad de mes no.
   const diasTranscurridos =
-    mes === mesActualLocal() ? diaDelMes(hoyLocal()) : diasDelMes(mes);
+    mes === mesEnCurso ? diaDelMes(hoyLocal()) : diasDelMes(mes);
 
   const diasCumplidos = useMemo(
     () =>
