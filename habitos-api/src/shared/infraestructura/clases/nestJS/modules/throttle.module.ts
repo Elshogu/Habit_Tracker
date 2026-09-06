@@ -16,7 +16,9 @@ import { ThrottlerModule } from "@nestjs/throttler"
 				{
 					name : "auth",
 					ttl : appConfig.limiteVelocidadAPI.ttl,
-					limit : appConfig.limiteVelocidadAPI.limit
+					// limitAuth, no limit: usar el global dejaba RATE_LIMIT_AUTH_MAX
+					// como configuracion muerta y /auth corria a 200 por minuto.
+					limit : appConfig.limiteVelocidadAPI.limitAuth
 				}
 			]
 		})

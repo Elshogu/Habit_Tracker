@@ -1,10 +1,11 @@
 import { CustomDomainEx } from "@/shared/dominio/clases/excepciones/custom.domain.ex"
 import {
+	HOSTS_FOTO_PERMITIDOS,
 	LONGITUD_MAXIMA_FOTO,
 	LONGITUD_MAXIMA_NOMBRE_PERFIL
 } from "@/src/perfil/dominio/constantes/perfil.consts"
 
-const PREFIJOS_FOTO_VALIDOS = [ "https://", "data:image/png;base64,", "data:image/jpeg;base64," ]
+const PREFIJOS_DATA_VALIDOS = [ "data:image/png;base64,", "data:image/jpeg;base64," ]
 
 export class PerfilReglas{
 	static validarNombre(nombre : string) : void{
@@ -21,8 +22,9 @@ export class PerfilReglas{
 		}
 	}
 
-	// Sólo https o data URI de imagen. Cualquier cadena permitiría meter
-	// javascript: o un http:// que la app terminaría cargando.
+	// Data URI de imagen, o https contra un host de Google. Una cadena libre
+	// permitiría meter javascript:, un http:// que la app cargaría, o un
+	// servidor propio que registre a quien vea la foto.
 	static validarFoto(fotoUrl : string) : void{
 		if(fotoUrl.length === 0){ return }
 
@@ -30,10 +32,26 @@ export class PerfilReglas{
 			throw new CustomDomainEx("La foto pesa demasiado, elige una más pequeña")
 		}
 
-		const esValida = PREFIJOS_FOTO_VALIDOS.some(prefijo => fotoUrl.startsWith(prefijo))
+		if(PREFIJOS_DATA_VALIDOS.some(prefijo => fotoUrl.startsWith(prefijo))){ return }
 
-		if(!esValida){
-			throw new CustomDomainEx("La foto tiene que ser una URL https o una imagen PNG/JPEG")
+		if(!PerfilReglas.esFotoDeGoogle(fotoUrl)){
+			throw new CustomDomainEx(
+				"La foto tiene que ser una imagen PNG/JPEG o tu avatar de Google"
+			)
+		}
+	}
+
+	private static esFotoDeGoogle(fotoUrl : string) : boolean{
+		if(!fotoUrl.startsWith("https://")){ return false }
+
+		try{
+			// Se compara el host ya parseado, no el prefijo del texto: si no,
+			// https://lh3.googleusercontent.com.atacante.com pasaria el filtro.
+			return HOSTS_FOTO_PERMITIDOS.includes(
+				new URL(fotoUrl).hostname as typeof HOSTS_FOTO_PERMITIDOS[number]
+			)
+		}catch{
+			return false
 		}
 	}
 }
