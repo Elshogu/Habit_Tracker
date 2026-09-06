@@ -51,7 +51,15 @@ const ES_AUTH_DEMO = appConfig.auth.proveedor === "demo"
 		JwtModule.register({
 			global : false,
 			secret : appConfig.auth.jwtSecret,
-			signOptions : { expiresIn : appConfig.auth.jwtMinutosVigencia * 60 }
+			// El algoritmo se fija en los dos lados. Con un secreto simétrico
+			// jsonwebtoken ya rechaza "none", pero dejarlo abierto significa que
+			// el día que alguien cambie el secreto por una llave pública, la
+			// confusión HS/RS pasaría a ser explotable.
+			signOptions : {
+				expiresIn : appConfig.auth.jwtMinutosVigencia * 60,
+				algorithm : "HS256"
+			},
+			verifyOptions : { algorithms : [ "HS256" ] }
 		})
 	],
 	exports : [ "IAuthService" ]

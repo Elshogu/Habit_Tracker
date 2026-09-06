@@ -22,6 +22,15 @@ function ValidarConfiguracionCritica() : void{
 	if(appConfig.app.env === "prod" && appConfig.auth.proveedor !== "google"){
 		throw new Error("En producción AUTH_PROVEEDOR tiene que ser google")
 	}
+
+	// "*" es el valor cómodo de desarrollo. En producción obliga a nombrar los
+	// orígenes: es la misma idea que la comprobación de arriba, fallar al
+	// arrancar en vez de servir una configuración abierta sin que nadie lo note.
+	if(appConfig.app.env === "prod" && appConfig.app.enableCORS.origin === "*"){
+		throw new Error(
+			"En producción APP_CORS_ORIGENES no puede ser *: pon el dominio exacto"
+		)
+	}
 }
 
 async function bootstrap(){
