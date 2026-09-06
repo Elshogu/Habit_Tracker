@@ -44,6 +44,8 @@ export interface DiaCuadritoProps {
   readonly tamano: number;
   readonly esHoy: boolean;
   readonly esFuturo: boolean;
+  /** El habito no toca ese dia: se ve apagado y no pide nada. */
+  readonly noToca: boolean;
   readonly fecha: string;
   readonly indice: number;
   readonly total: number;
@@ -63,6 +65,7 @@ const DiaCuadritoBase = ({
   tamano,
   esHoy,
   esFuturo,
+  noToca,
   fecha,
   indice,
   total,
@@ -144,7 +147,9 @@ const DiaCuadritoBase = ({
         width: tamano,
         height: tamano,
         transform: [{ rotate: `${punto.tangenteGrados}deg` }],
-        opacity: esFuturo ? 0.35 : 1,
+        // Un dia que no toca se apaga, pero sigue pulsable: marcarlo de mas no
+        // hace dano y a veces uno se adelanta.
+        opacity: esFuturo ? 0.35 : noToca ? 0.4 : 1,
       }}
     >
       <Animated.View
@@ -168,6 +173,8 @@ const DiaCuadritoBase = ({
             justifyContent: "center",
             borderRadius: tamano * 0.3,
             borderWidth: esHoy ? 1.5 : 1,
+            // Discontinuo para que se lea como "no toca" y no como "vacio".
+            borderStyle: noToca ? "dashed" : "solid",
             borderColor: esHoy ? theme.colors.accentDark : theme.colors.border,
           },
           estiloCelda,

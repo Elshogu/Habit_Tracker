@@ -7,11 +7,12 @@ import {
   withTiming,
 } from "react-native-reanimated";
 
-import type { EstadoDia } from "@/models";
+import type { EstadoDia, Frecuencia } from "@/models";
 import { theme } from "@/styled-components";
 import {
   armarFecha,
   caminoEspiral,
+  diaDeLaSemana,
   diasDelMes,
   esFutura,
   esHoy,
@@ -33,6 +34,7 @@ export interface EspiralMesProps {
   readonly estados: ReadonlyMap<string, EstadoDia>;
   readonly rachaActual: number;
   readonly generacion: string;
+  readonly frecuencia: Frecuencia;
   readonly onSeleccionarDia: (fecha: string) => void;
 }
 
@@ -44,6 +46,7 @@ const EspiralMesBase = ({
   estados,
   rachaActual,
   generacion,
+  frecuencia,
   onSeleccionarDia,
 }: EspiralMesProps) => {
   const total = useMemo(() => diasDelMes(mes), [mes]);
@@ -99,9 +102,14 @@ const EspiralMesBase = ({
             lado * 0.072 + (punto.radio / opciones.radioFinal) * lado * 0.03,
           esHoy: esHoy(fecha),
           esFuturo: esFutura(fecha),
+          // En diasSemana los dias que no tocan se apagan: se ven, pero
+          // no piden nada.
+          noToca:
+            frecuencia.modo === "diasSemana" &&
+            !frecuencia.diasSemana.includes(diaDeLaSemana(fecha)),
         };
       }),
-    [puntos, mes, lado, opciones.radioFinal]
+    [puntos, mes, lado, opciones.radioFinal, frecuencia]
   );
 
   return (
@@ -144,6 +152,7 @@ const EspiralMesBase = ({
           tamano={celda.tamano}
           esHoy={celda.esHoy}
           esFuturo={celda.esFuturo}
+          noToca={celda.noToca}
           onPress={onSeleccionarDia}
         />
       ))}

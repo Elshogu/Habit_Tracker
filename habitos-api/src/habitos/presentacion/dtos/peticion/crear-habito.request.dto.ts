@@ -1,7 +1,9 @@
 import { LONGITUD_MAXIMA_NOMBRE } from "@/src/habitos/dominio/constantes/habito.consts"
+import { Frecuencia } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import {
 	IsBoolean,
 	IsNotEmpty,
+	IsObject,
 	IsOptional,
 	IsString,
 	MaxLength
@@ -29,17 +31,25 @@ export class CrearHabitoRequestDTO{
 	@IsString()
 	readonly recordatorio ?: string | null
 
+	// Objeto libre a proposito: la forma la valida el dominio, que es donde
+	// vive la regla de que modo admite que campos.
+	@IsOptional()
+	@IsObject()
+	readonly frecuencia ?: Frecuencia
+
 	constructor(
 		nombre : string,
 		icono : string,
 		color : string,
 		privado ?: boolean,
-		recordatorio ?: string | null
+		recordatorio ?: string | null,
+		frecuencia ?: Frecuencia
 	){
 		this.nombre = nombre
 		this.icono = icono
 		this.color = color
 		this.privado = privado
 		this.recordatorio = recordatorio
+		this.frecuencia = frecuencia
 	}
 }

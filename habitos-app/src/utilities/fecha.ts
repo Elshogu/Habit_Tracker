@@ -63,3 +63,11 @@ export const desplazarMes = (mes: string, meses: number): string => {
 export const esFutura = (fecha: string): boolean => fecha > hoyLocal();
 
 export const esHoy = (fecha: string): boolean => fecha === hoyLocal();
+
+// 0 = domingo, como getUTCDay. La fecha ya viene como dia de calendario, asi
+// que se interpreta en UTC para no correrla una casilla por zona horaria.
+export const diaDeLaSemana = (fecha: string): number => {
+  const [anio, mes, dia] = fecha.split("-").map(Number);
+
+  return new Date(Date.UTC(anio ?? 0, (mes ?? 1) - 1, dia ?? 1)).getUTCDay();
+};

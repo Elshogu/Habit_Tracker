@@ -9,7 +9,8 @@ import { LimpiarDiaUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dto
 import { LimpiarDiaUseCaseOutputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/limpiarDia/limpiar-dia.use-case.output.dto"
 import { RegistroAppEx } from "@/src/registros/aplicacion/clases/excepciones/registro.app.ex"
 import { ILimpiarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/limpiar-dia.use-case.interface"
-import { Racha } from "@/src/registros/dominio/clases/racha"
+import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
+import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
 import { RegistroLimpiarInput } from "@/src/registros/infraestructura/clases/repositorios/registro-limpiar.repository"
@@ -53,7 +54,11 @@ export class LimpiarDiaUseCase implements ILimpiarDiaUseCase{
 
 			return new LimpiarDiaUseCaseOutputDTO(
 				input.fecha,
-				Racha.actual(cumplidas, FechaHabito.aDiaUTC())
+				RachaFrecuencia.actual(
+					cumplidas,
+					FechaHabito.aDiaUTC(),
+					FrecuenciaHabito.desdeDocumento(habito.frecuencia)
+				)
 			)
 		}catch(error){
 			console.error("LimpiarDiaUseCase: ", error)

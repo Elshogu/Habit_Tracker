@@ -122,3 +122,48 @@ export const HoraTexto = styled.Text<{ activa: boolean }>`
   color: ${({ theme, activa }) =>
     activa ? theme.colors.accentDark : theme.colors.textMuted};
 `;
+
+export const ModoFila = styled.View`
+  flex-direction: row;
+  gap: 6px;
+`;
+
+export const ModoCelda = styled.Pressable<{ activa: boolean }>`
+  flex: 1;
+  align-items: center;
+  padding: 8px 6px;
+  border-radius: ${({ theme }) => theme.radius.sm}px;
+  border-width: 1px;
+  border-color: ${({ theme, activa }) =>
+    activa ? theme.colors.accent : theme.colors.border};
+  background-color: ${({ theme, activa }) =>
+    activa ? theme.colors.accentSoft : theme.colors.surface};
+`;
+
+export const ModoTexto = styled.Text<{ activa: boolean }>`
+  font-family: ${({ theme }) => theme.typography.bodyMedium};
+  font-size: 12px;
+  color: ${({ theme, activa }) =>
+    activa ? theme.colors.accentDark : theme.colors.textMuted};
+`;
+
+// Circulos para los dias: siete caben en una fila sin apretar.
+export const DiaCelda = styled.Pressable<{ activa: boolean }>`
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 17px;
+  border-width: 1px;
+  border-color: ${({ theme, activa }) =>
+    activa ? theme.colors.accent : theme.colors.border};
+  background-color: ${({ theme, activa }) =>
+    activa ? theme.colors.accentSoft : theme.colors.surface};
+`;
+
+export const DiaTexto = styled.Text<{ activa: boolean }>`
+  font-family: ${({ theme }) => theme.typography.bodyMedium};
+  font-size: 12px;
+  color: ${({ theme, activa }) =>
+    activa ? theme.colors.accentDark : theme.colors.textMuted};
+`;

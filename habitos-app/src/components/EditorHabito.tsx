@@ -6,14 +6,20 @@ import {
 } from "react-native-reanimated";
 
 import { colorDeHabito, IconoHabito } from "@/components/IconoHabito";
-import type { HabitoElegido } from "@/models";
+import { FRECUENCIA_DIARIA } from "@/models";
+import type { Frecuencia, ModoFrecuencia, HabitoElegido } from "@/models";
 import {
   CampoTexto,
   CeldaIcono,
   EditorEncabezado,
   EditorEtiqueta,
   EditorFilaSeleccion,
+  DiaCelda,
+  DiaTexto,
   EditorTarjeta,
+  ModoCelda,
+  ModoFila,
+  ModoTexto,
   HoraCelda,
   HoraRejilla,
   HoraTexto,
@@ -31,6 +37,24 @@ const RESORTE = { damping: 14, stiffness: 190 } as const;
 
 // De 5 a 23. Antes de las cinco de la manana un recordatorio diario no es un
 // recordatorio, es una alarma.
+// getUTCDay usa 0 para domingo, asi que la fila arranca en domingo aunque se
+// lea de lunes a domingo. Se reordena al pintar.
+const DIAS = [
+  { valor: 1, letra: "L" },
+  { valor: 2, letra: "M" },
+  { valor: 3, letra: "X" },
+  { valor: 4, letra: "J" },
+  { valor: 5, letra: "V" },
+  { valor: 6, letra: "S" },
+  { valor: 0, letra: "D" },
+] as const;
+
+const MODOS: readonly { valor: ModoFrecuencia; texto: string }[] = [
+  { valor: "diario", texto: "Diario" },
+  { valor: "diasSemana", texto: "Dias fijos" },
+  { valor: "vecesSemana", texto: "N por semana" },
+];
+
 const HORAS = Array.from({ length: 19 }, (_, i) => String(i + 5).padStart(2, "0") + ":00");
 
 const IconoSeleccionable = ({
@@ -103,7 +127,38 @@ export const EditorHabito = ({
   permitePrivado = false,
   indiceEntrada = 0,
   derecha,
-}: EditorHabitoProps) => (
+}: EditorHabitoProps) => {
+  const frecuencia = valor.frecuencia ?? FRECUENCIA_DIARIA;
+
+  // Al cambiar de modo se limpian los campos del anterior: si no, un habito
+  // que fue de dias fijos arrastraria esos dias al pasar a N por semana.
+  const cambiarModo = (modo: ModoFrecuencia): void => {
+    const nueva: Frecuencia =
+      modo === "diasSemana"
+        ? { modo, diasSemana: [1, 3, 5], vecesPorSemana: 0 }
+        : modo === "vecesSemana"
+          ? { modo, diasSemana: [], vecesPorSemana: 3 }
+          : FRECUENCIA_DIARIA;
+
+    onChange({ ...valor, frecuencia: nueva });
+  };
+
+  // Nunca se queda sin ningun dia: el backend lo rechazaria y el usuario se
+  // quedaria sin poder guardar sin saber por que.
+  const alternarDia = (dia: number): void => {
+    const actuales = frecuencia.diasSemana;
+    const siguientes = actuales.includes(dia)
+      ? actuales.filter((cada) => cada !== dia)
+      : [...actuales, dia];
+
+    if (siguientes.length === 0) {
+      return;
+    }
+
+    onChange({ ...valor, frecuencia: { ...frecuencia, diasSemana: siguientes } });
+  };
+
+  return (
   <EditorTarjeta entering={FadeInDown.delay(indiceEntrada * 70).duration(260)}>
     <EditorEncabezado>
       <EditorEtiqueta>{etiqueta}</EditorEtiqueta>
@@ -143,6 +198,58 @@ export const EditorHabito = ({
 
     {permitePrivado ? (
       <>
+        <EditorEtiqueta>Cada cuanto</EditorEtiqueta>
+        <ModoFila>
+          {MODOS.map((modo) => (
+            <ModoCelda
+              key={modo.valor}
+              activa={frecuencia.modo === modo.valor}
+              onPress={() => cambiarModo(modo.valor)}
+            >
+              <ModoTexto activa={frecuencia.modo === modo.valor}>
+                {modo.texto}
+              </ModoTexto>
+            </ModoCelda>
+          ))}
+        </ModoFila>
+
+        {frecuencia.modo === "diasSemana" ? (
+          <EditorFilaSeleccion>
+            {DIAS.map((dia) => (
+              <DiaCelda
+                key={dia.valor}
+                activa={frecuencia.diasSemana.includes(dia.valor)}
+                onPress={() => alternarDia(dia.valor)}
+              >
+                <DiaTexto activa={frecuencia.diasSemana.includes(dia.valor)}>
+                  {dia.letra}
+                </DiaTexto>
+              </DiaCelda>
+            ))}
+          </EditorFilaSeleccion>
+        ) : null}
+
+        {frecuencia.modo === "vecesSemana" ? (
+          <EditorFilaSeleccion>
+            {[1, 2, 3, 4, 5, 6, 7].map((veces) => (
+              <DiaCelda
+                key={veces}
+                activa={frecuencia.vecesPorSemana === veces}
+                onPress={() =>
+                  onChange({
+                    ...valor,
+                    frecuencia: { ...frecuencia, vecesPorSemana: veces },
+                  })
+                }
+              >
+                <DiaTexto activa={frecuencia.vecesPorSemana === veces}>
+                  {veces}
+                </DiaTexto>
+              </DiaCelda>
+            ))}
+          </EditorFilaSeleccion>
+        ) : null}
+
         <EditorEtiqueta>Recordatorio</EditorEtiqueta>
         <HoraRejilla>
           <HoraCelda
@@ -184,4 +291,5 @@ export const EditorHabito = ({
       </PrivadoFila>
     ) : null}
   </EditorTarjeta>
-);
+  );
+};

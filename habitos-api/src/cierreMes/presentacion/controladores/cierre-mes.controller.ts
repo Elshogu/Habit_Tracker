@@ -75,7 +75,8 @@ export class CierreMesController{
 				habito.mesAsignado,
 				habito.orden,
 				habito.privado,
-				habito.recordatorio
+				habito.recordatorio,
+				habito.frecuencia
 			))
 		}catch(error){
 			return StatusServer.getStatus(

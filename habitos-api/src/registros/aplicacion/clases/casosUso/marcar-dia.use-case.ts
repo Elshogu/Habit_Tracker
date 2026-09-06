@@ -11,7 +11,9 @@ import { MarcarDiaUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dtos
 import { MarcarDiaUseCaseOutputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/marcarDia/marcar-dia.use-case.output.dto"
 import { RegistroAppEx } from "@/src/registros/aplicacion/clases/excepciones/registro.app.ex"
 import { IMarcarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/marcar-dia.use-case.interface"
+import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { Racha } from "@/src/registros/dominio/clases/racha"
+import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
 import { EmblemasOtorgarInput } from "@/src/registros/infraestructura/clases/repositorios/emblemas-otorgar.repository"
@@ -72,8 +74,10 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 				hasta : input.fecha > hoy ? input.fecha : hoy
 			}))
 
-			const rachaActual = Racha.actual(cumplidas, hoy)
-			const mejorRacha = Racha.mejor(cumplidas)
+			const frecuencia = FrecuenciaHabito.desdeDocumento(habito.frecuencia)
+
+			const rachaActual = RachaFrecuencia.actual(cumplidas, hoy, frecuencia)
+			const mejorRacha = RachaFrecuencia.mejor(cumplidas, hoy, frecuencia)
 
 			// Los emblemas salen de la mejor racha, no de la que termina en el día
 			// marcado: una racha de tres días se gana igual se marque en orden o

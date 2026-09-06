@@ -248,6 +248,7 @@ export const InicioView = () => {
                   estados={estados}
                   rachaActual={rachaActual}
                   generacion={habitoActivo.id}
+                  frecuencia={habitoActivo.frecuencia}
                   onSeleccionarDia={setFechaSeleccionada}
                 />
               </EspiralContenedor>

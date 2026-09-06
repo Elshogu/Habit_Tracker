@@ -1,3 +1,5 @@
+import { Frecuencia } from "@/src/habitos/dominio/clases/frecuencia-habito"
+
 export class ActualizarHabitoUseCaseInputDTO{
 	constructor(
 		readonly usuarioId : string,
@@ -7,7 +9,9 @@ export class ActualizarHabitoUseCaseInputDTO{
 		readonly color : string,
 		readonly privado : boolean | undefined,
 		// undefined = no tocar. null = borrar el recordatorio.
-		readonly recordatorio : string | null | undefined
+		readonly recordatorio : string | null | undefined,
+		// undefined = no tocar la frecuencia.
+		readonly frecuencia : Frecuencia | undefined
 	){
 		this.usuarioId = usuarioId
 		this.habitoId = habitoId
@@ -16,5 +20,6 @@ export class ActualizarHabitoUseCaseInputDTO{
 		this.color = color
 		this.privado = privado
 		this.recordatorio = recordatorio
+		this.frecuencia = frecuencia
 	}
 }

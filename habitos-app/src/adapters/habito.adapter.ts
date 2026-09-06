@@ -1,3 +1,4 @@
+import { FRECUENCIA_DIARIA } from "@/models";
 import type { Catalogo, Habito, TipoHabito } from "@/models";
 import type { CatalogoDTO, HabitoDTO } from "@/services";
 
@@ -14,6 +15,7 @@ export const habitoAdapter = (dto: HabitoDTO): Habito => ({
   orden: dto.orden,
   privado: dto.privado === true,
   recordatorio: dto.recordatorio ?? null,
+  frecuencia: dto.frecuencia ?? FRECUENCIA_DIARIA,
 });
 
 // Los obligatorios van primero aunque el backend devuelva otro orden: en el

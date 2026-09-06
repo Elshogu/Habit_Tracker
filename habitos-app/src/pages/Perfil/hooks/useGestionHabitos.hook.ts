@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { catalogoAdapter, habitoAdapter, habitoListaAdapter } from "@/adapters";
+import { FRECUENCIA_DIARIA } from "@/models";
 import type { Catalogo, Habito, HabitoElegido } from "@/models";
 import {
   actualizarHabito,
@@ -70,6 +71,7 @@ export const useGestionHabitos = () => {
       color: habito.color,
       privado: habito.privado,
       recordatorio: habito.recordatorio,
+      frecuencia: habito.frecuencia,
     });
   }, []);
 
@@ -81,6 +83,7 @@ export const useGestionHabitos = () => {
       color: catalogo?.colores[0] ?? "ambar",
       privado: false,
       recordatorio: null,
+      frecuencia: FRECUENCIA_DIARIA,
     });
   }, [catalogo]);
 

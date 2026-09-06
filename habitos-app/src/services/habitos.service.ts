@@ -1,5 +1,5 @@
 import { peticionAutenticada } from "@/interceptors";
-import type { HabitoElegido } from "@/models";
+import type { Frecuencia, HabitoElegido } from "@/models";
 
 export interface HabitoDTO {
   readonly id: string;
@@ -11,6 +11,7 @@ export interface HabitoDTO {
   readonly orden: number;
   readonly privado: boolean;
   readonly recordatorio: string | null;
+  readonly frecuencia?: Frecuencia;
 }
 
 export interface CatalogoDTO {

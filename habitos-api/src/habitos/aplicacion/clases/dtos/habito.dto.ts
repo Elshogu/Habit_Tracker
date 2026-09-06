@@ -1,4 +1,8 @@
 import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos/habito.documento"
+import {
+	Frecuencia,
+	FrecuenciaHabito
+} from "@/src/habitos/dominio/clases/frecuencia-habito"
 
 export class HabitoDTO{
 	constructor(
@@ -10,7 +14,8 @@ export class HabitoDTO{
 		readonly mesAsignado : string | null,
 		readonly orden : number,
 		readonly privado : boolean,
-		readonly recordatorio : string | null
+		readonly recordatorio : string | null,
+		readonly frecuencia : Frecuencia
 	){
 		this.id = id
 		this.nombre = nombre
@@ -21,6 +26,7 @@ export class HabitoDTO{
 		this.orden = orden
 		this.privado = privado
 		this.recordatorio = recordatorio
+		this.frecuencia = frecuencia
 	}
 
 	static desdeDocumento(documento : HabitoDocumento) : HabitoDTO{
@@ -33,7 +39,8 @@ export class HabitoDTO{
 			documento.mesAsignado,
 			documento.orden,
 			documento.privado === true,
-			documento.recordatorio ?? null
+			documento.recordatorio ?? null,
+			FrecuenciaHabito.desdeDocumento(documento.frecuencia)
 		)
 	}
 }

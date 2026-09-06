@@ -6,6 +6,7 @@ import { ActualizarHabitoUseCaseOutputDTO } from "@/src/habitos/aplicacion/clase
 import { HabitoDTO } from "@/src/habitos/aplicacion/clases/dtos/habito.dto"
 import { HabitoAppEx } from "@/src/habitos/aplicacion/clases/excepciones/habito.app.ex"
 import { IActualizarHabitoUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/actualizar-habito.use-case.interface"
+import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { HabitoReglas } from "@/src/habitos/dominio/clases/habito-reglas"
 import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos/habito.documento"
 import { HabitoActualizarInput } from "@/src/habitos/infraestructura/clases/repositorios/habito-actualizar.repository"
@@ -29,6 +30,10 @@ export class ActualizarHabitoUseCase implements IActualizarHabitoUseCase{
 				HabitoReglas.validarRecordatorio(input.recordatorio)
 			}
 
+			if(input.frecuencia !== undefined){
+				FrecuenciaHabito.validar(input.frecuencia)
+			}
+
 			const actualizado = await this.habitoActualizarRepository.Execute({
 				habitoId : input.habitoId,
 				usuarioId : input.usuarioId,
@@ -36,7 +41,10 @@ export class ActualizarHabitoUseCase implements IActualizarHabitoUseCase{
 				icono : input.icono,
 				color : input.color,
 				privado : input.privado,
-				recordatorio : input.recordatorio
+				recordatorio : input.recordatorio,
+				frecuencia : input.frecuencia === undefined
+					? undefined
+					: FrecuenciaHabito.limpiar(input.frecuencia)
 			})
 
 			if(!actualizado){ throw new HabitoAppEx("El hábito no existe") }

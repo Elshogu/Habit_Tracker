@@ -1,6 +1,7 @@
 import { MongoRepositorio } from "@/shared/infraestructura/clases/mongo/mongo-repositorio"
 import { COLECCIONES } from "@/shared/infraestructura/constantes/colecciones.consts"
 import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos/habito.documento"
+import { Frecuencia } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { Collection, ObjectId } from "mongodb"
 
 export interface HabitoActualizarInput{
@@ -13,6 +14,8 @@ export interface HabitoActualizarInput{
 	readonly privado : boolean | undefined
 	/** undefined = no tocar. null = quitar el recordatorio. */
 	readonly recordatorio : string | null | undefined
+	/** undefined = no tocar la frecuencia. */
+	readonly frecuencia : Frecuencia | undefined
 }
 
 export class HabitoActualizarRepository extends MongoRepositorio<
@@ -43,7 +46,10 @@ export class HabitoActualizarRepository extends MongoRepositorio<
 					...(input.privado === undefined ? {} : { privado : input.privado }),
 					...(input.recordatorio === undefined
 						? {}
-						: { recordatorio : input.recordatorio })
+						: { recordatorio : input.recordatorio }),
+					...(input.frecuencia === undefined
+						? {}
+						: { frecuencia : input.frecuencia })
 				}
 			},
 			{ returnDocument : "after" }

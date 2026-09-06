@@ -2,6 +2,10 @@ import { MongoRepositorio } from "@/shared/infraestructura/clases/mongo/mongo-re
 import { COLECCIONES } from "@/shared/infraestructura/constantes/colecciones.consts"
 import { EstadoHabito, TipoHabito } from "@/src/habitos/dominio/enums/habito.enums"
 import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos/habito.documento"
+import {
+	FRECUENCIA_DIARIA,
+	Frecuencia
+} from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { Collection, ObjectId } from "mongodb"
 
 export interface HabitoNuevo{
@@ -12,6 +16,7 @@ export interface HabitoNuevo{
 	readonly mesAsignado : string | null
 	readonly privado ?: boolean
 	readonly recordatorio ?: string | null
+	readonly frecuencia ?: Frecuencia
 }
 
 export interface HabitosInsertarInput{
@@ -50,7 +55,8 @@ export class HabitosInsertarRepository extends MongoRepositorio<
 			creadoEn : ahora,
 			archivadoEn : null,
 			privado : habito.privado === true,
-			recordatorio : habito.recordatorio ?? null
+			recordatorio : habito.recordatorio ?? null,
+			frecuencia : habito.frecuencia ?? FRECUENCIA_DIARIA
 		}))
 
 		if(documentos.length === 0){ return [] }

@@ -1,3 +1,4 @@
+import { Frecuencia } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { EstadoHabito, TipoHabito } from "@/src/habitos/dominio/enums/habito.enums"
 import { ObjectId } from "mongodb"
 
@@ -20,4 +21,7 @@ export interface HabitoDocumento{
 	// lo programa el teléfono: aquí solo vive la preferencia, para que sobreviva
 	// a reinstalar y se comparta entre dispositivos.
 	recordatorio : string | null
+	// Cada cuánto toca. Los documentos anteriores no lo traen y se leen como
+	// diarios, que es lo que eran.
+	frecuencia ?: Frecuencia
 }

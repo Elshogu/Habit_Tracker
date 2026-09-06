@@ -8,6 +8,7 @@ import { ActualizarHabitoUseCaseInputDTO } from "@/src/habitos/aplicacion/clases
 import { ArchivarHabitoUseCaseInputDTO } from "@/src/habitos/aplicacion/clases/dtos/casosUso/archivarHabito/archivar-habito.use-case.input.dto"
 import { CompletarOnboardingUseCaseInputDTO } from "@/src/habitos/aplicacion/clases/dtos/casosUso/completarOnboarding/completar-onboarding.use-case.input.dto"
 import { CrearHabitoUseCaseInputDTO } from "@/src/habitos/aplicacion/clases/dtos/casosUso/crearHabito/crear-habito.use-case.input.dto"
+import { FRECUENCIA_DIARIA } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { HabitoDTO } from "@/src/habitos/aplicacion/clases/dtos/habito.dto"
 import { IActualizarHabitoUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/actualizar-habito.use-case.interface"
 import { IRestaurarHabitoUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/restaurar-habito.use-case.interface"
@@ -59,7 +60,8 @@ export class HabitosController{
 			habito.mesAsignado,
 			habito.orden,
 			habito.privado,
-			habito.recordatorio
+			habito.recordatorio,
+			habito.frecuencia
 		)
 	}
 
@@ -164,7 +166,8 @@ export class HabitosController{
 					requestDTO.icono,
 					requestDTO.color,
 					requestDTO.privado === true,
-					requestDTO.recordatorio ?? null
+					requestDTO.recordatorio ?? null,
+					requestDTO.frecuencia ?? FRECUENCIA_DIARIA
 				)
 			)
 
@@ -194,7 +197,8 @@ export class HabitosController{
 					// Sin aplastar a false: undefined significa "no tocar la
 					// bandera", no "hazlo publico".
 					requestDTO.privado,
-					requestDTO.recordatorio
+					requestDTO.recordatorio,
+					requestDTO.frecuencia
 				)
 			)
 

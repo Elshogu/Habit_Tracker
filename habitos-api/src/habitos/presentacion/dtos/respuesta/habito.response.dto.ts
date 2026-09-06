@@ -1,3 +1,5 @@
+import { Frecuencia } from "@/src/habitos/dominio/clases/frecuencia-habito"
+
 export class HabitoResponseDTO{
 	constructor(
 		readonly id : string,
@@ -8,7 +10,8 @@ export class HabitoResponseDTO{
 		readonly mesAsignado : string | null,
 		readonly orden : number,
 		readonly privado : boolean,
-		readonly recordatorio : string | null
+		readonly recordatorio : string | null,
+		readonly frecuencia : Frecuencia
 	){
 		this.id = id
 		this.nombre = nombre
@@ -19,5 +22,6 @@ export class HabitoResponseDTO{
 		this.orden = orden
 		this.privado = privado
 		this.recordatorio = recordatorio
+		this.frecuencia = frecuencia
 	}
 }

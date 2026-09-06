@@ -7,6 +7,7 @@ import { CrearHabitoUseCaseOutputDTO } from "@/src/habitos/aplicacion/clases/dto
 import { HabitoDTO } from "@/src/habitos/aplicacion/clases/dtos/habito.dto"
 import { HabitoAppEx } from "@/src/habitos/aplicacion/clases/excepciones/habito.app.ex"
 import { ICrearHabitoUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/crear-habito.use-case.interface"
+import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { HabitoReglas } from "@/src/habitos/dominio/clases/habito-reglas"
 import { TipoHabito } from "@/src/habitos/dominio/enums/habito.enums"
 import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos/habito.documento"
@@ -29,6 +30,7 @@ export class CrearHabitoUseCase implements ICrearHabitoUseCase{
 			HabitoReglas.validarIcono(input.icono)
 			HabitoReglas.validarColor(input.color)
 			HabitoReglas.validarRecordatorio(input.recordatorio)
+			FrecuenciaHabito.validar(input.frecuencia)
 
 			const activos = await this.habitosActivosQuery.obtener(input.usuarioId)
 
@@ -48,7 +50,8 @@ export class CrearHabitoUseCase implements ICrearHabitoUseCase{
 					tipo : TipoHabito.OPCIONAL,
 					mesAsignado : null,
 					privado : input.privado,
-					recordatorio : input.recordatorio
+					recordatorio : input.recordatorio,
+					frecuencia : FrecuenciaHabito.limpiar(input.frecuencia)
 				}],
 				ordenInicial
 			})

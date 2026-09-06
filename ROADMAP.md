@@ -11,7 +11,7 @@ Las normas para subirlas están en [COMMITS.md](./COMMITS.md).
 |---|---|---|---|---|
 | 1 | Borrar cuenta | Bloqueante | ✅ Hecho | `alpha 1.8.0` |
 | 2 | Recordatorios | Alta | ✅ Hecho | `alpha 1.9.0` |
-| 3 | Frecuencia por hábito | Alta | ⬜ Pendiente | — |
+| 3 | Frecuencia por hábito | Alta | ✅ Hecho | `alpha 1.10.0` |
 | 4 | Día de gracia | Alta | ⬜ Pendiente | — |
 | 5 | Estadísticas e histórico | Media | ⬜ Pendiente | — |
 | 6 | Modo oscuro | Media | ⬜ Pendiente | — |
@@ -45,14 +45,21 @@ para que sobreviva a reinstalar; el aviso lo programa el teléfono con
 Se reprograman de cero cada vez que cambia la lista de hábitos, y se cancelan al
 cerrar sesión.
 
-### 3. Frecuencia por hábito ⬜
+### 3. Frecuencia por hábito ✅
 
-Hoy todo hábito es diario: `Racha.actual` cuenta días consecutivos, así que
-"gimnasio 3 veces por semana" es imposible y descansar rompe la racha.
+Tres modos por hábito:
 
-**El más caro de la lista.** Toca `Racha`, los emblemas, el mes perfecto, el
-cierre de mes y la espiral, que asume un cuadrito por día. Conviene decidirlo
-antes de tener usuarios con historial largo.
+- **Diario**: como siempre.
+- **Días fijos**: eliges qué días de la semana tocan. Los que no tocan salen
+  con borde discontinuo en la espiral y ni suman ni rompen.
+- **N por semana**: eliges un número; la semana cumple o no cumple.
+
+La racha se mide siempre en **días marcados en verde dentro de un tramo sin
+fallos**, sea cual sea el modo, así que los emblemas siguen queriendo decir lo
+mismo en los tres. Lo que cambia entre modos es qué rompe el tramo.
+
+Los hábitos anteriores no traen el campo y se leen como diarios, que es lo que
+eran. Sin migración.
 
 ### 4. Día de gracia ⬜
 
