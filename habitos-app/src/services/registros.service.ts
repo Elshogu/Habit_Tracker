@@ -56,3 +56,39 @@ export const limpiarDia = (
     metodo: "DELETE",
     body: { habitoId, fecha },
   });
+
+export interface EstadisticaHabitoDTO {
+  readonly habitoId: string;
+  readonly nombre: string;
+  readonly icono: string;
+  readonly color: string;
+  readonly privado: boolean;
+  readonly cumplidos: number;
+  readonly fallados: number;
+  readonly queTocaban: number;
+  readonly porcentaje: number;
+  readonly rachaActual: number;
+  readonly mejorRacha: number;
+}
+
+export interface EstadisticaMesDTO {
+  readonly mes: string;
+  readonly cumplidos: number;
+  readonly fallados: number;
+  readonly queTocaban: number;
+  readonly porcentaje: number;
+}
+
+export interface EstadisticasDTO {
+  readonly desde: string;
+  readonly habitos: readonly EstadisticaHabitoDTO[];
+  readonly meses: readonly EstadisticaMesDTO[];
+  readonly totalCumplidos: number;
+  readonly totalFallados: number;
+  readonly mejorRachaGlobal: number;
+}
+
+export const obtenerEstadisticas = (meses = 6): Promise<EstadisticasDTO> =>
+  peticionAutenticada<EstadisticasDTO>("registros/estadisticas", {
+    query: { meses: String(meses) },
+  });

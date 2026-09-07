@@ -8,6 +8,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useAuth } from "@/hooks";
 import { AmigosView } from "@/pages/Amigos";
 import { CierreMesView } from "@/pages/CierreMes";
+import { EstadisticasView } from "@/pages/Estadisticas";
 import { InicioView } from "@/pages/Inicio";
 import { LoginView } from "@/pages/Login";
 import { OnboardingView } from "@/pages/Onboarding";
@@ -21,6 +22,7 @@ export type RootStackParamList = {
   Inicio: undefined;
   Perfil: undefined;
   Amigos: undefined;
+  Estadisticas: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -67,6 +69,11 @@ export const AppNavigator = () => {
             <Stack.Screen
               name="Amigos"
               component={AmigosView}
+              options={{ animation: "slide_from_right" }}
+            />
+            <Stack.Screen
+              name="Estadisticas"
+              component={EstadisticasView}
               options={{ animation: "slide_from_right" }}
             />
           </>

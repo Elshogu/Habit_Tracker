@@ -159,6 +159,12 @@ export const PerfilView = () => {
 
             <Separador alto={12} />
 
+            <BotonSecundario onPress={() => navigation.navigate("Estadisticas")}>
+              <BotonSecundarioTexto>Tu historia</BotonSecundarioTexto>
+            </BotonSecundario>
+
+            <Separador alto={12} />
+
             <Titulo>Emblemas</Titulo>
             <Subtitulo>
               Se ganan con dias seguidos en verde. Ninguno se pierde despues.

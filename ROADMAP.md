@@ -13,7 +13,7 @@ Las normas para subirlas están en [COMMITS.md](./COMMITS.md).
 | 2 | Recordatorios | Alta | ✅ Hecho | `alpha 1.9.0` |
 | 3 | Frecuencia por hábito | Alta | ✅ Hecho | `alpha 1.10.0` |
 | 4 | Día de gracia | Alta | ✅ Hecho | `alpha 1.11.0` |
-| 5 | Estadísticas e histórico | Media | ⬜ Pendiente | — |
+| 5 | Estadísticas e histórico | Media | ✅ Hecho | `alpha 1.12.0` |
 | 6 | Modo oscuro | Media | ⬜ Pendiente | — |
 | 7 | Exportar datos | Media | ⬜ Pendiente | — |
 | 8 | Interacción con amigos | Media | ⬜ Pendiente | — |
@@ -101,10 +101,20 @@ Incluye dos arreglos que salieron de aquí:
   comodín recorre la ventana hacia atrás desde cada día cumplido y pedía el
   mismo día anterior miles de veces: eran 52 ms por marcado. Ahora 1.3 ms.
 
-### 5. Estadísticas e histórico ⬜
+### 5. Estadísticas e histórico ✅
 
-Los datos ya están en `registros`, solo que nadie los mira más allá del mes
-actual. Porcentaje por hábito, comparación entre meses, mejor y peor racha.
+Pantalla "Tu historia", desde el perfil. Resumen global, barras de los últimos
+seis meses y una tarjeta por hábito con su porcentaje.
+
+, acotado entre 1 y 24.
+
+El porcentaje se calcula contra los **días que tocaban**, no contra el
+calendario: un hábito de tres días por semana no pasaría del 43 % aunque no
+fallara ninguno. El tramo arranca en el nacimiento del hábito o en su marca más
+antigua si se rellenó historia previa, y el mes en curso se corta en hoy.
+
+Sólo entran los hábitos activos: los archivados hundirían los porcentajes de
+meses en los que ni existían.
 
 ### 6. Modo oscuro ⬜
 

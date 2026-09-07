@@ -12,6 +12,13 @@ import { HabitoPorIdInput } from "@/src/habitos/infraestructura/clases/consultas
 import { LimpiarDiaUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/limpiarDia/limpiar-dia.use-case.input.dto"
 import { MarcarDiaUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/marcarDia/marcar-dia.use-case.input.dto"
 import { ILimpiarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/limpiar-dia.use-case.interface"
+import { ObtenerEstadisticasUseCaseInputDTO } from "@/src/registros/aplicacion/clases/dtos/casosUso/obtenerEstadisticas/obtener-estadisticas.use-case.input.dto"
+import { IObtenerEstadisticasUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/obtener-estadisticas.use-case.interface"
+import {
+	EstadisticaHabitoResponseDTO,
+	EstadisticaMesResponseDTO,
+	EstadisticasResponseDTO
+} from "@/src/registros/presentacion/dtos/respuesta/estadisticas.response.dto"
 import { IMarcarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/marcar-dia.use-case.interface"
 import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
 import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
@@ -40,6 +47,8 @@ export class RegistrosController{
 			private registrosMesQuery : IQuery<RegistrosMesInput, RegistroDocumento[]>,
 		@Inject("IFechasCumplidasQuery")
 			private fechasCumplidasQuery : IQuery<FechasCumplidasInput, string[]>,
+		@Inject("IObtenerEstadisticasUseCase")
+			private obtenerEstadisticasUseCase : IObtenerEstadisticasUseCase,
 		@Inject("IHabitoPorIdQuery")
 			private habitoPorIdQuery : IQuery<HabitoPorIdInput, HabitoDocumento | null>
 	){}
@@ -100,6 +109,55 @@ export class RegistrosController{
 				rachaActual : salida.rachaActual,
 				diasGracia : salida.diasGracia
 			}
+		}catch(error){
+			return StatusServer.getStatus(
+				StatusServer.INVALID,
+				error instanceof Error ? error.message : error
+			)
+		}
+	}
+
+	// Resumen de los ultimos meses. El numero de meses llega por query para que
+	// la app pueda pedir menos en pantallas pequenas sin tocar la API.
+	@Get("estadisticas")
+	async estadisticas(
+		@UsuarioAutenticado() usuario : UsuarioPeticion,
+		@Query("meses") meses ?: string
+	) : Promise<EstadisticasResponseDTO | ErrorDTOResponse>{
+		try{
+			const salida = await this.obtenerEstadisticasUseCase.execute(
+				new ObtenerEstadisticasUseCaseInputDTO(
+					usuario.usuarioId,
+					parseInt(meses ?? "6") || 6
+				)
+			)
+
+			return new EstadisticasResponseDTO(
+				salida.desde,
+				salida.habitos.map(habito => new EstadisticaHabitoResponseDTO(
+					habito.habitoId,
+					habito.nombre,
+					habito.icono,
+					habito.color,
+					habito.privado,
+					habito.cumplidos,
+					habito.fallados,
+					habito.queTocaban,
+					habito.porcentaje,
+					habito.rachaActual,
+					habito.mejorRacha
+				)),
+				salida.meses.map(mes => new EstadisticaMesResponseDTO(
+					mes.mes,
+					mes.cumplidos,
+					mes.fallados,
+					mes.queTocaban,
+					mes.porcentaje
+				)),
+				salida.totalCumplidos,
+				salida.totalFallados,
+				salida.mejorRachaGlobal
+			)
 		}catch(error){
 			return StatusServer.getStatus(
 				StatusServer.INVALID,

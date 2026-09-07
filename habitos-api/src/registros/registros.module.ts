@@ -1,8 +1,10 @@
 import { SharedModule } from "@/shared/shared.module"
 import { HabitosModule } from "@/src/habitos/habitos.module"
 import { LimpiarDiaUseCase } from "@/src/registros/aplicacion/clases/casosUso/limpiar-dia.use-case"
+import { ObtenerEstadisticasUseCase } from "@/src/registros/aplicacion/clases/casosUso/obtener-estadisticas.use-case"
 import { MarcarDiaUseCase } from "@/src/registros/aplicacion/clases/casosUso/marcar-dia.use-case"
 import { FechasCumplidasQuery } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
+import { RegistrosUsuarioQuery } from "@/src/registros/infraestructura/clases/consultas/registros-usuario.query"
 import { RegistrosMesQuery } from "@/src/registros/infraestructura/clases/consultas/registros-mes.query"
 import { EmblemasOtorgarRepository } from "@/src/registros/infraestructura/clases/repositorios/emblemas-otorgar.repository"
 import { RegistroLimpiarRepository } from "@/src/registros/infraestructura/clases/repositorios/registro-limpiar.repository"
@@ -15,6 +17,7 @@ import { Module } from "@nestjs/common"
 	providers : [
 		// consultas
 		{ provide : "IRegistrosMesQuery", useClass : RegistrosMesQuery },
+		{ provide : "IRegistrosUsuarioQuery", useClass : RegistrosUsuarioQuery },
 		{ provide : "IFechasCumplidasQuery", useClass : FechasCumplidasQuery },
 		// repositorios
 		{ provide : "IRegistroMarcarRepository", useClass : RegistroMarcarRepository },
@@ -22,7 +25,8 @@ import { Module } from "@nestjs/common"
 		{ provide : "IEmblemasOtorgarRepository", useClass : EmblemasOtorgarRepository },
 		// casos de uso
 		{ provide : "IMarcarDiaUseCase", useClass : MarcarDiaUseCase },
-		{ provide : "ILimpiarDiaUseCase", useClass : LimpiarDiaUseCase }
+		{ provide : "ILimpiarDiaUseCase", useClass : LimpiarDiaUseCase },
+		{ provide : "IObtenerEstadisticasUseCase", useClass : ObtenerEstadisticasUseCase }
 	],
 	imports : [
 		SharedModule,
