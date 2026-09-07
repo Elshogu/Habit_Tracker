@@ -220,7 +220,7 @@ export const PerfilView = () => {
                     iconos={gestion.catalogo.iconos}
                     colores={gestion.catalogo.colores}
                     etiqueta="Editando"
-                    permitePrivado
+                    mostrarAjustes
                   />
                   <BotonPrincipal onPress={() => void gestion.guardarEdicion()}>
                     <BotonPrincipalTexto>Guardar cambios</BotonPrincipalTexto>
@@ -273,7 +273,7 @@ export const PerfilView = () => {
                   iconos={gestion.catalogo.iconos}
                   colores={gestion.catalogo.colores}
                   etiqueta="Habito nuevo"
-                  permitePrivado
+                  mostrarAjustes
                 />
                 <BotonPrincipal onPress={() => void gestion.guardarEdicion()}>
                   <BotonPrincipalTexto>Agregar</BotonPrincipalTexto>

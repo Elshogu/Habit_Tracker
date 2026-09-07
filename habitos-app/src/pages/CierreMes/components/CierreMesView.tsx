@@ -91,6 +91,7 @@ export const CierreMesView = () => {
                     colores={catalogo.colores}
                     etiqueta={`Obligatorio ${indice + 1}`}
                     indiceEntrada={indice}
+                    mostrarAjustes
                   />
                 ))}
           </CierreContenido>

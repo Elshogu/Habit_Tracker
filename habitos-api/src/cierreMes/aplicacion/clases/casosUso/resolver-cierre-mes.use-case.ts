@@ -11,6 +11,7 @@ import { CierreMesAppEx } from "@/src/cierreMes/aplicacion/clases/excepciones/ci
 import { IResolverCierreMesUseCase } from "@/src/cierreMes/aplicacion/interfaces/casosUso/resolver-cierre-mes.use-case.interface"
 import { AccionHabitoVencido } from "@/src/cierreMes/dominio/enums/cierre-mes.enums"
 import { HabitoDTO } from "@/src/habitos/aplicacion/clases/dtos/habito.dto"
+import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { HabitoReglas } from "@/src/habitos/dominio/clases/habito-reglas"
 import { TipoHabito } from "@/src/habitos/dominio/enums/habito.enums"
 import { HabitosObligatoriosMesInput } from "@/src/habitos/infraestructura/clases/consultas/habitos-obligatorios-mes.query"
@@ -65,6 +66,8 @@ export class ResolverCierreMesUseCase implements IResolverCierreMesUseCase{
 				HabitoReglas.validarNombre(habito.nombre)
 				HabitoReglas.validarIcono(habito.icono)
 				HabitoReglas.validarColor(habito.color)
+				HabitoReglas.validarRecordatorio(habito.recordatorio ?? null)
+				FrecuenciaHabito.validar(FrecuenciaHabito.desdeDocumento(habito.frecuencia))
 			})
 
 			const vencidos = await this.habitosObligatoriosMesQuery.obtener({
@@ -105,6 +108,14 @@ export class ResolverCierreMesUseCase implements IResolverCierreMesUseCase{
 					nombre : habito.nombre,
 					icono : habito.icono,
 					color : habito.color,
+					// Se conservaban solo nombre, icono y color: los obligatorios
+					// del mes nuevo nacian diarios y sin recordatorio aunque el
+					// usuario hubiera elegido otra cosa en la pantalla.
+					privado : habito.privado === true,
+					recordatorio : habito.recordatorio ?? null,
+					frecuencia : FrecuenciaHabito.limpiar(
+						FrecuenciaHabito.desdeDocumento(habito.frecuencia)
+					),
 					tipo : TipoHabito.OBLIGATORIO,
 					mesAsignado : mesActual
 				})),

@@ -1,7 +1,12 @@
+import { Frecuencia } from "@/src/habitos/dominio/clases/frecuencia-habito"
+
 export interface HabitoElegido{
 	readonly nombre : string
 	readonly icono : string
 	readonly color : string
+	readonly privado ?: boolean
+	readonly recordatorio ?: string | null
+	readonly frecuencia ?: Frecuencia
 }
 
 export class CompletarOnboardingUseCaseInputDTO{

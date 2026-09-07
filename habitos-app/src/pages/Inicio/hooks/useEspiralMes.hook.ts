@@ -114,7 +114,15 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
           estados.delete(fecha);
         }
 
-        const siguiente = { ...previo, estados };
+        // Tambien fuera de los dias salvados. La espiral pinta el comodin por
+        // encima de la marca, asi que sin esto un dia perdonado seguia ambar
+        // despues de tocarlo y el cuadrito parecia no responder hasta que
+        // contestaba el servidor. El servidor recalcula cuales son al volver.
+        const diasGracia = new Set(previo.diasGracia);
+
+        diasGracia.delete(fecha);
+
+        const siguiente = { ...previo, estados, diasGracia };
 
         cache.current.set(clave, siguiente);
 

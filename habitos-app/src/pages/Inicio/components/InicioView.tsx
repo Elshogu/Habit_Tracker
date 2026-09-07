@@ -27,7 +27,7 @@ import {
   useHabitosActivos,
   useSolicitudesPendientes,
 } from "../hooks";
-import { fraseAlAzar } from "../models";
+import { estadoComodin, fraseAlAzar } from "../models";
 import {
   AvatarBoton,
   AvatarImagen,
@@ -165,6 +165,11 @@ export const InicioView = () => {
     [estados]
   );
 
+  const comodin = useMemo(
+    () => estadoComodin(diasGracia, mes),
+    [diasGracia, mes]
+  );
+
   if (cargando) {
     return (
       <Pantalla edges={["top", "bottom"]}>
@@ -271,6 +276,7 @@ export const InicioView = () => {
             <PieMotivacion
               diasCumplidos={diasCumplidos}
               diasTranscurridos={diasTranscurridos}
+              comodin={comodin.texto}
               frase={frase}
             />
           ) : null}
@@ -290,6 +296,9 @@ export const InicioView = () => {
           fechaSeleccionada
             ? estados.get(fechaSeleccionada) ?? "vacio"
             : "vacio"
+        }
+        salvadoPorComodin={
+          fechaSeleccionada ? diasGracia.has(fechaSeleccionada) : false
         }
         titulo={habitoActivo?.nombre ?? ""}
         onMarcar={(cumplido) => {

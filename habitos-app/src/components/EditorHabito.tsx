@@ -113,7 +113,8 @@ export interface EditorHabitoProps {
   readonly iconos: readonly string[];
   readonly colores: readonly string[];
   readonly etiqueta: string;
-  readonly permitePrivado?: boolean;
+  /** Muestra frecuencia, recordatorio y la casilla de privado. */
+  readonly mostrarAjustes?: boolean;
   readonly indiceEntrada?: number;
   readonly derecha?: React.ReactNode;
 }
@@ -126,7 +127,7 @@ export const EditorHabito = ({
   iconos,
   colores,
   etiqueta,
-  permitePrivado = false,
+  mostrarAjustes = false,
   indiceEntrada = 0,
   derecha,
 }: EditorHabitoProps) => {
@@ -200,7 +201,7 @@ export const EditorHabito = ({
       ))}
     </EditorFilaSeleccion>
 
-    {permitePrivado ? (
+    {mostrarAjustes ? (
       <>
         <EditorEtiqueta>Cada cuanto</EditorEtiqueta>
         <ModoFila>
@@ -276,7 +277,7 @@ export const EditorHabito = ({
       </>
     ) : null}
 
-    {permitePrivado ? (
+    {mostrarAjustes ? (
       <PrivadoFila
         onPress={() => onChange({ ...valor, privado: !valor.privado })}
         accessibilityRole="checkbox"

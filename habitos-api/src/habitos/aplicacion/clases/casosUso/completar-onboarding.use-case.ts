@@ -11,6 +11,7 @@ import { CompletarOnboardingUseCaseOutputDTO } from "@/src/habitos/aplicacion/cl
 import { HabitoDTO } from "@/src/habitos/aplicacion/clases/dtos/habito.dto"
 import { HabitoAppEx } from "@/src/habitos/aplicacion/clases/excepciones/habito.app.ex"
 import { ICompletarOnboardingUseCase } from "@/src/habitos/aplicacion/interfaces/casosUso/completar-onboarding.use-case.interface"
+import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { HabitoReglas } from "@/src/habitos/dominio/clases/habito-reglas"
 import { LIMITE_OPCIONALES } from "@/src/habitos/dominio/constantes/habito.consts"
 import { TipoHabito } from "@/src/habitos/dominio/enums/habito.enums"
@@ -34,12 +35,31 @@ export class CompletarOnboardingUseCase implements ICompletarOnboardingUseCase{
 			private usuarioMarcarOnboardingRepository : IMongoRepositorio<UsuarioMarcarOnboardingInput, void>
 	){}
 
+	// Las mismas reglas que crear un hábito desde el perfil: si el onboarding
+	// valida menos, se cuela por aquí lo que la otra puerta rechaza.
 	private validar(elegidos : readonly HabitoElegido[]) : void{
 		elegidos.forEach(habito => {
 			HabitoReglas.validarNombre(habito.nombre)
 			HabitoReglas.validarIcono(habito.icono)
 			HabitoReglas.validarColor(habito.color)
+			HabitoReglas.validarRecordatorio(habito.recordatorio ?? null)
+			FrecuenciaHabito.validar(FrecuenciaHabito.desdeDocumento(habito.frecuencia))
 		})
+	}
+
+	// Normaliza para que en la base no queden restos del modo anterior, igual
+	// que hace crear-habito.
+	private aNuevo(habito : HabitoElegido) : Omit<HabitoNuevo, "tipo" | "mesAsignado">{
+		return {
+			nombre : habito.nombre,
+			icono : habito.icono,
+			color : habito.color,
+			privado : habito.privado === true,
+			recordatorio : habito.recordatorio ?? null,
+			frecuencia : FrecuenciaHabito.limpiar(
+				FrecuenciaHabito.desdeDocumento(habito.frecuencia)
+			)
+		}
 	}
 
 	async execute(
@@ -66,13 +86,13 @@ export class CompletarOnboardingUseCase implements ICompletarOnboardingUseCase{
 			const mesVigente = FechaHabito.mesActualUTC()
 
 			const obligatorios : HabitoNuevo[] = input.obligatorios.map(habito => ({
-				...habito,
+				...this.aNuevo(habito),
 				tipo : TipoHabito.OBLIGATORIO,
 				mesAsignado : mesVigente
 			}))
 
 			const opcionales : HabitoNuevo[] = input.opcionales.map(habito => ({
-				...habito,
+				...this.aNuevo(habito),
 				tipo : TipoHabito.OPCIONAL,
 				mesAsignado : null
 			}))

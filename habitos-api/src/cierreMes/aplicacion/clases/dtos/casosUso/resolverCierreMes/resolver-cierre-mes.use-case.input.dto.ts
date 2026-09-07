@@ -1,3 +1,5 @@
+import { Frecuencia } from "@/src/habitos/dominio/clases/frecuencia-habito"
+
 import { AccionHabitoVencido } from "@/src/cierreMes/dominio/enums/cierre-mes.enums"
 
 export interface DecisionHabitoVencido{
@@ -9,6 +11,9 @@ export interface HabitoObligatorioNuevo{
 	readonly nombre : string
 	readonly icono : string
 	readonly color : string
+	readonly privado ?: boolean
+	readonly recordatorio ?: string | null
+	readonly frecuencia ?: Frecuencia
 }
 
 export class ResolverCierreMesUseCaseInputDTO{

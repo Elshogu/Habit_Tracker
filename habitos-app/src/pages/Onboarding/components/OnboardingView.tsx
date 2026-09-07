@@ -85,6 +85,7 @@ export const OnboardingView = () => {
                     colores={catalogo.colores}
                     etiqueta={`Obligatorio ${indice + 1}`}
                     indiceEntrada={indice}
+                    mostrarAjustes
                   />
                 ))
               : opcionales.map((habito, indice) => (
@@ -96,6 +97,7 @@ export const OnboardingView = () => {
                     colores={catalogo.colores}
                     etiqueta={`Opcional ${indice + 1}`}
                     indiceEntrada={indice}
+                    mostrarAjustes
                     derecha={
                       <Pressable onPress={() => quitarOpcional(indice)}>
                         <BotonTextoEtiqueta tono="peligro">Quitar</BotonTextoEtiqueta>

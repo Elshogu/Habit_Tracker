@@ -101,6 +101,15 @@ Incluye dos arreglos que salieron de aquí:
   comodín recorre la ventana hacia atrás desde cada día cumplido y pedía el
   mismo día anterior miles de veces: eran 52 ms por marcado. Ahora 1.3 ms.
 
+**Arreglado en `alpha 1.18.0`:** el marcado optimista estaba roto en los días
+perdonados. La espiral pinta el comodín por encima de la marca, y al tocar un
+día ámbar sólo cambiaba `estados`, no `diasGracia`, así que el cuadrito seguía
+ámbar hasta que contestaba el servidor y parecía que no respondía. Ahora marcar
+un día lo saca también de los salvados.
+
+Y el comodín se explica: el pie de Inicio dice si queda o en qué mes vuelve, y
+al tocar un día salvado la hoja cuenta qué pasó y que marcarlo lo libera.
+
 ### 5. Estadísticas e histórico ✅
 
 Pantalla "Tu historia", desde el perfil. Resumen global, barras de los últimos
@@ -221,6 +230,23 @@ Todo el texto está en español y escrito a mano en los componentes. Cuanto más
 tarde se monte, más caro.
 
 ---
+
+### Ajustes completos al crear un hábito, `alpha 1.18.0`
+
+`EditorHabito` escondía frecuencia, recordatorio y privado tras una prop que se
+llamaba `permitePrivado` pero gobernaba las tres. Sólo el perfil la pasaba, así
+que al registrarse y al cerrar el mes se creaban hábitos con nombre, icono y
+color, y había que entrar a editar cada uno para lo demás.
+
+La prop se llama ahora `mostrarAjustes`, que es lo que hace, y la pasan las tres
+pantallas. Del lado del servidor, `HabitoElegidoRequestDTO` acepta los tres
+campos (lo usan onboarding y cierre de mes) y los dos casos de uso los validan
+con las mismas reglas que crear desde el perfil. `ResolverCierreMesUseCase` los
+descartaba explícitamente: los obligatorios del mes nuevo nacían diarios aunque
+el usuario hubiera elegido otra cosa.
+
+Sin migración: quien no los manda sigue saliendo diario, sin recordatorio y
+público, que es lo que ya eran.
 
 ## Revisión de seguridad
 

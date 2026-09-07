@@ -27,6 +27,8 @@ const estilos = StyleSheet.create({
 export interface SelectorDiaProps {
   readonly fecha: string | undefined;
   readonly estado: EstadoDia;
+  /** Ese dia lo salvo el comodin del mes: se explica en vez de dejarlo en ambar. */
+  readonly salvadoPorComodin: boolean;
   readonly titulo: string;
   readonly onMarcar: (cumplido: boolean) => void;
   readonly onLimpiar: () => void;
@@ -39,6 +41,7 @@ export interface SelectorDiaProps {
 export const SelectorDia = ({
   fecha,
   estado,
+  salvadoPorComodin,
   titulo,
   onMarcar,
   onLimpiar,
@@ -86,6 +89,13 @@ export const SelectorDia = ({
       >
         <HojaTitulo>{titulo}</HojaTitulo>
         <Subtitulo>{fecha}</Subtitulo>
+
+        {salvadoPorComodin ? (
+          <Subtitulo>
+            Tu comodin del mes salvo este dia: la racha siguio aunque no lo
+            cumplieras. Marcalo y el comodin queda libre otra vez.
+          </Subtitulo>
+        ) : null}
 
         <HojaFila>
           <OpcionDia tono={colors.success} onPress={() => onMarcar(true)}>

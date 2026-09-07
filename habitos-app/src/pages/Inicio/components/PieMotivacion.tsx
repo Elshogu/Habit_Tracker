@@ -13,6 +13,8 @@ export interface PieMotivacionProps {
   readonly frase: Frase;
   readonly diasCumplidos: number;
   readonly diasTranscurridos: number;
+  /** Si queda comodin este mes o cuando vuelve. */
+  readonly comodin: string;
 }
 
 // Texto quieto a proposito: otra animacion competiria con la espiral. Quien
@@ -21,6 +23,7 @@ export const PieMotivacion = ({
   frase,
   diasCumplidos,
   diasTranscurridos,
+  comodin,
 }: PieMotivacionProps) => (
   <Pie>
     <LineaDivisoria />
@@ -35,5 +38,7 @@ export const PieMotivacion = ({
         {diasCumplidos} de {diasTranscurridos} dias en verde este mes
       </AvanceMes>
     ) : null}
+
+    <AvanceMes>{comodin}</AvanceMes>
   </Pie>
 );
