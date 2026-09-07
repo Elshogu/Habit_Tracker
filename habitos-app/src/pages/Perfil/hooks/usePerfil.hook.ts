@@ -5,7 +5,13 @@ import * as ImagePicker from "expo-image-picker";
 import { perfilAdapter } from "@/adapters";
 import { useAuth } from "@/hooks";
 import type { Perfil } from "@/models";
-import { actualizarPerfil, eliminarCuenta, obtenerPerfil } from "@/services";
+import {
+  actualizarPerfil,
+  eliminarCuenta,
+  guardarExportacion,
+  obtenerExportacion,
+  obtenerPerfil,
+} from "@/services";
 
 const LADO_FOTO = 256;
 
@@ -130,6 +136,29 @@ export const usePerfil = () => {
     }
   }, [salir]);
 
+  // El archivo lo arma el telefono: el servidor solo manda la estructura. Asi
+  // cambiar de JSON a CSV algun dia no toca la API.
+  const exportar = useCallback(async (): Promise<void> => {
+    setError(undefined);
+    setGuardando(true);
+
+    try {
+      const resultado = await guardarExportacion(await obtenerExportacion());
+
+      setAviso(
+        resultado.destino === "carpeta"
+          ? `Guardado ${resultado.nombreArchivo} con ${resultado.dias} dias`
+          : "Copiado al portapapeles: pegalo donde quieras guardarlo"
+      );
+    } catch (fallo) {
+      setError(
+        fallo instanceof Error ? fallo.message : "No se pudieron exportar tus datos"
+      );
+    } finally {
+      setGuardando(false);
+    }
+  }, []);
+
   const limpiarAviso = useCallback(() => setAviso(undefined), []);
 
   return {
@@ -144,6 +173,7 @@ export const usePerfil = () => {
     setNombre,
     elegirFoto,
     guardar,
+    exportar,
     eliminar,
     salir,
   };

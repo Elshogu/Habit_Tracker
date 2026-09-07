@@ -2,6 +2,7 @@ export * from "./recordatorios.service";
 export * from "./amigos.service";
 export * from "./almacenamiento-seguro.service";
 export * from "./cierre-mes.service";
+export * from "./exportacion.service";
 export * from "./habitos.service";
 export * from "./http.service";
 export * from "./perfil.service";

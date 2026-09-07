@@ -77,6 +77,7 @@ export const PerfilView = () => {
     setNombre,
     elegirFoto,
     guardar,
+    exportar,
     salir,
   } = usePerfil();
 
@@ -300,6 +301,10 @@ export const PerfilView = () => {
                     ? "Ocultar archivados"
                     : "Ver habitos archivados"}
                 </BotonTextoEtiqueta>
+              </BotonTexto>
+
+              <BotonTexto onPress={() => void exportar()} disabled={guardando}>
+                <BotonTextoEtiqueta>Exportar mis datos</BotonTextoEtiqueta>
               </BotonTexto>
 
               <BotonTexto onPress={confirmarEliminarCuenta} disabled={guardando}>

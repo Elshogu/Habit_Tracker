@@ -9,15 +9,21 @@ import {
 } from "@/shared/presentacion/decorators/usuario-autenticado.decorator"
 import { ActualizarPerfilUseCaseInputDTO } from "@/src/perfil/aplicacion/clases/dtos/casosUso/actualizarPerfil/actualizar-perfil.use-case.input.dto"
 import { EliminarCuentaUseCaseInputDTO } from "@/src/perfil/aplicacion/clases/dtos/casosUso/eliminarCuenta/eliminar-cuenta.use-case.input.dto"
+import { ExportarDatosUseCaseInputDTO } from "@/src/perfil/aplicacion/clases/dtos/casosUso/exportarDatos/exportar-datos.use-case.input.dto"
 import { IEliminarCuentaUseCase } from "@/src/perfil/aplicacion/interfaces/casosUso/eliminar-cuenta.use-case.interface"
+import { IExportarDatosUseCase } from "@/src/perfil/aplicacion/interfaces/casosUso/exportar-datos.use-case.interface"
 import { IActualizarPerfilUseCase } from "@/src/perfil/aplicacion/interfaces/casosUso/actualizar-perfil.use-case.interface"
 import { ActualizarPerfilRequestDTO } from "@/src/perfil/presentacion/dtos/peticion/actualizar-perfil.request.dto"
+import { ExportacionResponseDTO } from "@/src/perfil/presentacion/dtos/respuesta/exportacion.response.dto"
 import {
 	EmblemaResponseDTO,
 	PerfilResponseDTO
 } from "@/src/perfil/presentacion/dtos/respuesta/perfil.response.dto"
 import { Body, Controller, Delete, Get, Inject, Patch } from "@nestjs/common"
 import { StatusServer } from "http-status-pro"
+
+// Sube si cambia la forma del archivo exportado.
+const VERSION_EXPORTACION = 1
 
 @Controller("perfil")
 export class PerfilController{
@@ -29,7 +35,9 @@ export class PerfilController{
 		@Inject("IEmblemasUsuarioQuery")
 			private emblemasUsuarioQuery : IQuery<string, EmblemaDocumento[]>,
 		@Inject("IEliminarCuentaUseCase")
-			private eliminarCuentaUseCase : IEliminarCuentaUseCase
+			private eliminarCuentaUseCase : IEliminarCuentaUseCase,
+		@Inject("IExportarDatosUseCase")
+			private exportarDatosUseCase : IExportarDatosUseCase
 	){}
 
 	@Get()
@@ -59,6 +67,33 @@ export class PerfilController{
 					emblema.habitoId.toHexString(),
 					emblema.obtenidoEn.toISOString()
 				))
+			)
+		}catch(error){
+			return StatusServer.getStatus(
+				StatusServer.INVALID,
+				error instanceof Error ? error.message : error
+			)
+		}
+	}
+
+	// Todo lo que se llevaria el borrado de la cuenta, pero para quedarselo. El
+	// telefono es quien arma el archivo: aqui solo sale la estructura.
+	@Get("exportacion")
+	async exportar(
+		@UsuarioAutenticado() usuario : UsuarioPeticion
+	) : Promise<ExportacionResponseDTO | ErrorDTOResponse>{
+		try{
+			const salida = await this.exportarDatosUseCase.execute(
+				new ExportarDatosUseCaseInputDTO(usuario.usuarioId)
+			)
+
+			return new ExportacionResponseDTO(
+				VERSION_EXPORTACION,
+				salida.generadoEn,
+				salida.perfil,
+				salida.habitos,
+				salida.dias,
+				salida.emblemas
 			)
 		}catch(error){
 			return StatusServer.getStatus(

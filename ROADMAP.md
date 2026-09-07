@@ -15,7 +15,7 @@ Las normas para subirlas están en [COMMITS.md](./COMMITS.md).
 | 4 | Día de gracia | Alta | ✅ Hecho | `alpha 1.11.0` |
 | 5 | Estadísticas e histórico | Media | ✅ Hecho | `alpha 1.12.0` |
 | 6 | Modo oscuro | Media | ✅ Hecho | `alpha 1.14.0` |
-| 7 | Exportar datos | Media | ⬜ Pendiente | — |
+| 7 | Exportar datos | Media | ✅ Hecho | `alpha 1.16.0` |
 | 8 | Interacción con amigos | Media | ⬜ Pendiente | — |
 | 9 | Nota del día | Baja | ⬜ Pendiente | — |
 | 10 | Widget de pantalla de inicio | Baja | ⬜ Pendiente | — |
@@ -140,11 +140,30 @@ Al arrancar en frío con el móvil en oscuro se ve un instante del fondo claro d
 `app.json`: esa clave no admite variante oscura y no hay manera limpia de
 evitarlo.
 
-### 7. Exportar datos ⬜
+### 7. Exportar datos ✅
 
-Un JSON o CSV desde el perfil. Va de la mano con el borrado de cuenta y con la
-confianza general: nadie deja dos años de hábitos en una app de la que no puede
-sacarlos.
+`GET /perfil/exportacion` devuelve todo lo que el borrado de cuenta se llevaría:
+perfil, hábitos (activos **y archivados**), el histórico completo de marcas y los
+emblemas. Botón "Exportar mis datos" en el perfil, justo encima del de borrar la
+cuenta, que es el orden en que se usan.
+
+**La API devuelve la estructura; el archivo lo arma el teléfono.** Así el formato
+vive en el cliente y pasar de JSON a CSV algún día no toca el endpoint. Hoy es
+JSON con sangría, que es sin pérdida y cabe en un solo archivo.
+
+Se guarda con el selector de carpetas de Android (`StorageAccessFramework` de
+`expo-file-system/legacy`), y si se cancela cae al portapapeles con
+`expo-clipboard`. **No se usa `expo-sharing` a propósito**: sería un módulo
+nativo más y obligaría a recompilar el APK; los dos que se usan ya viajan dentro
+del binario actual, así que esta funcionalidad no pide build nuevo.
+
+Lo que **no** sale en el archivo, a propósito: las sesiones, que guardan los
+hashes de refresh token, y el `googleSub`, que identifica la cuenta de Google.
+Ninguno le sirve al usuario y los dos sirven para suplantarlo. Hay una prueba
+que falla si alguien los añade.
+
+El archivo lleva `version: 1`. Si cambia la forma, quien abra una exportación
+vieja sabrá con qué se encuentra.
 
 ### 8. Interacción con amigos ⬜
 
