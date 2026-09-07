@@ -62,6 +62,11 @@ rejilla vieja: con 1–12 y AM/PM, restringirlo dejaría huecos muertos en la
 rueda. El dominio ya aceptaba cualquier `HH:MM`, así que no cambia nada del
 servidor.
 
+La rueda lleva `nestedScrollEnabled`: las tres pantallas que usan el editor lo
+meten dentro de su propio `ScrollView` vertical, y sin esa bandera Android da el
+gesto al padre — la página se desplaza y la rueda se queda quieta. En iOS el
+anidado va por defecto.
+
 La rueda es un `ScrollView` con `snapToInterval`, no un selector nativo: eso
 sería otro módulo y otro APK. Engancha `onMomentumScrollEnd` **y**
 `onScrollEndDrag`, porque un arrastre lento y soltado sin inercia no dispara el

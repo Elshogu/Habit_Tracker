@@ -63,6 +63,11 @@ const Columna = ({ valores, indice, onIndice, etiqueta, ancho }: ColumnaProps) =
         showsVerticalScrollIndicator={false}
         snapToInterval={ALTO}
         decelerationRate="fast"
+        // Las tres pantallas que usan el editor lo meten dentro de su propio
+        // ScrollView vertical. Sin esto Android se queda el gesto en el padre:
+        // la pagina se desplaza y la rueda no se mueve. En iOS ya va por
+        // defecto.
+        nestedScrollEnabled
         // onMomentumScrollEnd no salta cuando se suelta sin inercia, asi que
         // hacen falta los dos o un arrastre lento no cambiaria nada.
         onMomentumScrollEnd={alSoltar}
