@@ -125,3 +125,8 @@ export const PieAcciones = styled.View`
   align-items: center;
   justify-content: space-between;
 `;
+
+export const PieAccionPeligro = styled.View`
+  margin-top: ${({ theme }) => theme.spacing.md}px;
+  align-items: flex-start;
+`;

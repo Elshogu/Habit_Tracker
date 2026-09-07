@@ -45,6 +45,7 @@ import {
   PerfilBloque,
   PerfilCabecera,
   PerfilScroll,
+  PieAccionPeligro,
   PieAcciones,
   SeccionTitulo,
 } from "../styled-components";
@@ -306,13 +307,15 @@ export const PerfilView = () => {
               <BotonTexto onPress={() => void exportar()} disabled={guardando}>
                 <BotonTextoEtiqueta>Exportar mis datos</BotonTextoEtiqueta>
               </BotonTexto>
+            </PieAcciones>
 
+            <PieAccionPeligro>
               <BotonTexto onPress={confirmarEliminarCuenta} disabled={guardando}>
                 <BotonTextoEtiqueta tono="peligro">
                   Eliminar mi cuenta
                 </BotonTextoEtiqueta>
               </BotonTexto>
-            </PieAcciones>
+            </PieAccionPeligro>
 
             {gestion.verArchivados ? (
               gestion.archivados.length === 0 ? (

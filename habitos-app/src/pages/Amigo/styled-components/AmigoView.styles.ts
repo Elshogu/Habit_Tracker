@@ -148,7 +148,7 @@ export const AvisoVacio = styled.Text`
 export const ToquesFila = styled.View`
   flex-direction: row;
   gap: ${({ theme }) => theme.spacing.sm}px;
-  margin-bottom: ${({ theme }) => theme.spacing.lg}px;
+  margin-top: ${({ theme }) => theme.spacing.lg}px;
 `;
 
 export const ToqueBoton = styled.Pressable`
