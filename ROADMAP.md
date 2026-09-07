@@ -430,6 +430,23 @@ New-NetFirewallRule -DisplayName "Expo Metro 8081" -Direction Inbound -Protocol 
 
 Cambiar `Ethernet` por el nombre real del adaptador si es wifi.
 
+En **Linux con firewalld** (Arch, Fedora) pasa lo mismo: la interfaz cae en la
+zona `public`, que no abre nada más que `ssh`. Se comprueba así, sin privilegios:
+
+```bash
+firewall-cmd --get-active-zones   # que interfaz esta en que zona
+firewall-cmd --list-ports         # vacio = 5001 y 8081 cerrados
+```
+
+Y se abre, con `sudo`:
+
+```bash
+sudo firewall-cmd --zone=public --add-port=5001/tcp --add-port=8081/tcp --permanent
+sudo firewall-cmd --reload
+```
+
+Cambiar `public` por la zona que devuelva `--get-active-zones` si es otra.
+
 ## 4. La lista de IPs de MongoDB Atlas
 
 Atlas sólo acepta conexiones desde IPs autorizadas. Una red nueva significa una
