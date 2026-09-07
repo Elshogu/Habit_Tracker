@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useWindowDimensions } from "react-native";
 import Animated, { useAnimatedProps, useAnimatedStyle } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
+import { useTheme } from "styled-components/native";
 
 import { useLaunchAnimation } from "@/hooks";
 import {
@@ -9,7 +10,6 @@ import {
   SplashMarca,
   SplashNombre,
   SplashOverlay,
-  theme,
 } from "@/styled-components";
 import { caminoEspiral, longitudEspiral, type OpcionesEspiral } from "@/utilities";
 
@@ -29,6 +29,7 @@ const ESPIRAL: OpcionesEspiral = {
 // La concha se dibuja sola con strokeDasharray del largo real y el offset
 // animado a cero. El velo tapa la app, que ya arranco debajo.
 export const SplashScreen = () => {
+  const { colors } = useTheme();
   const { isVisible, progresoTrazo, opacidadMarca, opacidadOverlay } =
     useLaunchAnimation();
   const { width } = useWindowDimensions();
@@ -60,7 +61,7 @@ export const SplashScreen = () => {
       <Svg width={lado} height={lado} viewBox={`0 0 ${LADO} ${LADO}`}>
         <AnimatedPath
           d={camino}
-          stroke={theme.colors.shell}
+          stroke={colors.shell}
           strokeWidth={7}
           strokeLinecap="round"
           fill="none"

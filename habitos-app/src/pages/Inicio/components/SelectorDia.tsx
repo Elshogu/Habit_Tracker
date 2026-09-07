@@ -2,9 +2,10 @@ import { useEffect } from "react";
 import { BackHandler, Pressable, StyleSheet } from "react-native";
 import { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "styled-components/native";
 
 import type { EstadoDia } from "@/models";
-import { BotonTextoEtiqueta, Subtitulo, theme } from "@/styled-components";
+import { BotonTextoEtiqueta, Subtitulo } from "@/styled-components";
 
 import {
   CapaSelector,
@@ -43,6 +44,7 @@ export const SelectorDia = ({
   onLimpiar,
   onCerrar,
 }: SelectorDiaProps) => {
+  const { colors } = useTheme();
   // La app dibuja debajo de la barra del sistema (edge-to-edge). Sin este
   // relleno la hoja queda tapada por los botones de atras/inicio/pestanias de
   // Android, por la barra de gestos o por el indicador de inicio de iOS.
@@ -86,12 +88,12 @@ export const SelectorDia = ({
         <Subtitulo>{fecha}</Subtitulo>
 
         <HojaFila>
-          <OpcionDia tono={theme.colors.success} onPress={() => onMarcar(true)}>
+          <OpcionDia tono={colors.success} onPress={() => onMarcar(true)}>
             <OpcionDiaSimbolo>✓</OpcionDiaSimbolo>
             <OpcionDiaTexto>Lo cumpli</OpcionDiaTexto>
           </OpcionDia>
 
-          <OpcionDia tono={theme.colors.danger} onPress={() => onMarcar(false)}>
+          <OpcionDia tono={colors.danger} onPress={() => onMarcar(false)}>
             <OpcionDiaSimbolo>✕</OpcionDiaSimbolo>
             <OpcionDiaTexto>No lo hice</OpcionDiaTexto>
           </OpcionDia>

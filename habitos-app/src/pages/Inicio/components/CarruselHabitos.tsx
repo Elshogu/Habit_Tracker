@@ -5,10 +5,10 @@ import {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import { useTheme } from "styled-components/native";
 
-import { colorDeHabito, IconoHabito } from "@/components";
+import { IconoHabito, useColorDeHabito } from "@/components";
 import type { Habito } from "@/models";
-import { theme } from "@/styled-components";
 
 import {
   Carrusel,
@@ -29,6 +29,8 @@ const ChipHabitoBase = ({
   activo: boolean;
   onPress: (indice: number) => void;
 }) => {
+  const { colors } = useTheme();
+  const colorDeHabito = useColorDeHabito();
   const tono = colorDeHabito(habito.color);
 
   const pulsar = useCallback(() => onPress(indice), [onPress, indice]);
@@ -50,7 +52,7 @@ const ChipHabitoBase = ({
       <Chip activo={activo} tono={tono} style={estilo}>
         <IconoHabito
           nombre={habito.icono}
-          color={activo ? tono : theme.colors.textMuted}
+          color={activo ? tono : colors.textMuted}
           tamano={18}
         />
         <ChipTexto activo={activo}>{habito.nombre}</ChipTexto>

@@ -1,4 +1,5 @@
 import { ActivityIndicator } from "react-native";
+import { useTheme } from "styled-components/native";
 
 import { CaracolIlustracion, GoogleIcono } from "@/components";
 import {
@@ -6,7 +7,6 @@ import {
   BotonSecundarioTexto,
   Pantalla,
   TextoError,
-  theme,
 } from "@/styled-components";
 
 import { useGoogleLogin } from "../hooks";
@@ -22,6 +22,7 @@ import {
 } from "../styled-components";
 
 export const LoginView = () => {
+  const { colors } = useTheme();
   const { configurado, listo, procesando, error, entrar, entrarEnModoDemo } =
     useGoogleLogin();
 
@@ -50,7 +51,7 @@ export const LoginView = () => {
               deshabilitado={bloqueado}
             >
               {procesando ? (
-                <ActivityIndicator color={theme.colors.accentDark} />
+                <ActivityIndicator color={colors.accentDark} />
               ) : (
                 <GoogleIcono />
               )}
@@ -61,7 +62,7 @@ export const LoginView = () => {
           ) : (
             <BotonSecundario onPress={() => void entrarEnModoDemo()} disabled={procesando}>
               {procesando ? (
-                <ActivityIndicator color={theme.colors.accentDark} />
+                <ActivityIndicator color={colors.accentDark} />
               ) : null}
               <BotonSecundarioTexto>Entrar en modo demo</BotonSecundarioTexto>
             </BotonSecundario>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, ScrollView } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useNavigation } from "@react-navigation/native";
+import { useTheme } from "styled-components/native";
 
 import { AvisoFlotante, Cargando } from "@/components";
 import {
@@ -13,7 +14,6 @@ import {
   Subtitulo,
   TextoError,
   Titulo,
-  theme,
 } from "@/styled-components";
 
 import { useAmigos } from "../hooks";
@@ -34,6 +34,7 @@ import { AmigoFila } from "./AmigoFila";
 import { SolicitudFila } from "./SolicitudFila";
 
 export const AmigosView = () => {
+  const { colors } = useTheme();
   const navigation = useNavigation();
   const {
     amigos,
@@ -116,7 +117,7 @@ export const AmigosView = () => {
               value={entrada}
               onChangeText={setEntrada}
               placeholder="Codigo de un amigo"
-              placeholderTextColor={theme.colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               autoCapitalize="characters"
               autoCorrect={false}
               maxLength={20}
@@ -127,7 +128,7 @@ export const AmigosView = () => {
               deshabilitado={enviando || entrada.trim().length === 0}
             >
               {enviando ? (
-                <ActivityIndicator color={theme.colors.surface} />
+                <ActivityIndicator color={colors.surface} />
               ) : (
                 <BotonAgregarTexto>Agregar</BotonAgregarTexto>
               )}

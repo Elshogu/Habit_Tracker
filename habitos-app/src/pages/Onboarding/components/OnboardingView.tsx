@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable } from "react-native";
+import { useTheme } from "styled-components/native";
 
 import { Cargando, EditorHabito } from "@/components";
 import {
@@ -12,7 +13,6 @@ import {
   Subtitulo,
   TextoError,
   Titulo,
-  theme,
 } from "@/styled-components";
 
 import { useOnboarding } from "../hooks";
@@ -26,6 +26,7 @@ import {
 } from "../styled-components";
 
 export const OnboardingView = () => {
+  const { colors } = useTheme();
   const {
     catalogo,
     cargando,
@@ -139,7 +140,7 @@ export const OnboardingView = () => {
                 deshabilitado={guardando}
               >
                 {guardando ? (
-                  <ActivityIndicator color={theme.colors.surface} />
+                  <ActivityIndicator color={colors.surface} />
                 ) : null}
                 <BotonPrincipalTexto>Empezar</BotonPrincipalTexto>
               </BotonPrincipal>

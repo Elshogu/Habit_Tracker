@@ -4,8 +4,9 @@ import {
   useAnimatedStyle,
   withSpring,
 } from "react-native-reanimated";
+import { useTheme } from "styled-components/native";
 
-import { colorDeHabito, IconoHabito } from "@/components/IconoHabito";
+import { IconoHabito, useColorDeHabito } from "@/components/IconoHabito";
 import { FRECUENCIA_DIARIA } from "@/models";
 import type { Frecuencia, ModoFrecuencia, HabitoElegido } from "@/models";
 import {
@@ -30,7 +31,6 @@ import {
   PrivadoTextos,
   PrivadoTitulo,
   PuntoColor,
-  theme,
 } from "@/styled-components";
 
 const RESORTE = { damping: 14, stiffness: 190 } as const;
@@ -68,6 +68,7 @@ const IconoSeleccionable = ({
   color: string;
   onPress: () => void;
 }) => {
+  const { colors } = useTheme();
   const estilo = useAnimatedStyle(() => ({
     transform: [{ scale: withSpring(activo ? 1.08 : 1, RESORTE) }],
   }));
@@ -77,7 +78,7 @@ const IconoSeleccionable = ({
       <CeldaIcono activa={activo} style={estilo}>
         <IconoHabito
           nombre={nombre}
-          color={activo ? color : theme.colors.textMuted}
+          color={activo ? color : colors.textMuted}
           tamano={24}
         />
       </CeldaIcono>
@@ -94,6 +95,7 @@ const ColorSeleccionable = ({
   activo: boolean;
   onPress: () => void;
 }) => {
+  const colorDeHabito = useColorDeHabito();
   const estilo = useAnimatedStyle(() => ({
     transform: [{ scale: withSpring(activo ? 1.15 : 1, RESORTE) }],
   }));
@@ -128,6 +130,8 @@ export const EditorHabito = ({
   indiceEntrada = 0,
   derecha,
 }: EditorHabitoProps) => {
+  const { colors } = useTheme();
+  const colorDeHabito = useColorDeHabito();
   const frecuencia = valor.frecuencia ?? FRECUENCIA_DIARIA;
 
   // Al cambiar de modo se limpian los campos del anterior: si no, un habito
@@ -169,7 +173,7 @@ export const EditorHabito = ({
       value={valor.nombre}
       onChangeText={(nombre: string) => onChange({ ...valor, nombre })}
       placeholder="Tomar 2 litros de agua"
-      placeholderTextColor={theme.colors.textMuted}
+      placeholderTextColor={colors.textMuted}
       maxLength={40}
     />
 

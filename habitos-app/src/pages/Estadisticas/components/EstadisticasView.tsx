@@ -2,7 +2,7 @@ import { ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { FadeIn } from "react-native-reanimated";
 
-import { Cargando, colorDeHabito, IconoHabito } from "@/components";
+import { Cargando, IconoHabito, useColorDeHabito } from "@/components";
 import {
   BotonTexto,
   BotonTextoEtiqueta,
@@ -52,6 +52,7 @@ const etiquetaMes = (mes: string): string => {
 
 export const EstadisticasView = () => {
   const navigation = useNavigation();
+  const colorDeHabito = useColorDeHabito();
   const { datos, cargando, error } = useEstadisticas();
 
   if (cargando) {

@@ -1,8 +1,8 @@
 import { FadeIn } from "react-native-reanimated";
+import { useTheme } from "styled-components/native";
 
 import { IconoHabito } from "@/components";
 import type { Emblema } from "@/models";
-import { theme } from "@/styled-components";
 
 import { EMBLEMAS } from "../models";
 import {
@@ -20,6 +20,7 @@ export const VitrinaEmblemas = ({
 }: {
   emblemas: readonly Emblema[];
 }) => {
+  const { colors } = useTheme();
   const obtenidos = new Set(emblemas.map((emblema) => emblema.codigo));
 
   return (
@@ -35,7 +36,7 @@ export const VitrinaEmblemas = ({
             <EmblemaTarjeta obtenido={obtenido}>
               <IconoHabito
                 nombre={definicion.icono}
-                color={obtenido ? theme.colors.accentDark : theme.colors.textMuted}
+                color={obtenido ? colors.accentDark : colors.textMuted}
                 tamano={26}
               />
               <EmblemaTitulo>{definicion.titulo}</EmblemaTitulo>

@@ -5,7 +5,7 @@ import {
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-import { useAuth } from "@/hooks";
+import { useAuth, useTema } from "@/hooks";
 import { AmigosView } from "@/pages/Amigos";
 import { CierreMesView } from "@/pages/CierreMes";
 import { EstadisticasView } from "@/pages/Estadisticas";
@@ -13,7 +13,6 @@ import { InicioView } from "@/pages/Inicio";
 import { LoginView } from "@/pages/Login";
 import { OnboardingView } from "@/pages/Onboarding";
 import { PerfilView } from "@/pages/Perfil";
-import { theme } from "@/styled-components";
 
 export type RootStackParamList = {
   Login: undefined;
@@ -29,26 +28,23 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 // Sin esto el contenedor queda blanco por debajo de las pantallas y en Android
 // se alcanza a ver un parpadeo durante la transicion.
-const navigationTheme: Theme = {
+const temaNavegacion = (fondo: string): Theme => ({
   ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: theme.colors.background,
-    card: theme.colors.background,
-  },
-};
+  colors: { ...DefaultTheme.colors, background: fondo, card: fondo },
+});
 
 // El arbol cambia segun el estado de autenticacion: desde el login no existe
 // manera de navegar hacia adentro sin sesion.
 export const AppNavigator = () => {
   const { estado, sesion } = useAuth();
+  const { tema } = useTema();
 
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer theme={temaNavegacion(tema.colors.background)}>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: theme.colors.background },
+          contentStyle: { backgroundColor: tema.colors.background },
           animation: "fade",
         }}
       >

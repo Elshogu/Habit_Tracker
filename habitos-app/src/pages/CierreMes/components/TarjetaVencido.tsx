@@ -6,7 +6,7 @@ import {
   withTiming,
 } from "react-native-reanimated";
 
-import { colorDeHabito, IconoHabito } from "@/components";
+import { IconoHabito, useColorDeHabito } from "@/components";
 import type { AccionHabitoVencido, HabitoVencidoDTO } from "@/services";
 
 import {
@@ -37,6 +37,7 @@ export const TarjetaVencido = ({
   onDecidir,
 }: TarjetaVencidoProps) => {
   const progreso = useSharedValue(0);
+  const colorDeHabito = useColorDeHabito();
   const tono = colorDeHabito(habito.color);
 
   const porcentaje =

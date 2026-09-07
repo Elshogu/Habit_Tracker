@@ -1,8 +1,9 @@
 import { Pressable } from "react-native";
 import { FadeIn, FadeOut } from "react-native-reanimated";
+import { useTheme } from "styled-components/native";
 
 import type { Amigo } from "@/models";
-import { habitColors } from "@/styled-components";
+import type { HabitColorKey } from "@/styled-components";
 
 import {
   AmigoAvatar,
@@ -17,14 +18,17 @@ import {
   RachaNumero,
 } from "../styled-components";
 
-const TONOS = Object.values(habitColors);
-
 // Color estable por usuario: el mismo amigo se ve siempre igual sin guardar
-// nada, y dos amigos seguidos rara vez repiten tono.
-const tonoDe = (usuarioId: string): string => {
+// nada, y dos amigos seguidos rara vez repiten tono. La paleta entra por
+// parametro porque en oscuro son otros doce tonos.
+const tonoDe = (
+  usuarioId: string,
+  paleta: Record<HabitColorKey, string>
+): string => {
+  const tonos = Object.values(paleta);
   const suma = [...usuarioId].reduce((total, letra) => total + letra.charCodeAt(0), 0);
 
-  return TONOS[suma % TONOS.length] ?? habitColors.ambar;
+  return tonos[suma % tonos.length] ?? paleta.ambar;
 };
 
 const desde = (iso: string): string => {
@@ -45,36 +49,40 @@ export const AmigoFila = ({
   amigo: Amigo;
   indice: number;
   alMantenerPulsado: () => void;
-}) => (
-  <AmigoTarjeta
-    entering={FadeIn.delay(indice * 50).duration(280)}
-    exiting={FadeOut.duration(200)}
-  >
-    <AmigoAvatar tono={tonoDe(amigo.usuarioId)}>
-      {amigo.fotoUrl ? (
-        <AmigoFoto source={{ uri: amigo.fotoUrl }} />
-      ) : (
-        <AmigoInicial>{amigo.nombre.trim().charAt(0).toUpperCase()}</AmigoInicial>
-      )}
-    </AmigoAvatar>
+}) => {
+  const { colors } = useTheme();
 
-    <AmigoDatos>
-      <AmigoNombre numberOfLines={1}>{amigo.nombre}</AmigoNombre>
-      <AmigoDetalle>
-        {amigo.habitosVisibles === 1
-          ? "1 habito"
-          : `${amigo.habitosVisibles} habitos`}
-        {desde(amigo.amigosDesde) ? ` · desde ${desde(amigo.amigosDesde)}` : ""}
-      </AmigoDetalle>
-    </AmigoDatos>
+  return (
+    <AmigoTarjeta
+      entering={FadeIn.delay(indice * 50).duration(280)}
+      exiting={FadeOut.duration(200)}
+    >
+      <AmigoAvatar tono={tonoDe(amigo.usuarioId, colors.habit)}>
+        {amigo.fotoUrl ? (
+          <AmigoFoto source={{ uri: amigo.fotoUrl }} />
+        ) : (
+          <AmigoInicial>{amigo.nombre.trim().charAt(0).toUpperCase()}</AmigoInicial>
+        )}
+      </AmigoAvatar>
 
-    {/* Quitar a alguien vive en el mantener pulsado, no en el toque: es
-        destructivo y no debe pasar por un roce. */}
-    <Pressable onLongPress={alMantenerPulsado} delayLongPress={500}>
-      <RachaMedalla>
-        <RachaNumero>{amigo.mejorRacha}</RachaNumero>
-        <RachaEtiqueta>{amigo.mejorRacha === 1 ? "dia" : "dias"}</RachaEtiqueta>
-      </RachaMedalla>
-    </Pressable>
-  </AmigoTarjeta>
-);
+      <AmigoDatos>
+        <AmigoNombre numberOfLines={1}>{amigo.nombre}</AmigoNombre>
+        <AmigoDetalle>
+          {amigo.habitosVisibles === 1
+            ? "1 habito"
+            : `${amigo.habitosVisibles} habitos`}
+          {desde(amigo.amigosDesde) ? ` · desde ${desde(amigo.amigosDesde)}` : ""}
+        </AmigoDetalle>
+      </AmigoDatos>
+
+      {/* Quitar a alguien vive en el mantener pulsado, no en el toque: es
+          destructivo y no debe pasar por un roce. */}
+      <Pressable onLongPress={alMantenerPulsado} delayLongPress={500}>
+        <RachaMedalla>
+          <RachaNumero>{amigo.mejorRacha}</RachaNumero>
+          <RachaEtiqueta>{amigo.mejorRacha === 1 ? "dia" : "dias"}</RachaEtiqueta>
+        </RachaMedalla>
+      </Pressable>
+    </AmigoTarjeta>
+  );
+};

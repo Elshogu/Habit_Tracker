@@ -14,7 +14,7 @@ Las normas para subirlas están en [COMMITS.md](./COMMITS.md).
 | 3 | Frecuencia por hábito | Alta | ✅ Hecho | `alpha 1.10.0` |
 | 4 | Día de gracia | Alta | ✅ Hecho | `alpha 1.11.0` |
 | 5 | Estadísticas e histórico | Media | ✅ Hecho | `alpha 1.12.0` |
-| 6 | Modo oscuro | Media | ⬜ Pendiente | — |
+| 6 | Modo oscuro | Media | ✅ Hecho | `alpha 1.14.0` |
 | 7 | Exportar datos | Media | ⬜ Pendiente | — |
 | 8 | Interacción con amigos | Media | ⬜ Pendiente | — |
 | 9 | Nota del día | Baja | ⬜ Pendiente | — |
@@ -116,11 +116,29 @@ antigua si se rellenó historia previa, y el mes en curso se corta en hoy.
 Sólo entran los hábitos activos: los archivados hundirían los porcentajes de
 meses en los que ni existían.
 
-### 6. Modo oscuro ⬜
+### 6. Modo oscuro ✅
 
-`userInterfaceStyle: "light"` en `app.json` se está **ignorando**: falta
-`expo-system-ui`. O se instala y se fija el claro de verdad, o se monta el tema
-oscuro.
+Tres opciones en Perfil → Apariencia: **Sistema**, **Claro**, **Oscuro**. La
+elección se guarda en SecureStore, no en el backend: es un ajuste del aparato,
+y meter otro módulo nativo solo para guardarla obligaría a recompilar.
+
+`temaClaro` y `temaOscuro` cumplen la misma interfaz `AppTheme`, así que si a
+uno le falta un color no compila. Los doce colores de hábito tienen versión
+aclarada: los tonos apagados se hunden sobre fondo oscuro.
+
+El fondo oscuro es marrón (`#1C1611`), no negro: mantiene la calidez de la
+paleta.
+
+**Lo importante del cambio:** ya no existe ningún `import { theme }` estático.
+Un color leído así se quedaba clavado en el claro para siempre. Todo pasa por
+`useTheme()` o por `useColorDeHabito()`. La regla vale para lo que venga: si un
+componente nuevo importa `theme` directo, está roto en oscuro y no lo avisa
+nadie.
+
+También se instaló `expo-system-ui` y `userInterfaceStyle` pasó a `automatic`.
+Al arrancar en frío con el móvil en oscuro se ve un instante del fondo claro de
+`app.json`: esa clave no admite variante oscura y no hay manera limpia de
+evitarlo.
 
 ### 7. Exportar datos ⬜
 

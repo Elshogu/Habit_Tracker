@@ -1,9 +1,12 @@
 import { ActivityIndicator, View } from "react-native";
+import { useTheme } from "styled-components/native";
 
-import { theme } from "@/styled-components";
+export const Cargando = ({ alto = 160 }: { alto?: number }) => {
+  const { colors } = useTheme();
 
-export const Cargando = ({ alto = 160 }: { alto?: number }) => (
-  <View style={{ height: alto, alignItems: "center", justifyContent: "center" }}>
-    <ActivityIndicator color={theme.colors.accentDark} />
-  </View>
-);
+  return (
+    <View style={{ height: alto, alignItems: "center", justifyContent: "center" }}>
+      <ActivityIndicator color={colors.accentDark} />
+    </View>
+  );
+};

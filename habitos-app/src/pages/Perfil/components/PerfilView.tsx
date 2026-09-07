@@ -1,15 +1,18 @@
 import { ActivityIndicator, Alert, Pressable } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useTheme } from "styled-components/native";
 
 import {
   AvisoFlotante,
   Cargando,
-  colorDeHabito,
   EditorHabito,
   IconoHabito,
+  useColorDeHabito,
 } from "@/components";
+import { useTema } from "@/hooks";
 import type { RootStackParamList } from "@/navigation";
+import type { PreferenciaTema } from "@/services";
 import {
   BotonPrincipal,
   BotonPrincipalTexto,
@@ -20,12 +23,14 @@ import {
   CampoTexto,
   Contenido,
   Etiqueta,
+  ModoCelda,
+  ModoFila,
+  ModoTexto,
   Pantalla,
   Separador,
   Subtitulo,
   TextoError,
   Titulo,
-  theme,
 } from "@/styled-components";
 
 import { useGestionHabitos, usePerfil } from "../hooks";
@@ -45,9 +50,18 @@ import {
 
 import { VitrinaEmblemas } from "./VitrinaEmblemas";
 
+const APARIENCIAS: readonly { valor: PreferenciaTema; texto: string }[] = [
+  { valor: "sistema", texto: "Sistema" },
+  { valor: "claro", texto: "Claro" },
+  { valor: "oscuro", texto: "Oscuro" },
+];
+
 export const PerfilView = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors } = useTheme();
+  const colorDeHabito = useColorDeHabito();
+  const { preferencia, cambiarPreferencia } = useTema();
 
   const {
     perfil,
@@ -134,7 +148,7 @@ export const PerfilView = () => {
               value={nombre}
               onChangeText={setNombre}
               maxLength={40}
-              placeholderTextColor={theme.colors.textMuted}
+              placeholderTextColor={colors.textMuted}
             />
             <Subtitulo>{perfil.correo}</Subtitulo>
 
@@ -146,7 +160,7 @@ export const PerfilView = () => {
               deshabilitado={guardando}
             >
               {guardando ? (
-                <ActivityIndicator color={theme.colors.surface} />
+                <ActivityIndicator color={colors.surface} />
               ) : null}
               <BotonPrincipalTexto>Guardar perfil</BotonPrincipalTexto>
             </BotonPrincipal>
@@ -164,6 +178,23 @@ export const PerfilView = () => {
             </BotonSecundario>
 
             <Separador alto={12} />
+
+            <SeccionTitulo>Apariencia</SeccionTitulo>
+            <ModoFila>
+              {APARIENCIAS.map((opcion) => (
+                <ModoCelda
+                  key={opcion.valor}
+                  activa={preferencia === opcion.valor}
+                  onPress={() => cambiarPreferencia(opcion.valor)}
+                >
+                  <ModoTexto activa={preferencia === opcion.valor}>
+                    {opcion.texto}
+                  </ModoTexto>
+                </ModoCelda>
+              ))}
+            </ModoFila>
+
+            <Separador alto={20} />
 
             <Titulo>Emblemas</Titulo>
             <Subtitulo>
@@ -277,7 +308,7 @@ export const PerfilView = () => {
                   <HabitoFila key={habito.id}>
                     <IconoHabito
                       nombre={habito.icono}
-                      color={theme.colors.textMuted}
+                      color={colors.textMuted}
                       tamano={22}
                     />
                     <HabitoNombre>{habito.nombre}</HabitoNombre>

@@ -1,6 +1,8 @@
+import { useCallback } from "react";
 import Svg, { Circle, Path } from "react-native-svg";
+import { useTheme } from "styled-components/native";
 
-import { habitColors, theme, type HabitColorKey } from "@/styled-components";
+import type { HabitColorKey } from "@/styled-components";
 
 // Trazados a mano en un viewBox de 24, de linea y con las mismas terminaciones
 // que la espiral. "planta" y "caracol" no estan en el catalogo del backend: los
@@ -93,14 +95,21 @@ export interface IconoHabitoProps {
   readonly tamano?: number;
 }
 
-export const colorDeHabito = (clave: string): string =>
-  habitColors[clave as HabitColorKey] ?? theme.colors.accent;
+// La paleta de habitos cambia con el tema: los tonos apagados que funcionan
+// sobre fondo tostado se hunden sobre fondo oscuro. Por eso es un hook y no
+// una funcion suelta, que se quedaria clavada en los colores del claro.
+export const useColorDeHabito = (): ((clave: string) => string) => {
+  const { colors } = useTheme();
 
-export const IconoHabito = ({
-  nombre,
-  color = theme.colors.text,
-  tamano = 24,
-}: IconoHabitoProps) => {
+  return useCallback(
+    (clave: string): string => colors.habit[clave as HabitColorKey] ?? colors.accent,
+    [colors]
+  );
+};
+
+export const IconoHabito = ({ nombre, color, tamano = 24 }: IconoHabitoProps) => {
+  const { colors } = useTheme();
+  const tono = color ?? colors.text;
   const trazos = TRAZOS[nombre] ?? TRAZOS.caracol ?? [];
   const circulos = CIRCULOS[nombre] ?? [];
 
@@ -110,7 +119,7 @@ export const IconoHabito = ({
         <Path
           key={d}
           d={d}
-          stroke={color}
+          stroke={tono}
           strokeWidth={1.7}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -122,7 +131,7 @@ export const IconoHabito = ({
           cx={cx}
           cy={cy}
           r={r}
-          stroke={color}
+          stroke={tono}
           strokeWidth={1.7}
         />
       ))}

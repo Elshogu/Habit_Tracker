@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pressable } from "react-native";
+import { useTheme } from "styled-components/native";
 import Animated, {
   Easing,
   FadeIn,
@@ -14,7 +15,6 @@ import Animated, {
 
 import { IconoHabito } from "@/components";
 import { definicionDeEmblema } from "@/pages/Perfil/models";
-import { theme } from "@/styled-components";
 
 import {
   CelebracionCapa,
@@ -42,6 +42,7 @@ export const CelebracionEmblema = ({
   codigos: readonly string[];
   alCerrar: () => void;
 }) => {
+  const { colors } = useTheme();
   const [indice, setIndice] = useState(0);
 
   const escala = useSharedValue(0.88);
@@ -113,7 +114,7 @@ export const CelebracionEmblema = ({
             <CelebracionMedalla>
               <IconoHabito
                 nombre={definicion?.icono ?? "planta"}
-                color={theme.colors.accentDark}
+                color={colors.accentDark}
                 tamano={40}
               />
             </CelebracionMedalla>

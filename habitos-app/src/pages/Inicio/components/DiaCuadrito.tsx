@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect } from "react";
+import { memo, useCallback, useEffect, useMemo } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import Animated, {
   Easing,
@@ -10,9 +10,9 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
+import { useTheme } from "styled-components/native";
 
 import type { EstadoDia } from "@/models";
-import { theme } from "@/styled-components";
 import type { PuntoEspiral } from "@/utilities";
 
 const ORDEN_ESTADOS: Record<EstadoDia, number> = {
@@ -22,21 +22,6 @@ const ORDEN_ESTADOS: Record<EstadoDia, number> = {
   gracia: 3,
 };
 
-// El dia salvado va en ambar, ni verde ni rojo: no se cumplio, pero tampoco
-// rompio la racha. Que se lea como "te lo perdone", no como un logro.
-const COLORES_FONDO = [
-  theme.colors.empty,
-  theme.colors.success,
-  theme.colors.danger,
-  theme.colors.accentSoft,
-];
-
-const COLORES_TEXTO = [
-  theme.colors.textMuted,
-  theme.colors.surface,
-  theme.colors.surface,
-  theme.colors.accentDark,
-];
 
 const RANGO_ESTADOS = [0, 1, 2, 3];
 
@@ -79,7 +64,22 @@ const DiaCuadritoBase = ({
   avance,
   onPress,
 }: DiaCuadritoProps) => {
+  const { colors, typography } = useTheme();
   const pulsar = useCallback(() => onPress(fecha), [onPress, fecha]);
+
+  // El dia salvado va en ambar, ni verde ni rojo: no se cumplio, pero tampoco
+  // rompio la racha. Que se lea como "te lo perdone", no como un logro.
+  // Las dos listas se memorizan porque el worklet las captura: una tabla nueva
+  // en cada render obligaria a rearmar el estilo animado treinta y una veces.
+  const coloresFondo = useMemo(
+    () => [colors.empty, colors.success, colors.danger, colors.accentSoft],
+    [colors]
+  );
+
+  const coloresTexto = useMemo(
+    () => [colors.textMuted, colors.surface, colors.surface, colors.accentDark],
+    [colors]
+  );
 
   const color = useSharedValue(ORDEN_ESTADOS[estado]);
   const latido = useSharedValue(1);
@@ -130,14 +130,14 @@ const DiaCuadritoBase = ({
       backgroundColor: interpolateColor(
         color.value,
         RANGO_ESTADOS,
-        COLORES_FONDO
+        coloresFondo
       ),
       transform: [{ scale: entrada * latido.value }],
     };
   });
 
   const estiloTexto = useAnimatedStyle(() => ({
-    color: interpolateColor(color.value, RANGO_ESTADOS, COLORES_TEXTO),
+    color: interpolateColor(color.value, RANGO_ESTADOS, coloresTexto),
   }));
 
   const estiloPulso = useAnimatedStyle(() => ({
@@ -170,7 +170,7 @@ const DiaCuadritoBase = ({
           {
             borderRadius: tamano * 0.34,
             borderWidth: 2,
-            borderColor: theme.colors.accentDark,
+            borderColor: colors.accentDark,
           },
           estiloPulso,
         ]}
@@ -188,8 +188,8 @@ const DiaCuadritoBase = ({
             borderStyle: noToca ? "dashed" : "solid",
             borderColor:
               esHoy || estado === "gracia"
-                ? theme.colors.accentDark
-                : theme.colors.border,
+                ? colors.accentDark
+                : colors.border,
           },
           estiloCelda,
         ]}
@@ -197,7 +197,7 @@ const DiaCuadritoBase = ({
         <Animated.Text
           style={[
             {
-              fontFamily: theme.typography.display,
+              fontFamily: typography.display,
               fontSize: tamano * 0.42,
               includeFontPadding: false,
             },

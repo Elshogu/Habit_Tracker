@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo } from "react";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { useTheme } from "styled-components/native";
 import {
   Easing,
   useSharedValue,
@@ -8,7 +9,6 @@ import {
 } from "react-native-reanimated";
 
 import type { EstadoDia, Frecuencia } from "@/models";
-import { theme } from "@/styled-components";
 import {
   armarFecha,
   caminoEspiral,
@@ -52,6 +52,7 @@ const EspiralMesBase = ({
   frecuencia,
   onSeleccionarDia,
 }: EspiralMesProps) => {
+  const { colors } = useTheme();
   const total = useMemo(() => diasDelMes(mes), [mes]);
 
   const opciones = useMemo<OpcionesEspiral>(
@@ -120,7 +121,7 @@ const EspiralMesBase = ({
       <Svg width={lado} height={lado} style={{ position: "absolute" }}>
         <Path
           d={camino}
-          stroke={theme.colors.border}
+          stroke={colors.border}
           strokeWidth={2}
           strokeLinecap="round"
           fill="none"

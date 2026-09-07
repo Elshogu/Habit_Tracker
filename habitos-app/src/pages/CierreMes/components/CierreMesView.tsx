@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable } from "react-native";
+import { useTheme } from "styled-components/native";
 
 import { Cargando, EditorHabito } from "@/components";
 import {
@@ -10,7 +11,6 @@ import {
   Subtitulo,
   TextoError,
   Titulo,
-  theme,
 } from "@/styled-components";
 import { nombreMes } from "@/utilities";
 
@@ -25,6 +25,7 @@ import {
 import { TarjetaVencido } from "./TarjetaVencido";
 
 export const CierreMesView = () => {
+  const { colors } = useTheme();
   const {
     estado,
     catalogo,
@@ -116,7 +117,7 @@ export const CierreMesView = () => {
                 deshabilitado={!nuevosListos || guardando}
               >
                 {guardando ? (
-                  <ActivityIndicator color={theme.colors.surface} />
+                  <ActivityIndicator color={colors.surface} />
                 ) : null}
                 <BotonPrincipalTexto>Empezar el mes</BotonPrincipalTexto>
               </BotonPrincipal>
