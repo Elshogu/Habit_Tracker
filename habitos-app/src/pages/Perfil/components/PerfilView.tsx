@@ -55,6 +55,11 @@ import {
 
 import { VitrinaEmblemas } from "./VitrinaEmblemas";
 
+const AVISOS: readonly { valor: boolean; texto: string }[] = [
+  { valor: true, texto: "Activados" },
+  { valor: false, texto: "Apagados" },
+];
+
 const APARIENCIAS: readonly { valor: PreferenciaTema; texto: string }[] = [
   { valor: "sistema", texto: "Sistema" },
   { valor: "claro", texto: "Claro" },
@@ -209,6 +214,28 @@ export const PerfilView = () => {
                   onPress={() => cambiarPreferencia(opcion.valor)}
                 >
                   <ModoTexto activa={preferencia === opcion.valor}>
+                    {opcion.texto}
+                  </ModoTexto>
+                </ModoCelda>
+              ))}
+            </ModoFila>
+
+            <Separador alto={20} />
+
+            <SeccionTitulo>Avisos del dia</SeccionTitulo>
+            <Subtitulo>
+              Dos recordatorios sueltos, a las 8:10 y a las 20:10, con los
+              habitos que te tocan ese dia. Los dias que no toca ninguno no
+              suena nada. Aparte de la hora propia de cada habito.
+            </Subtitulo>
+            <ModoFila>
+              {AVISOS.map((opcion) => (
+                <ModoCelda
+                  key={String(opcion.valor)}
+                  activa={gestion.avisosDelDia === opcion.valor}
+                  onPress={() => void gestion.cambiarAvisosDelDia(opcion.valor)}
+                >
+                  <ModoTexto activa={gestion.avisosDelDia === opcion.valor}>
                     {opcion.texto}
                   </ModoTexto>
                 </ModoCelda>

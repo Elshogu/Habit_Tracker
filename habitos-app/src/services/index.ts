@@ -6,6 +6,7 @@ export * from "./exportacion.service";
 export * from "./habitos.service";
 export * from "./http.service";
 export * from "./perfil.service";
+export * from "./preferencia-avisos.service";
 export * from "./preferencia-tema.service";
 export * from "./registros.service";
 export * from "./sesion.service";

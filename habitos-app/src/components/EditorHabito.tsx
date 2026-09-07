@@ -55,7 +55,19 @@ const MODOS: readonly { valor: ModoFrecuencia; texto: string }[] = [
   { valor: "vecesSemana", texto: "N por semana" },
 ];
 
-const HORAS = Array.from({ length: 19 }, (_, i) => String(i + 5).padStart(2, "0") + ":00");
+// De 5 a 23. Antes de las cinco de la manana un recordatorio diario no es un
+// recordatorio, es una alarma.
+const HORAS = Array.from({ length: 19 }, (_, i) => String(i + 5).padStart(2, "0"));
+
+// De cinco en cinco. La hora en punto es justo cuando suenan los avisos de
+// todas las demas apps, asi que conviene poder correrse unos minutos.
+const MINUTOS = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0"));
+
+const partesDe = (recordatorio: string | null): { hora: string; minuto: string } => {
+  const [hora, minuto] = (recordatorio ?? "").split(":");
+
+  return { hora: hora ?? "", minuto: minuto ?? "" };
+};
 
 const IconoSeleccionable = ({
   nombre,
@@ -134,6 +146,7 @@ export const EditorHabito = ({
   const { colors } = useTheme();
   const colorDeHabito = useColorDeHabito();
   const frecuencia = valor.frecuencia ?? FRECUENCIA_DIARIA;
+  const partes = partesDe(valor.recordatorio ?? null);
 
   // Al cambiar de modo se limpian los campos del anterior: si no, un habito
   // que fue de dias fijos arrastraria esos dias al pasar a N por semana.
@@ -267,13 +280,45 @@ export const EditorHabito = ({
           {HORAS.map((hora) => (
             <HoraCelda
               key={hora}
-              activa={valor.recordatorio === hora}
-              onPress={() => onChange({ ...valor, recordatorio: hora })}
+              activa={partes.hora === hora}
+              onPress={() =>
+                onChange({
+                  ...valor,
+                  // Al elegir hora por primera vez se asume en punto; el minuto
+                  // se afina abajo. Sin esto habria que tocar dos filas para
+                  // dejar cualquier aviso puesto.
+                  recordatorio: `${hora}:${partes.minuto || "00"}`,
+                })
+              }
             >
-              <HoraTexto activa={valor.recordatorio === hora}>{hora}</HoraTexto>
+              <HoraTexto activa={partes.hora === hora}>{hora}</HoraTexto>
             </HoraCelda>
           ))}
         </HoraRejilla>
+
+        {valor.recordatorio ? (
+          <>
+            <EditorEtiqueta>Minutos</EditorEtiqueta>
+            <HoraRejilla>
+              {MINUTOS.map((minuto) => (
+                <HoraCelda
+                  key={minuto}
+                  activa={partes.minuto === minuto}
+                  onPress={() =>
+                    onChange({
+                      ...valor,
+                      recordatorio: `${partes.hora || "08"}:${minuto}`,
+                    })
+                  }
+                >
+                  <HoraTexto activa={partes.minuto === minuto}>
+                    :{minuto}
+                  </HoraTexto>
+                </HoraCelda>
+              ))}
+            </HoraRejilla>
+          </>
+        ) : null}
       </>
     ) : null}
 

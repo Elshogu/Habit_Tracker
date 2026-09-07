@@ -7,6 +7,8 @@ import {
   actualizarHabito,
   archivarHabito,
   crearHabito,
+  guardarAvisosDelDia,
+  leerAvisosDelDia,
   obtenerCatalogo,
   obtenerHabitos,
   obtenerHabitosArchivados,
@@ -17,6 +19,10 @@ import {
 import { mesActualLocal } from "@/utilities";
 
 export const useGestionHabitos = () => {
+  // Los dos avisos sueltos del dia. Se leen una vez y viven aqui porque este es
+  // el hook que reprograma: apagarlos tiene que cancelarlos de verdad, no solo
+  // cambiar una casilla.
+  const [avisosDelDia, setAvisosDelDia] = useState(true);
   const [habitos, setHabitos] = useState<Habito[]>([]);
   const [catalogo, setCatalogo] = useState<Catalogo | undefined>(undefined);
   const [cargando, setCargando] = useState(true);
@@ -213,17 +219,34 @@ export const useGestionHabitos = () => {
   // archivar o restaurar. Reprogramar de cero evita avisos de habitos que ya
   // no existen.
   useEffect(() => {
+    void leerAvisosDelDia().then(setAvisosDelDia);
+  }, []);
+
+  useEffect(() => {
     if (cargando) {
       return;
     }
 
     void reprogramarRecordatorios(habitos);
-  }, [habitos, cargando]);
+  }, [habitos, cargando, avisosDelDia]);
+
+  const cambiarAvisosDelDia = useCallback(
+    async (activos: boolean): Promise<void> => {
+      await guardarAvisosDelDia(activos);
+
+      // El efecto de arriba depende de este estado: al cambiarlo se reprograma
+      // todo, que es lo que apaga o enciende los avisos en el sistema.
+      setAvisosDelDia(activos);
+    },
+    []
+  );
 
   const hayCupo =
     catalogo === undefined || habitos.length < catalogo.limiteActivos;
 
   return {
+    avisosDelDia,
+    cambiarAvisosDelDia,
     habitos,
     catalogo,
     cargando,

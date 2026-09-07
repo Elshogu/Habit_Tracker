@@ -3,6 +3,12 @@ import { Platform } from "react-native";
 
 import type { Habito } from "@/models";
 
+import {
+  AVISO_MANANA,
+  AVISO_NOCHE,
+  leerAvisosDelDia,
+} from "./preferencia-avisos.service";
+
 // Los avisos se programan en el telefono, no salen de un servidor de push. La
 // hora vive en el backend para que sobreviva a reinstalar; programarla es cosa
 // de cada dispositivo.
@@ -65,6 +71,87 @@ const mensajeDe = (habito: Habito): string => {
   return frase ? frase(habito.nombre) : habito.nombre;
 };
 
+// Que habitos tocan un dia de la semana concreto. Los de "N por semana" tocan
+// cualquier dia, asi que cuentan siempre.
+const tocanEl = (
+  habitos: readonly Habito[],
+  diaSemana: number
+): readonly Habito[] =>
+  habitos.filter(
+    (habito) =>
+      habito.frecuencia.modo !== "diasSemana" ||
+      habito.frecuencia.diasSemana.includes(diaSemana)
+  );
+
+// Los dos avisos del dia que manda la app por su cuenta, sin depender de que
+// cada habito tenga hora propia.
+//
+// El texto se decide al programar, no al sonar: una notificacion local lleva su
+// contenido fijo desde que se agenda, y calcular cuantos quedan en ese momento
+// pediria una tarea en segundo plano, que es un modulo nativo mas. Se rehacen
+// cada vez que cambia la lista de habitos, que es cuando la cuenta cambia.
+//
+// Se agenda uno por dia de la semana en vez de uno diario: asi el aviso se
+// salta los dias en que no toca ningun habito, en vez de avisar en vano.
+const programarAvisosDelDia = async (
+  habitos: readonly Habito[]
+): Promise<number> => {
+  if (habitos.length === 0) {
+    return 0;
+  }
+
+  let puestos = 0;
+
+  for (let diaSemana = 0; diaSemana < 7; diaSemana += 1) {
+    const tocan = tocanEl(habitos, diaSemana);
+
+    if (tocan.length === 0) {
+      continue;
+    }
+
+    const cuantos =
+      tocan.length === 1 ? "1 habito" : `${tocan.length} habitos`;
+
+    // expo-notifications usa 1 para domingo; getUTCDay y el resto de la app
+    // usan 0. De ahi el +1.
+    const weekday = diaSemana + 1;
+
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: "Caracol",
+        body: `Buenos dias. Hoy te tocan ${cuantos}`,
+        data: { avisoDelDia: "manana" },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+        weekday,
+        hour: AVISO_MANANA.hora,
+        minute: AVISO_MANANA.minuto,
+        channelId: CANAL_ANDROID,
+      },
+    });
+
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: "Caracol",
+        body: "¿Cerramos el dia? Marca lo que hiciste",
+        data: { avisoDelDia: "noche" },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+        weekday,
+        hour: AVISO_NOCHE.hora,
+        minute: AVISO_NOCHE.minuto,
+        channelId: CANAL_ANDROID,
+      },
+    });
+
+    puestos += 2;
+  }
+
+  return puestos;
+};
+
 // Se reprograma todo de cero en vez de calcular diferencias: son siete avisos
 // como mucho, y llevar la cuenta de cual cambio es la forma de acabar con
 // recordatorios fantasma de habitos ya borrados.
@@ -74,8 +161,11 @@ export const reprogramarRecordatorios = async (
   await Notifications.cancelAllScheduledNotificationsAsync();
 
   const conHora = habitos.filter((habito) => habito.recordatorio !== null);
+  const avisosDelDia = await leerAvisosDelDia();
 
-  if (conHora.length === 0) {
+  // Sin nada que avisar no se pide permiso: preguntarlo para no programar nada
+  // es la forma de que lo denieguen antes de que haga falta.
+  if (conHora.length === 0 && !(avisosDelDia && habitos.length > 0)) {
     return 0;
   }
 
@@ -84,6 +174,10 @@ export const reprogramarRecordatorios = async (
   }
 
   await prepararCanal();
+
+  if (avisosDelDia) {
+    await programarAvisosDelDia(habitos);
+  }
 
   for (const habito of conHora) {
     const [hora, minuto] = (habito.recordatorio ?? "").split(":").map(Number);

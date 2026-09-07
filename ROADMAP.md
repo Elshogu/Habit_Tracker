@@ -45,6 +45,21 @@ para que sobreviva a reinstalar; el aviso lo programa el teléfono con
 Se reprograman de cero cada vez que cambia la lista de hábitos, y se cancelan al
 cerrar sesión.
 
+**Ampliado en `alpha 1.19.0`:** la hora se elige en dos filas, hora y minuto de
+cinco en cinco. Antes solo se podía en punto, y en punto es justo cuando suenan
+los avisos de todas las demás apps. El dominio y el programador ya aceptaban
+`HH:MM` con minutos; el tope estaba solo en el selector.
+
+Y la app manda dos avisos propios, a las **8:10 y a las 20:10**, con los hábitos
+que tocan ese día. Se agenda uno por día de la semana en vez de uno diario, así
+los días en que no toca ningún hábito no suena nada. Se apagan desde el perfil.
+
+El texto se decide **al programar, no al sonar**: una notificación local lleva
+su contenido fijo desde que se agenda. Poner "te faltan N" en el momento de
+sonar pediría una tarea en segundo plano, que es un módulo nativo más y un APK
+nuevo. Se rehacen cada vez que cambia la lista de hábitos, que es cuando la
+cuenta cambia.
+
 ### 3. Frecuencia por hábito ✅
 
 Tres modos por hábito:
