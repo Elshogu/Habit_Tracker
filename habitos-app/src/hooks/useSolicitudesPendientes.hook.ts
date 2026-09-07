@@ -3,9 +3,14 @@ import { useFocusEffect } from "@react-navigation/native";
 
 import { obtenerSolicitudesPendientes } from "@/services";
 
+// Cuenta lo que espera respuesta: solicitudes de amistad y toques sin ver.
+//
+// Vive en hooks/ y no dentro de una pagina porque lo usan Inicio, para el
+// globo del avatar, y Perfil, para el del boton de Amigos.
+//
 // Se relee cada vez que la pantalla vuelve al frente. Sin sondeo: el aviso
-// puede tardar hasta el siguiente foco y eso es suficiente para una solicitud
-// de amistad; sondear cada pocos segundos gastaria bateria y cuota del plan.
+// puede tardar hasta el siguiente foco y eso es suficiente; sondear cada pocos
+// segundos gastaria bateria y cuota del plan.
 export const useSolicitudesPendientes = () => {
   const [total, setTotal] = useState(0);
 

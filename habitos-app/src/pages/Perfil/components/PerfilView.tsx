@@ -10,7 +10,7 @@ import {
   IconoHabito,
   useColorDeHabito,
 } from "@/components";
-import { useTema } from "@/hooks";
+import { useSolicitudesPendientes, useTema } from "@/hooks";
 import type { RootStackParamList } from "@/navigation";
 import type { PreferenciaTema } from "@/services";
 import {
@@ -45,6 +45,9 @@ import {
   PerfilBloque,
   PerfilCabecera,
   PerfilScroll,
+  AvisoGlobo,
+  AvisoGloboTexto,
+  BotonConAviso,
   PieAccionPeligro,
   PieAcciones,
   SeccionTitulo,
@@ -83,6 +86,9 @@ export const PerfilView = () => {
   } = usePerfil();
 
   const gestion = useGestionHabitos();
+  // Solicitudes sin responder mas toques sin ver. Se relee al volver a la
+  // pantalla, asi que baja solo al pasar por Amigos.
+  const avisosDeAmigos = useSolicitudesPendientes();
 
   if (cargando || !perfil) {
     return (
@@ -170,9 +176,21 @@ export const PerfilView = () => {
 
             <Separador alto={12} />
 
-            <BotonSecundario onPress={() => navigation.navigate("Amigos")}>
-              <BotonSecundarioTexto>Amigos</BotonSecundarioTexto>
-            </BotonSecundario>
+            <BotonConAviso>
+              <BotonSecundario onPress={() => navigation.navigate("Amigos")}>
+                <BotonSecundarioTexto>Amigos</BotonSecundarioTexto>
+              </BotonSecundario>
+
+              {avisosDeAmigos > 0 ? (
+                <AvisoGlobo
+                  accessibilityLabel={`${avisosDeAmigos} avisos de tus amigos`}
+                >
+                  <AvisoGloboTexto>
+                    {avisosDeAmigos > 9 ? "9+" : avisosDeAmigos}
+                  </AvisoGloboTexto>
+                </AvisoGlobo>
+              ) : null}
+            </BotonConAviso>
 
             <Separador alto={12} />
 

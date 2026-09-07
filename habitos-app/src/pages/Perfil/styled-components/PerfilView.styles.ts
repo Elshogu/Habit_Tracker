@@ -130,3 +130,31 @@ export const PieAccionPeligro = styled.View`
   margin-top: ${({ theme }) => theme.spacing.md}px;
   align-items: flex-start;
 `;
+
+// El mismo globo del avatar de Inicio, pero sobre el boton de Amigos: el del
+// avatar avisa de que hay algo, este dice donde.
+export const BotonConAviso = styled.View`
+  position: relative;
+`;
+
+export const AvisoGlobo = styled.View`
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border-width: 2px;
+  border-color: ${({ theme }) => theme.colors.background};
+  background-color: ${({ theme }) => theme.colors.danger};
+`;
+
+export const AvisoGloboTexto = styled.Text`
+  font-family: ${({ theme }) => theme.typography.bodyBold};
+  font-size: 11px;
+  line-height: 14px;
+  color: ${({ theme }) => theme.colors.surface};
+`;

@@ -6,7 +6,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { FadeIn, runOnJS } from "react-native-reanimated";
 
 import { Cargando } from "@/components";
-import { useAuth } from "@/hooks";
+import { useAuth, useSolicitudesPendientes } from "@/hooks";
 import type { RootStackParamList } from "@/navigation";
 import {
   Contenido,
@@ -22,11 +22,7 @@ import {
   nombreMes,
 } from "@/utilities";
 
-import {
-  useEspiralMes,
-  useHabitosActivos,
-  useSolicitudesPendientes,
-} from "../hooks";
+import { useEspiralMes, useHabitosActivos } from "../hooks";
 import { estadoComodin, fraseAlAzar } from "../models";
 import {
   AvatarBoton,
@@ -197,7 +193,7 @@ export const InicioView = () => {
 
                 {solicitudesPendientes > 0 ? (
                   <AvisoGlobo
-                    accessibilityLabel={`${solicitudesPendientes} solicitudes de amistad`}
+                    accessibilityLabel={`${solicitudesPendientes} avisos de tus amigos`}
                   >
                     <AvisoGloboTexto>
                       {solicitudesPendientes > 9 ? "9+" : solicitudesPendientes}
