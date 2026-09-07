@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef } from "react";
-import { ScrollView, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import Animated, {
+  interpolate,
+  interpolateColor,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  type SharedValue,
+} from "react-native-reanimated";
+import { useTheme } from "styled-components/native";
 
 import type { Meridiano } from "@/utilities";
-import {
-  RuedaBanda,
-  RuedaColumna,
-  RuedaFila,
-  RuedaSeparador,
-  RuedaValor,
-} from "@/styled-components";
+import { RuedaBanda, RuedaColumna, RuedaFila, RuedaSeparador } from "@/styled-components";
 
 // Alto de cada valor y cuantos se ven a la vez. Con tres, el elegido queda en
 // medio y se adivinan el anterior y el siguiente, que es lo que hace que la
@@ -18,26 +21,79 @@ const VISIBLES = 3;
 const ALTO_TOTAL = ALTO * VISIBLES;
 const RELLENO = ALTO * ((VISIBLES - 1) / 2);
 
+interface ValorProps {
+  readonly texto: string;
+  readonly posicion: number;
+  readonly desplazamiento: SharedValue<number>;
+}
+
+// El color y el tamano salen de la distancia al centro, no de cual quedo
+// elegido: asi el numero se enciende MIENTRAS pasa por la caja, no al frenar.
+//
+// Va en su propio componente porque useAnimatedStyle es un hook y no puede
+// llamarse dentro del map de la lista.
+const Valor = ({ texto, posicion, desplazamiento }: ValorProps) => {
+  const { colors, typography } = useTheme();
+
+  const estilo = useAnimatedStyle(() => {
+    // 0 = justo en el centro de la caja, 1 = un hueco por encima o por debajo.
+    const distancia = Math.abs(desplazamiento.value / ALTO - posicion);
+    const cerca = Math.min(distancia, 1);
+
+    return {
+      color: interpolateColor(cerca, [0, 1], [colors.accentDark, colors.textMuted]),
+      fontSize: interpolate(cerca, [0, 1], [22, 17]),
+      opacity: interpolate(cerca, [0, 1, 2], [1, 0.75, 0.4]),
+    };
+  });
+
+  return (
+    <Animated.Text
+      style={[
+        {
+          height: ALTO,
+          lineHeight: ALTO,
+          textAlign: "center",
+          fontFamily: typography.bodyMedium,
+          includeFontPadding: false,
+        },
+        estilo,
+      ]}
+    >
+      {texto}
+    </Animated.Text>
+  );
+};
+
 interface ColumnaProps {
   readonly valores: readonly string[];
   readonly indice: number;
   readonly onIndice: (indice: number) => void;
   readonly etiqueta: string;
-  readonly ancho?: number;
 }
 
-const Columna = ({ valores, indice, onIndice, etiqueta, ancho }: ColumnaProps) => {
-  const referencia = useRef<ScrollView>(null);
+const Columna = ({ valores, indice, onIndice, etiqueta }: ColumnaProps) => {
+  const referencia = useRef<Animated.ScrollView>(null);
   // El ultimo indice notificado. Sin esto, cada arrastre avisaba aunque el
   // valor no hubiera cambiado y el editor se rehacia sin motivo.
   const ultimo = useRef(indice);
+
+  // Se lee en el hilo de UI para pintar el resaltado sin pasar por React: son
+  // sesenta minutos en pantalla y re-renderizarlos en cada fotograma se veria
+  // a trompicones.
+  const desplazamiento = useSharedValue(indice * ALTO);
+
+  const alDesplazar = useAnimatedScrollHandler((evento) => {
+    desplazamiento.value = evento.contentOffset.y;
+  });
 
   // Coloca la rueda donde toca al abrir y cuando el valor cambia desde fuera,
   // sin animar: animar aqui se veria como si la rueda se moviera sola.
   useEffect(() => {
     ultimo.current = indice;
+    desplazamiento.value = indice * ALTO;
     referencia.current?.scrollTo({ y: indice * ALTO, animated: false });
-  }, [indice]);
+  }, [indice, desplazamiento]);
 
   const alSoltar = useCallback(
     (evento: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -55,10 +111,10 @@ const Columna = ({ valores, indice, onIndice, etiqueta, ancho }: ColumnaProps) =
   );
 
   return (
-    <RuedaColumna style={{ height: ALTO_TOTAL, ...(ancho ? { width: ancho } : {}) }}>
+    <RuedaColumna style={{ height: ALTO_TOTAL }}>
       <RuedaBanda style={{ top: RELLENO, height: ALTO }} pointerEvents="none" />
 
-      <ScrollView
+      <Animated.ScrollView
         ref={referencia}
         showsVerticalScrollIndicator={false}
         snapToInterval={ALTO}
@@ -68,6 +124,8 @@ const Columna = ({ valores, indice, onIndice, etiqueta, ancho }: ColumnaProps) =
         // la pagina se desplaza y la rueda no se mueve. En iOS ya va por
         // defecto.
         nestedScrollEnabled
+        onScroll={alDesplazar}
+        scrollEventThrottle={16}
         // onMomentumScrollEnd no salta cuando se suelta sin inercia, asi que
         // hacen falta los dos o un arrastre lento no cambiaria nada.
         onMomentumScrollEnd={alSoltar}
@@ -76,15 +134,14 @@ const Columna = ({ valores, indice, onIndice, etiqueta, ancho }: ColumnaProps) =
         accessibilityLabel={etiqueta}
       >
         {valores.map((valor, posicion) => (
-          <RuedaValor
+          <Valor
             key={valor}
-            activa={posicion === indice}
-            style={{ height: ALTO, lineHeight: ALTO }}
-          >
-            {valor}
-          </RuedaValor>
+            texto={valor}
+            posicion={posicion}
+            desplazamiento={desplazamiento}
+          />
         ))}
-      </ScrollView>
+      </Animated.ScrollView>
     </RuedaColumna>
   );
 };

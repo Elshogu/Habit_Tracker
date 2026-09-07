@@ -62,6 +62,13 @@ rejilla vieja: con 1–12 y AM/PM, restringirlo dejaría huecos muertos en la
 rueda. El dominio ya aceptaba cualquier `HH:MM`, así que no cambia nada del
 servidor.
 
+El resaltado sigue al dedo, no al frenazo: el color y el tamaño de cada número
+salen de su distancia al centro de la caja, leída en el hilo de UI con
+`useAnimatedScrollHandler`. Antes dependían de qué índice había quedado
+elegido, que sólo se sabe al terminar el arrastre, así que el número se
+encendía tarde. Es el mismo patrón que `DiaCuadrito`: un valor compartido y un
+estilo animado por elemento, sin re-renderizar sesenta minutos por fotograma.
+
 La rueda lleva `nestedScrollEnabled`: las tres pantallas que usan el editor lo
 meten dentro de su propio `ScrollView` vertical, y sin esa bandera Android da el
 gesto al padre — la página se desplaza y la rueda se queda quieta. En iOS el

@@ -195,15 +195,6 @@ export const RuedaBanda = styled.View`
   background-color: ${({ theme }) => theme.colors.accentSoft};
 `;
 
-export const RuedaValor = styled.Text<{ activa: boolean }>`
-  font-family: ${({ theme, activa }) =>
-    activa ? theme.typography.displayBold : theme.typography.body};
-  font-size: ${({ activa }) => (activa ? 22 : 17)}px;
-  text-align: center;
-  color: ${({ theme, activa }) =>
-    activa ? theme.colors.accentDark : theme.colors.textMuted};
-`;
-
 export const RuedaSeparador = styled.Text`
   font-family: ${({ theme }) => theme.typography.displayBold};
   font-size: 22px;
