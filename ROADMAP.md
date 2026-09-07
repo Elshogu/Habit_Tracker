@@ -106,7 +106,7 @@ Incluye dos arreglos que salieron de aquí:
 Pantalla "Tu historia", desde el perfil. Resumen global, barras de los últimos
 seis meses y una tarjeta por hábito con su porcentaje.
 
-, acotado entre 1 y 24.
+`GET /registros/estadisticas?meses=N`, acotado entre 1 y 24.
 
 El porcentaje se calcula contra los **días que tocaban**, no contra el
 calendario: un hábito de tres días por semana no pasaría del 43 % aunque no
