@@ -30,6 +30,10 @@ import {
   CodigoTarjeta,
   CodigoTexto,
   SeccionTitulo,
+  ToqueFila,
+  ToqueRecibidoNombre,
+  ToqueRecibidoSimbolo,
+  ToqueRecibidoTexto,
 } from "../styled-components";
 
 import { AmigoFila } from "./AmigoFila";
@@ -42,6 +46,7 @@ export const AmigosView = () => {
   const {
     amigos,
     solicitudes,
+    toques,
     codigo,
     cargando,
     enviando,
@@ -156,6 +161,25 @@ export const AmigosView = () => {
                     void responder(solicitud.solicitudId, aceptar)
                   }
                 />
+              ))}
+            </>
+          ) : null}
+
+          {toques.length > 0 ? (
+            <>
+              <SeccionTitulo>Te mandaron animo</SeccionTitulo>
+              {toques.map((toque) => (
+                <ToqueFila key={toque.toqueId}>
+                  <ToqueRecibidoSimbolo>
+                    {toque.tipo === "felicitacion" ? "🎉" : "💪"}
+                  </ToqueRecibidoSimbolo>
+                  <ToqueRecibidoTexto>
+                    <ToqueRecibidoNombre>{toque.nombre}</ToqueRecibidoNombre>
+                    {toque.tipo === "felicitacion"
+                      ? " te felicito por tu racha"
+                      : " te mando animo"}
+                  </ToqueRecibidoTexto>
+                </ToqueFila>
               ))}
             </>
           ) : null}

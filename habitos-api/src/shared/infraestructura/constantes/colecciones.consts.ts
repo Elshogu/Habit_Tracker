@@ -6,5 +6,6 @@ export const COLECCIONES = {
 	REGISTROS : "registros",
 	EMBLEMAS : "emblemas",
 	SESIONES : "sesiones",
-	AMISTADES : "amistades"
+	AMISTADES : "amistades",
+	TOQUES : "toques"
 } as const

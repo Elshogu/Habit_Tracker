@@ -71,6 +71,19 @@ export const CrearIndices = async (db : Db) : Promise<void> => {
 		{ key : { destinatarioId : 1, estado : 1 }, name : "amistades_destinatario_estado" }
 	])
 
+	// El único sobre (de, para, dia) es lo que impide el segundo toque del día:
+	// la regla vive en la base, no sólo en el caso de uso, así que dos
+	// peticiones a la vez no pueden colarse las dos.
+	await db.collection(COLECCIONES.TOQUES).createIndexes([
+		{
+			key : { deUsuarioId : 1, paraUsuarioId : 1, dia : 1 },
+			name : "toques_de_para_dia_unico",
+			unique : true
+		},
+		{ key : { paraUsuarioId : 1, vistoEn : 1 }, name : "toques_destinatario_visto" },
+		{ key : { paraUsuarioId : 1, creadoEn : -1 }, name : "toques_destinatario_fecha" }
+	])
+
 	await db.collection(COLECCIONES.SESIONES).createIndexes([
 		{ key : { refreshTokenHash : 1 }, name : "sesiones_refresh_unico", unique : true },
 		{ key : { refreshTokenHashPrevio : 1 }, name : "sesiones_refresh_previo" },

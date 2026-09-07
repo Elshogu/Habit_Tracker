@@ -191,3 +191,30 @@ export const AvisoVacio = styled.Text`
   text-align: center;
   color: ${({ theme }) => theme.colors.textMuted};
 `;
+
+// Un toque recibido: quien lo manda y que quiso decir. Sin acciones: es un
+// aviso, no una conversacion.
+export const ToqueFila = styled.View`
+  flex-direction: row;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm}px;
+  padding: 12px ${({ theme }) => theme.spacing.md}px;
+  margin-bottom: ${({ theme }) => theme.spacing.sm}px;
+  border-radius: ${({ theme }) => theme.radius.md}px;
+  background-color: ${({ theme }) => theme.colors.surfaceAlt};
+`;
+
+export const ToqueRecibidoSimbolo = styled.Text`
+  font-size: 22px;
+`;
+
+export const ToqueRecibidoTexto = styled.Text`
+  flex: 1;
+  font-family: ${({ theme }) => theme.typography.body};
+  font-size: 14px;
+  color: ${({ theme }) => theme.colors.text};
+`;
+
+export const ToqueRecibidoNombre = styled.Text`
+  font-family: ${({ theme }) => theme.typography.bodyBold};
+`;

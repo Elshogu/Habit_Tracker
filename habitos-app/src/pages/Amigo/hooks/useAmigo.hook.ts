@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { detalleAmigoAdapter } from "@/adapters";
-import type { DetalleAmigo } from "@/models";
-import { eliminarAmigo, obtenerDetalleAmigo } from "@/services";
+import type { DetalleAmigo, TipoToque } from "@/models";
+import { eliminarAmigo, enviarToque, obtenerDetalleAmigo } from "@/services";
 
 export const useAmigo = (amistadId: string) => {
   const [amigo, setAmigo] = useState<DetalleAmigo | undefined>(undefined);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | undefined>(undefined);
+  const [aviso, setAviso] = useState<string | undefined>(undefined);
+  const [tocando, setTocando] = useState(false);
 
   const cargar = useCallback(async (): Promise<void> => {
     setError(undefined);
@@ -45,5 +47,43 @@ export const useAmigo = (amistadId: string) => {
     }
   }, [amistadId]);
 
-  return { amigo, cargando, error, quitar, recargar: cargar };
+  // Uno por amigo y dia: el servidor devuelve `enviado: false` cuando ya
+  // estaba puesto, y eso no es un error, asi que se cuenta como aviso normal.
+  const tocar = useCallback(
+    async (tipo: TipoToque): Promise<void> => {
+      setError(undefined);
+      setTocando(true);
+
+      try {
+        const { enviado, nombre } = await enviarToque(amistadId, tipo);
+
+        setAviso(
+          enviado
+            ? `Le llegara a ${nombre} cuando abra la app`
+            : `Ya le enviaste algo hoy a ${nombre}`
+        );
+      } catch (fallo) {
+        setError(
+          fallo instanceof Error ? fallo.message : "No se pudo enviar"
+        );
+      } finally {
+        setTocando(false);
+      }
+    },
+    [amistadId]
+  );
+
+  const limpiarAviso = useCallback(() => setAviso(undefined), []);
+
+  return {
+    amigo,
+    cargando,
+    error,
+    aviso,
+    tocando,
+    limpiarAviso,
+    tocar,
+    quitar,
+    recargar: cargar,
+  };
 };

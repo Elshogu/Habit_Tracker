@@ -143,3 +143,30 @@ export const AvisoVacio = styled.Text`
   text-align: center;
   color: ${({ theme }) => theme.colors.textMuted};
 `;
+
+// Los dos botones de animo, uno al lado del otro bajo el resumen.
+export const ToquesFila = styled.View`
+  flex-direction: row;
+  gap: ${({ theme }) => theme.spacing.sm}px;
+  margin-bottom: ${({ theme }) => theme.spacing.lg}px;
+`;
+
+export const ToqueBoton = styled.Pressable`
+  flex: 1;
+  align-items: center;
+  padding: 14px ${({ theme }) => theme.spacing.sm}px;
+  border-radius: ${({ theme }) => theme.radius.md}px;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background-color: ${({ theme }) => theme.colors.surface};
+`;
+
+export const ToqueSimbolo = styled.Text`
+  font-size: 20px;
+  margin-bottom: 2px;
+`;
+
+export const ToqueEtiqueta = styled.Text`
+  font-family: ${({ theme }) => theme.typography.bodyMedium};
+  font-size: 13px;
+  color: ${({ theme }) => theme.colors.text};
+`;

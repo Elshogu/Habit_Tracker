@@ -1,5 +1,5 @@
-import type { Amistades, DetalleAmigo } from "@/models";
-import type { AmigosDTO, DetalleAmigoDTO } from "@/services";
+import type { Amistades, DetalleAmigo, Toque } from "@/models";
+import type { AmigosDTO, DetalleAmigoDTO, ToqueDTO } from "@/services";
 
 export const amistadesAdapter = (dto: AmigosDTO): Amistades => ({
   amigos: dto.amigos.map((amigo) => ({
@@ -37,3 +37,14 @@ export const detalleAmigoAdapter = (dto: DetalleAmigoDTO): DetalleAmigo => ({
     diasCumplidos: habito.diasCumplidos,
   })),
 });
+
+export const toquesAdapter = (dtos: readonly ToqueDTO[]): Toque[] =>
+  dtos.map((dto) => ({
+    toqueId: dto.toqueId,
+    deUsuarioId: dto.deUsuarioId,
+    nombre: dto.nombre,
+    fotoUrl: dto.fotoUrl,
+    tipo: dto.tipo,
+    creadoEn: dto.creadoEn,
+    visto: dto.visto,
+  }));

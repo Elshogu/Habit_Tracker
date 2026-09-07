@@ -50,8 +50,39 @@ export const obtenerAmigos = (): Promise<AmigosDTO> =>
 export const obtenerDetalleAmigo = (amistadId: string): Promise<DetalleAmigoDTO> =>
   peticionAutenticada<DetalleAmigoDTO>(`amigos/${amistadId}`);
 
-export const obtenerSolicitudesPendientes = (): Promise<{ total: number }> =>
-  peticionAutenticada<{ total: number }>("amigos/pendientes");
+export type TipoToque = "animo" | "felicitacion";
+
+export interface ToqueDTO {
+  readonly toqueId: string;
+  readonly deUsuarioId: string;
+  readonly nombre: string;
+  readonly fotoUrl: string;
+  readonly tipo: TipoToque;
+  readonly creadoEn: string;
+  readonly visto: boolean;
+}
+
+export interface PendientesDTO {
+  readonly total: number;
+  // Puede faltar contra una API vieja: se lee con ?? 0 en el adaptador.
+  readonly toques?: number;
+}
+
+export const obtenerSolicitudesPendientes = (): Promise<PendientesDTO> =>
+  peticionAutenticada<PendientesDTO>("amigos/pendientes");
+
+// Leerlos los marca como vistos en el servidor: abrir la lista es enterarse.
+export const obtenerToques = (): Promise<{ toques: readonly ToqueDTO[] }> =>
+  peticionAutenticada<{ toques: readonly ToqueDTO[] }>("amigos/toques");
+
+export const enviarToque = (
+  amistadId: string,
+  tipo: TipoToque
+): Promise<{ enviado: boolean; nombre: string }> =>
+  peticionAutenticada<{ enviado: boolean; nombre: string }>(
+    `amigos/${amistadId}/toques`,
+    { metodo: "POST", body: { tipo } }
+  );
 
 export const obtenerCodigoAmigo = (): Promise<{ codigo: string }> =>
   peticionAutenticada<{ codigo: string }>("amigos/codigo");

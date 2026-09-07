@@ -3,7 +3,12 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { FadeIn } from "react-native-reanimated";
 import { useTheme } from "styled-components/native";
 
-import { Cargando, IconoHabito, useColorDeHabito } from "@/components";
+import {
+  AvisoFlotante,
+  Cargando,
+  IconoHabito,
+  useColorDeHabito,
+} from "@/components";
 import type { RootStackParamList } from "@/navigation";
 import {
   BotonTexto,
@@ -37,6 +42,10 @@ import {
   ResumenNumero,
   ResumenTarjeta,
   SeccionTitulo,
+  ToqueBoton,
+  ToqueEtiqueta,
+  ToqueSimbolo,
+  ToquesFila,
 } from "../styled-components";
 
 // El mismo criterio que la lista: color estable por usuario, sin guardarlo.
@@ -65,7 +74,8 @@ export const AmigoView = () => {
   const { params } = useRoute<RouteProp<RootStackParamList, "Amigo">>();
   const { colors } = useTheme();
   const colorDeHabito = useColorDeHabito();
-  const { amigo, cargando, error, quitar } = useAmigo(params.amistadId);
+  const { amigo, cargando, error, aviso, tocando, limpiarAviso, tocar, quitar } =
+    useAmigo(params.amistadId);
 
   if (cargando) {
     return (
@@ -143,6 +153,28 @@ export const AmigoView = () => {
                 </ResumenTarjeta>
               </ResumenFila>
 
+              <ToquesFila>
+                <ToqueBoton
+                  onPress={() => void tocar("animo")}
+                  disabled={tocando}
+                  accessibilityRole="button"
+                  accessibilityLabel="Enviar animo"
+                >
+                  <ToqueSimbolo>💪</ToqueSimbolo>
+                  <ToqueEtiqueta>Mandar animo</ToqueEtiqueta>
+                </ToqueBoton>
+
+                <ToqueBoton
+                  onPress={() => void tocar("felicitacion")}
+                  disabled={tocando}
+                  accessibilityRole="button"
+                  accessibilityLabel="Enviar felicitacion"
+                >
+                  <ToqueSimbolo>🎉</ToqueSimbolo>
+                  <ToqueEtiqueta>Felicitar</ToqueEtiqueta>
+                </ToqueBoton>
+              </ToquesFila>
+
               <SeccionTitulo>Sus habitos</SeccionTitulo>
 
               {amigo.habitos.length === 0 ? (
@@ -195,6 +227,8 @@ export const AmigoView = () => {
           <Separador alto={40} />
         </ScrollView>
       </Contenido>
+
+      <AvisoFlotante texto={aviso} alTerminar={limpiarAviso} />
     </Pantalla>
   );
 };

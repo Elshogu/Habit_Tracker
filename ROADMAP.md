@@ -16,7 +16,7 @@ Las normas para subirlas están en [COMMITS.md](./COMMITS.md).
 | 5 | Estadísticas e histórico | Media | ✅ Hecho | `alpha 1.12.0` |
 | 6 | Modo oscuro | Media | ✅ Hecho | `alpha 1.14.0` |
 | 7 | Exportar datos | Media | ✅ Hecho | `alpha 1.16.0` |
-| 8 | Interacción con amigos | Media | ⬜ Pendiente | — |
+| 8 | Interacción con amigos | Media | ✅ Hecho | `alpha 1.17.0` |
 | 9 | Nota del día | Baja | ⬜ Pendiente | — |
 | 10 | Widget de pantalla de inicio | Baja | ⬜ Pendiente | — |
 | 11 | Internacionalización | Baja | ⬜ Pendiente | — |
@@ -178,7 +178,32 @@ ajeno responde lo mismo que uno inventado. Los hábitos salen de
 `FechasPublicasQuery`, la única barrera de las metas privadas, y el nombre y la
 foto de `PerfilesPublicosQuery`, que nunca devuelve el correo.
 
-Falta la parte de interacción propiamente dicha.
+**Los toques, en `alpha 1.17.0`.** Desde la ficha de un amigo se le manda
+ánimo (💪) o una felicitación (🎉). Le aparece la próxima vez que abre la app,
+en su pantalla de Amigos, y mientras tanto suma al globo del avatar.
+
+**Sin texto libre, a propósito.** Un mensaje abierto entre gente que se agregó
+por un código es una vía de acoso, y moderarlo costaría más que toda la
+funcionalidad. Con dos tipos fijos se dice lo que hay que decir.
+
+**Uno por amigo y día**, y el tope vive en un índice único sobre
+`(deUsuarioId, paraUsuarioId, dia)`: dos peticiones a la vez no pueden colarse
+las dos. El segundo del día responde `enviado : false`, que no es un error sino
+la regla aplicándose, y el teléfono lo dice sin pintar nada en rojo.
+
+**Sin servidor de push**, igual que los recordatorios. Se ve al abrir, con el
+mismo patrón que ya usaban las solicitudes: `GET /amigos/pendientes` devuelve
+ahora `{ total, toques }` y el globo suma las dos cosas. `total` conserva su
+significado, así que una app ya instalada no se entera del campo nuevo. Si
+alguna vez se quiere push de verdad, se apoya encima de esta misma fila: nada
+de lo hecho aquí sobra.
+
+Leer la lista los marca como vistos: abrirla **es** enterarse, y un botón de
+"marcar leído" para algo que ya estás mirando sobra.
+
+Cuidado con el orden de las rutas: `@Get("toques")` va **antes** de
+`@Get(":amistadId")` o Nest toma "toques" por un id de amistad y la ruta no se
+alcanza nunca. Hay una comprobación de esto en la prueba contra la API.
 
 ### 9. Nota del día ⬜
 

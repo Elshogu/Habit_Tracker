@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import * as Haptics from "expo-haptics";
 
-import { amistadesAdapter } from "@/adapters";
-import type { Amistades } from "@/models";
+import { amistadesAdapter, toquesAdapter } from "@/adapters";
+import type { Amistades, Toque } from "@/models";
 import {
   eliminarAmigo,
   enviarSolicitud,
   obtenerAmigos,
   obtenerCodigoAmigo,
+  obtenerToques,
   responderSolicitud,
 } from "@/services";
 
@@ -15,6 +16,7 @@ const VACIO: Amistades = { amigos: [], solicitudes: [] };
 
 export const useAmigos = () => {
   const [datos, setDatos] = useState<Amistades>(VACIO);
+  const [toques, setToques] = useState<readonly Toque[]>([]);
   const [codigo, setCodigo] = useState("");
   const [cargando, setCargando] = useState(true);
   const [enviando, setEnviando] = useState(false);
@@ -25,13 +27,17 @@ export const useAmigos = () => {
     setError(undefined);
 
     try {
-      const [amistades, propio] = await Promise.all([
+      // Los toques se piden junto al resto: leerlos los marca como vistos en
+      // el servidor, asi que abrir esta pantalla baja el globo del avatar.
+      const [amistades, propio, recibidos] = await Promise.all([
         obtenerAmigos(),
         obtenerCodigoAmigo(),
+        obtenerToques(),
       ]);
 
       setDatos(amistadesAdapter(amistades));
       setCodigo(propio.codigo);
+      setToques(toquesAdapter(recibidos.toques));
     } catch (fallo) {
       setError(
         fallo instanceof Error ? fallo.message : "No se pudieron cargar tus amigos"
@@ -112,6 +118,7 @@ export const useAmigos = () => {
   );
 
   return {
+    toques,
     amigos: datos.amigos,
     solicitudes: datos.solicitudes,
     codigo,

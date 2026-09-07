@@ -41,3 +41,15 @@ export interface Amistades {
   readonly amigos: readonly Amigo[];
   readonly solicitudes: readonly SolicitudAmistad[];
 }
+
+export type TipoToque = "animo" | "felicitacion";
+
+export interface Toque {
+  readonly toqueId: string;
+  readonly deUsuarioId: string;
+  readonly nombre: string;
+  readonly fotoUrl: string;
+  readonly tipo: TipoToque;
+  readonly creadoEn: string;
+  readonly visto: boolean;
+}

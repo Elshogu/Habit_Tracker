@@ -15,10 +15,12 @@ export const useSolicitudesPendientes = () => {
 
       const consultar = async (): Promise<void> => {
         try {
-          const { total: pendientes } = await obtenerSolicitudesPendientes();
+          const pendientes = await obtenerSolicitudesPendientes();
 
           if (activo) {
-            setTotal(pendientes);
+            // Un solo globo para las dos cosas: solicitudes y toques sin ver.
+            // `toques` puede faltar contra una API vieja.
+            setTotal(pendientes.total + (pendientes.toques ?? 0));
           }
         } catch {
           // Un fallo aqui no merece molestar: el globo simplemente no aparece.
