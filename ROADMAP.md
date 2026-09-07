@@ -45,10 +45,17 @@ para que sobreviva a reinstalar; el aviso lo programa el teléfono con
 Se reprograman de cero cada vez que cambia la lista de hábitos, y se cancelan al
 cerrar sesión.
 
-**Ampliado en `alpha 1.19.0`:** la hora se elige en dos filas, hora y minuto de
-cinco en cinco. Antes solo se podía en punto, y en punto es justo cuando suenan
-los avisos de todas las demás apps. El dominio y el programador ya aceptaban
-`HH:MM` con minutos; el tope estaba solo en el selector.
+**Ampliado en `alpha 1.19.0`:** la hora se elige con dos ruedas, como las de un
+cronómetro: se arrastran arriba y abajo y el valor del centro es el elegido.
+Hora de 5 a 23 y los sesenta minutos. Antes era una rejilla de horas en punto, y
+en punto es justo cuando suenan los avisos de todas las demás apps. El dominio y
+el programador ya aceptaban `HH:MM` con minutos; el tope estaba solo en el
+selector.
+
+La rueda es un `ScrollView` con `snapToInterval`, no un selector nativo: eso
+sería otro módulo y otro APK. Engancha `onMomentumScrollEnd` **y**
+`onScrollEndDrag`, porque un arrastre lento y soltado sin inercia no dispara el
+primero y el valor se quedaría sin aplicar.
 
 Y la app manda dos avisos propios, a las **8:10 y a las 20:10**, con los hábitos
 que tocan ese día. Se agenda uno por día de la semana en vez de uno diario, así

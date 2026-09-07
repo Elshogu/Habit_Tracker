@@ -167,3 +167,45 @@ export const DiaTexto = styled.Text<{ activa: boolean }>`
   color: ${({ theme, activa }) =>
     activa ? theme.colors.accentDark : theme.colors.textMuted};
 `;
+
+// Rueda de hora, como la de un cronometro: se arrastra arriba y abajo y el
+// valor del centro es el elegido. Se hace con ScrollView y snapToInterval en
+// vez de un selector nativo, que seria otro modulo y otro APK.
+export const RuedaFila = styled.View`
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: ${({ theme }) => theme.spacing.sm}px;
+`;
+
+export const RuedaColumna = styled.View`
+  width: 68px;
+  position: relative;
+`;
+
+// La banda del centro marca cual es el valor elegido sin tener que pintarlo
+// distinto. Va detras y sin capturar toques, o se comeria el arrastre.
+export const RuedaBanda = styled.View`
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: ${({ theme }) => theme.radius.sm}px;
+  border-width: 1px;
+  border-color: ${({ theme }) => theme.colors.accent};
+  background-color: ${({ theme }) => theme.colors.accentSoft};
+`;
+
+export const RuedaValor = styled.Text<{ activa: boolean }>`
+  font-family: ${({ theme, activa }) =>
+    activa ? theme.typography.displayBold : theme.typography.body};
+  font-size: ${({ activa }) => (activa ? 22 : 17)}px;
+  text-align: center;
+  color: ${({ theme, activa }) =>
+    activa ? theme.colors.accentDark : theme.colors.textMuted};
+`;
+
+export const RuedaSeparador = styled.Text`
+  font-family: ${({ theme }) => theme.typography.displayBold};
+  font-size: 22px;
+  color: ${({ theme }) => theme.colors.textMuted};
+`;
