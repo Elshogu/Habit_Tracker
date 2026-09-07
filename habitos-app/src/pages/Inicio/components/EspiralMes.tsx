@@ -139,7 +139,7 @@ const EspiralMesBase = ({
       >
         <EspiralCentroNumero>{rachaActual}</EspiralCentroNumero>
         <EspiralCentroEtiqueta>
-          {rachaActual === 1 ? "dia" : "dias"}
+          {rachaActual === 1 ? "dia de racha" : "dias de racha"}
         </EspiralCentroEtiqueta>
       </EspiralCentro>
 

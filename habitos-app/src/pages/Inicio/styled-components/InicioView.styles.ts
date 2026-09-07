@@ -145,8 +145,10 @@ export const EspiralCentroNumero = styled.Text`
 
 export const EspiralCentroEtiqueta = styled.Text`
   font-family: ${({ theme }) => theme.typography.body};
-  font-size: 11px;
-  letter-spacing: 1.4px;
+  font-size: 9px;
+  line-height: 11px;
+  letter-spacing: 0.8px;
+  text-align: center;
   text-transform: uppercase;
   color: ${({ theme }) => theme.colors.textMuted};
 `;
