@@ -10,6 +10,7 @@ import {
   obtenerCatalogo,
   obtenerHabitos,
   obtenerHabitosArchivados,
+  probarRecordatorio,
   reprogramarRecordatorios,
   restaurarHabito,
 } from "@/services";
@@ -24,6 +25,7 @@ export const useGestionHabitos = () => {
   const [borrador, setBorrador] = useState<HabitoElegido | undefined>(undefined);
   const [archivados, setArchivados] = useState<Habito[]>([]);
   const [verArchivados, setVerArchivados] = useState(false);
+  const [aviso, setAviso] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     let activo = true;
@@ -184,6 +186,21 @@ export const useGestionHabitos = () => {
     }
   }, []);
 
+  // Un recordatorio diario solo se puede ver esperando a que de la hora. Este
+  // atajo manda el mismo aviso en unos segundos para poder mirarlo, y de paso
+  // deja claro cuando el permiso del sistema esta negado.
+  const probar = useCallback(async (habito: Habito): Promise<void> => {
+    const programado = await probarRecordatorio(habito);
+
+    setAviso(
+      programado
+        ? "Aviso de prueba en unos segundos"
+        : "Activa las notificaciones de Caracol en los ajustes del telefono"
+    );
+  }, []);
+
+  const limpiarAviso = useCallback(() => setAviso(undefined), []);
+
   // Los obligatorios del mes no se archivan. El backend tambien lo impide; aqui
   // se oculta el boton para no ofrecer una accion que va a fallar.
   const esArchivable = useCallback(
@@ -225,5 +242,8 @@ export const useGestionHabitos = () => {
     verArchivados,
     alternarArchivados,
     restaurar,
+    aviso,
+    probar,
+    limpiarAviso,
   };
 };

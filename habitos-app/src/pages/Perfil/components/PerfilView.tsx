@@ -212,6 +212,12 @@ export const PerfilView = () => {
                     <HabitoInsignia>privado</HabitoInsignia>
                   ) : null}
 
+                  {habito.recordatorio ? (
+                    <Pressable onPress={() => void gestion.probar(habito)}>
+                      <BotonTextoEtiqueta>Probar aviso</BotonTextoEtiqueta>
+                    </Pressable>
+                  ) : null}
+
                   <Pressable onPress={() => gestion.abrirEdicion(habito)}>
                     <BotonTextoEtiqueta>Editar</BotonTextoEtiqueta>
                   </Pressable>
@@ -301,7 +307,10 @@ export const PerfilView = () => {
         </PerfilScroll>
       </Contenido>
 
-      <AvisoFlotante texto={aviso} alTerminar={limpiarAviso} />
+      <AvisoFlotante
+        texto={aviso ?? gestion.aviso}
+        alTerminar={aviso ? limpiarAviso : gestion.limpiarAviso}
+      />
     </Pantalla>
   );
 };
