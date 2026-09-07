@@ -11,6 +11,7 @@ import { RegistroAppEx } from "@/src/registros/aplicacion/clases/excepciones/reg
 import { ILimpiarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/limpiar-dia.use-case.interface"
 import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
+import { Racha } from "@/src/registros/dominio/clases/racha"
 import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
@@ -57,7 +58,7 @@ export class LimpiarDiaUseCase implements ILimpiarDiaUseCase{
 
 			const rachaActual = RachaFrecuencia.actual(
 				cumplidas,
-				FechaHabito.aDiaUTC(),
+				Racha.ultimaCumplida(cumplidas) ?? FechaHabito.aDiaUTC(),
 				FrecuenciaHabito.desdeDocumento(habito.frecuencia),
 				gracia
 			)

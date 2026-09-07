@@ -12,6 +12,7 @@ import {
 import { RegistroAppEx } from "@/src/registros/aplicacion/clases/excepciones/registro.app.ex"
 import { IObtenerEstadisticasUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/obtener-estadisticas.use-case.interface"
 import { Cumplimiento } from "@/src/registros/dominio/clases/cumplimiento"
+import { Racha } from "@/src/registros/dominio/clases/racha"
 import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import {
 	RegistroResumen,
@@ -77,7 +78,11 @@ export class ObtenerEstadisticasUseCase implements IObtenerEstadisticasUseCase{
 					suyos.filter(registro => !registro.cumplido).length,
 					queTocaban,
 					Cumplimiento.porcentaje(cumplidas.size, queTocaban),
-					RachaFrecuencia.actual(cumplidas, hoy, frecuencia),
+					RachaFrecuencia.actual(
+						cumplidas,
+						Racha.ultimaCumplida(cumplidas) ?? hoy,
+						frecuencia
+					),
 					RachaFrecuencia.mejor(cumplidas, hoy, frecuencia)
 				)
 			})

@@ -23,8 +23,6 @@ const ORDEN_ESTADOS: Record<EstadoDia, number> = {
 };
 
 
-const RANGO_ESTADOS = [0, 1, 2, 3];
-
 // Cuantos cuadritos entran a la vez. Mas alto, onda mas ancha y suave; mas
 // bajo, mas parecido a una fila de fichas cayendo una por una.
 const SOLAPE = 9;
@@ -81,28 +79,59 @@ const DiaCuadritoBase = ({
     [colors]
   );
 
-  const color = useSharedValue(ORDEN_ESTADOS[estado]);
+  const indiceEstado = ORDEN_ESTADOS[estado];
+
+  // Se mezcla entre los DOS colores del cambio, sin recorrer la paleta. Antes
+  // se animaba el indice sobre [vacio, verde, rojo, ambar]: pasar de ambar (3)
+  // a verde (1) cruzaba el 2, que es el rojo, y el cuadrito daba un destello
+  // rojo antes de quedarse verde.
+  const fondoDesde = useSharedValue(coloresFondo[indiceEstado] ?? colors.empty);
+  const fondoHasta = useSharedValue(coloresFondo[indiceEstado] ?? colors.empty);
+  const textoDesde = useSharedValue(coloresTexto[indiceEstado] ?? colors.textMuted);
+  const textoHasta = useSharedValue(coloresTexto[indiceEstado] ?? colors.textMuted);
+  const mezcla = useSharedValue(1);
+  // Solo para saber si el estado cambio de verdad y disparar el latido.
+  const ultimoEstado = useSharedValue(indiceEstado);
   const latido = useSharedValue(1);
   const pulso = useSharedValue(0);
 
   useEffect(() => {
-    const destino = ORDEN_ESTADOS[estado];
-
     // Un latido corto, sin rebote. Vive en su propio valor y no en el de la
     // entrada: cuando compartian uno, cambiar de habito disparaba los dos a la
     // vez y se pisaban.
     //
     // Solo una vez que la onda termino. Al cambiar de habito cambian muchos
     // estados de golpe y no tiene sentido lanzar 31 latidos que nadie pidio.
-    if (color.value !== destino && avance.value >= 1) {
+    if (ultimoEstado.value !== indiceEstado && avance.value >= 1) {
       latido.value = withSequence(
         withTiming(1.1, { duration: 120, easing: Easing.out(Easing.quad) }),
         withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) })
       );
     }
 
-    color.value = withTiming(destino, { duration: 220 });
-  }, [estado, color, latido, avance]);
+    ultimoEstado.value = indiceEstado;
+
+    fondoDesde.value = fondoHasta.value;
+    fondoHasta.value = coloresFondo[indiceEstado] ?? colors.empty;
+    textoDesde.value = textoHasta.value;
+    textoHasta.value = coloresTexto[indiceEstado] ?? colors.textMuted;
+
+    mezcla.value = 0;
+    mezcla.value = withTiming(1, { duration: 220 });
+  }, [
+    indiceEstado,
+    coloresFondo,
+    coloresTexto,
+    colors,
+    fondoDesde,
+    fondoHasta,
+    textoDesde,
+    textoHasta,
+    mezcla,
+    ultimoEstado,
+    latido,
+    avance,
+  ]);
 
   useEffect(() => {
     if (!esHoy) {
@@ -128,16 +157,20 @@ const DiaCuadritoBase = ({
     return {
       opacity: entrada,
       backgroundColor: interpolateColor(
-        color.value,
-        RANGO_ESTADOS,
-        coloresFondo
+        mezcla.value,
+        [0, 1],
+        [fondoDesde.value, fondoHasta.value]
       ),
       transform: [{ scale: entrada * latido.value }],
     };
   });
 
   const estiloTexto = useAnimatedStyle(() => ({
-    color: interpolateColor(color.value, RANGO_ESTADOS, coloresTexto),
+    color: interpolateColor(
+      mezcla.value,
+      [0, 1],
+      [textoDesde.value, textoHasta.value]
+    ),
   }));
 
   const estiloPulso = useAnimatedStyle(() => ({

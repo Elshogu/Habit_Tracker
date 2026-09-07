@@ -82,7 +82,11 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 			// estrena el suyo en cada tramo candidato.
 			const gracia = new DiaGracia()
 
-			const rachaActual = RachaFrecuencia.actual(cumplidas, hoy, frecuencia, gracia)
+			// Hasta el ultimo dia verde, no hasta hoy: contar hasta hoy dejaba
+			// el numero en cero mientras se rellenaban dias pasados.
+			const hasta = Racha.ultimaCumplida(cumplidas) ?? hoy
+
+			const rachaActual = RachaFrecuencia.actual(cumplidas, hasta, frecuencia, gracia)
 			const mejorRacha = RachaFrecuencia.mejor(cumplidas, hoy, frecuencia, true)
 
 			// Los emblemas salen de la mejor racha, no de la que termina en el día

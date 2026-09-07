@@ -16,6 +16,7 @@ import {
 } from "@/src/amigos/infraestructura/clases/consultas/fechas-publicas.query"
 import { PerfilPublico } from "@/src/amigos/infraestructura/clases/consultas/perfiles-publicos.query"
 import { FRECUENCIA_DIARIA } from "@/src/habitos/dominio/clases/frecuencia-habito"
+import { Racha } from "@/src/registros/dominio/clases/racha"
 import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 import { Inject } from "@nestjs/common"
@@ -97,7 +98,11 @@ export class ObtenerAmigoUseCase implements IObtenerAmigoUseCase{
 			fila.nombre,
 			fila.icono,
 			fila.color,
-			RachaFrecuencia.actual(cumplidas, hoy, frecuencia),
+			RachaFrecuencia.actual(
+				cumplidas,
+				Racha.ultimaCumplida(cumplidas) ?? hoy,
+				frecuencia
+			),
 			RachaFrecuencia.mejor(cumplidas, hoy, frecuencia),
 			cumplidas.size
 		)

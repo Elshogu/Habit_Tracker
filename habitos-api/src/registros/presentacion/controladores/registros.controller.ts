@@ -21,6 +21,7 @@ import {
 } from "@/src/registros/presentacion/dtos/respuesta/estadisticas.response.dto"
 import { IMarcarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/marcar-dia.use-case.interface"
 import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
+import { Racha } from "@/src/registros/dominio/clases/racha"
 import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
@@ -197,6 +198,8 @@ export class RegistrosController{
 
 			const frecuencia = FrecuenciaHabito.desdeDocumento(habito?.frecuencia)
 			const gracia = new DiaGracia()
+			// Hasta el ultimo dia verde, no hasta hoy.
+			const hastaRacha = Racha.ultimaCumplida(cumplidas) ?? hoy
 
 			return new RegistrosMesResponseDTO(
 				requestDTO.habitoId,
@@ -206,7 +209,7 @@ export class RegistrosController{
 					registro.fecha,
 					registro.cumplido
 				)),
-				RachaFrecuencia.actual(cumplidas, hoy, frecuencia, gracia),
+				RachaFrecuencia.actual(cumplidas, hastaRacha, frecuencia, gracia),
 				RachaFrecuencia.mejor(cumplidas, hoy, frecuencia, true),
 				gracia.perdonadasDelMes(requestDTO.mes)
 			)

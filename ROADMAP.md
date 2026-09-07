@@ -154,6 +154,22 @@ un día lo saca también de los salvados.
 Y el comodín se explica: el pie de Inicio dice si queda o en qué mes vuelve, y
 al tocar un día salvado la hoja cuenta qué pasó y que marcarlo lo libera.
 
+**Cambiado en `alpha 1.20.0`:** la racha se cuenta **hasta el último día verde,
+no hasta hoy**. Anclada a hoy, rellenar días pasados dejaba el contador en cero
+hasta que el tramo alcanzaba la fecha actual: se marcaban cinco días seguidos y
+se seguía viendo un cero, y luego saltaba de golpe. Ahora cuenta desde el primer
+verde y crece de uno en uno. `Racha.ultimaCumplida` da el ancla, y lo usan
+marcar, limpiar, la vista del mes, las estadísticas y la ficha del amigo, para
+que los cinco digan el mismo número.
+
+El comodín sigue igual: tapa un hueco **dentro** del tramo, y dos huecos
+seguidos lo cortan.
+
+Y el destello rojo al marcar en verde un día perdonado: `DiaCuadrito` animaba el
+índice del estado e interpolaba sobre `[vacío, verde, rojo, ámbar]`, así que ir
+de ámbar (3) a verde (1) cruzaba el 2 y pintaba rojo por el camino. Ahora se
+mezcla entre los dos colores del cambio, sin recorrer la paleta.
+
 ### 5. Estadísticas e histórico ✅
 
 Pantalla "Tu historia", desde el perfil. Resumen global, barras de los últimos

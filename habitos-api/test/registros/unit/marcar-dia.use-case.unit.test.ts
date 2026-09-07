@@ -133,10 +133,11 @@ describe("MarcarDiaUseCase rellenando huecos", () => {
 		)
 	})
 
-	// Antes del dia de gracia esto daba cero: ayer vacio cortaba el tramo. Ahora
-	// el comodin del mes cubre ese unico hueco y los dos dias siguen contando.
-	// Hoy sigue sin contar como fallo, que es lo que esta prueba vigila.
-	it("el comodin del mes cubre el hueco de ayer y el tramo sigue vivo", async () => {
+	// La racha se cuenta hasta el ultimo dia verde, no hasta hoy. Anclada a hoy,
+	// rellenar dias pasados dejaba el contador en cero hasta que el tramo
+	// alcanzaba la fecha actual: se marcaban cinco dias seguidos y se seguia
+	// viendo un cero.
+	it("cuenta desde el primer verde aunque el tramo no llegue a hoy", async () => {
 		const { casoUso } = armarCasoUso({ cumplidas : [ traspasado, antier ] })
 
 		const salida = await casoUso.execute(
@@ -145,24 +146,53 @@ describe("MarcarDiaUseCase rellenando huecos", () => {
 
 		expect(salida.rachaActual).toBe(2)
 		expect(salida.mejorRacha).toBe(2)
-		expect(salida.diasGracia).toContain(ayer)
 	})
 
-	// El comodin es uno al mes: con dos dias caidos seguidos no alcanza y la
-	// racha viva vuelve a ser cero. Es la version fuerte de la prueba de arriba,
-	// para que el cero siga estando protegido por algo.
-	it("dos dias caidos seguidos agotan el comodin y la racha viva es cero", async () => {
-		const anteayer = FechaHabito.diaAnterior(traspasado)
+	// Y crece de uno en uno segun se rellena, que es lo que se espera al mirar
+	// el numero mientras se marca.
+	it("crece con cada dia que se anade al tramo", async () => {
+		const cuatroAtras = FechaHabito.diaAnterior(traspasado)
+
+		const dos = await armarCasoUso({ cumplidas : [ cuatroAtras, traspasado ] })
+			.casoUso.execute(
+				new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, traspasado, true)
+			)
+
+		const tres = await armarCasoUso({ cumplidas : [ cuatroAtras, traspasado, antier ] })
+			.casoUso.execute(
+				new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, antier, true)
+			)
+
+		expect(dos.rachaActual).toBe(2)
+		expect(tres.rachaActual).toBe(3)
+	})
+
+	// El comodin sigue haciendo su trabajo: tapa un hueco DENTRO del tramo.
+	it("el comodin cubre un hueco dentro del tramo", async () => {
+		const cuatroAtras = FechaHabito.diaAnterior(traspasado)
+		// Falta `antier`: el hueco queda entre dos dias verdes.
 		const { casoUso } = armarCasoUso({
-			cumplidas : [ FechaHabito.diaAnterior(anteayer), anteayer ]
+			cumplidas : [ cuatroAtras, traspasado, ayer ]
 		})
 
 		const salida = await casoUso.execute(
-			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, anteayer, true)
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, ayer, true)
 		)
 
-		expect(salida.rachaActual).toBe(0)
-		expect(salida.mejorRacha).toBe(2)
+		expect(salida.rachaActual).toBe(3)
+		expect(salida.diasGracia).toContain(antier)
+	})
+
+	// Uno al mes: dos huecos seguidos no se pueden tapar y el tramo se corta.
+	it("dos huecos seguidos cortan el tramo", async () => {
+		const cincoAtras = FechaHabito.restarDias(hoy, 5)
+		const { casoUso } = armarCasoUso({ cumplidas : [ cincoAtras, ayer ] })
+
+		const salida = await casoUso.execute(
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, ayer, true)
+		)
+
+		expect(salida.rachaActual).toBe(1)
 	})
 
 	it("la ventana consultada llega hasta hoy", async () => {

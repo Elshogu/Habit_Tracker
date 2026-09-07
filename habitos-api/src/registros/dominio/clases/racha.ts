@@ -75,6 +75,23 @@ export class Racha{
 		return mejor
 	}
 
+	// El día verde más reciente, o null si no hay ninguno.
+	//
+	// La racha se cuenta hasta aquí y no hasta hoy: anclada a hoy, rellenar días
+	// pasados dejaba el contador en cero hasta que el tramo alcanzaba la fecha
+	// actual, y quien acababa de marcar cinco días seguidos veía un cero. Se
+	// cuenta desde el primer verde del tramo, que es lo que la gente entiende
+	// por racha.
+	static ultimaCumplida(cumplidas : ReadonlySet<string>) : string | null{
+		let ultima : string | null = null
+
+		cumplidas.forEach(fecha => {
+			if(ultima === null || fecha > ultima){ ultima = fecha }
+		})
+
+		return ultima
+	}
+
 	static emblemasAlcanzados(racha : number) : string[]{
 		return EMBLEMAS_POR_RACHA
 			.filter(emblema => racha >= emblema.dias)
