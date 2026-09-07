@@ -2,9 +2,11 @@ import { SharedModule } from "@/shared/shared.module"
 import { EliminarAmigoUseCase } from "@/src/amigos/aplicacion/clases/casosUso/eliminar-amigo.use-case"
 import { EnviarSolicitudUseCase } from "@/src/amigos/aplicacion/clases/casosUso/enviar-solicitud.use-case"
 import { ListarAmigosUseCase } from "@/src/amigos/aplicacion/clases/casosUso/listar-amigos.use-case"
+import { ObtenerAmigoUseCase } from "@/src/amigos/aplicacion/clases/casosUso/obtener-amigo.use-case"
 import { ObtenerCodigoUseCase } from "@/src/amigos/aplicacion/clases/casosUso/obtener-codigo.use-case"
 import { ResponderSolicitudUseCase } from "@/src/amigos/aplicacion/clases/casosUso/responder-solicitud.use-case"
 import { AmistadEntreQuery } from "@/src/amigos/infraestructura/clases/consultas/amistad-entre.query"
+import { AmistadPropiaQuery } from "@/src/amigos/infraestructura/clases/consultas/amistad-propia.query"
 import { AmistadesUsuarioQuery } from "@/src/amigos/infraestructura/clases/consultas/amistades-usuario.query"
 import { FechasPublicasQuery } from "@/src/amigos/infraestructura/clases/consultas/fechas-publicas.query"
 import { SolicitudesPendientesQuery } from "@/src/amigos/infraestructura/clases/consultas/solicitudes-pendientes.query"
@@ -27,6 +29,7 @@ import { Module } from "@nestjs/common"
 		{ provide : "IUsuarioPorCodigoQuery", useClass : UsuarioPorCodigoQuery },
 		{ provide : "IAmistadesUsuarioQuery", useClass : AmistadesUsuarioQuery },
 		{ provide : "IAmistadEntreQuery", useClass : AmistadEntreQuery },
+		{ provide : "IAmistadPropiaQuery", useClass : AmistadPropiaQuery },
 		{ provide : "IPerfilesPublicosQuery", useClass : PerfilesPublicosQuery },
 		{ provide : "IFechasPublicasQuery", useClass : FechasPublicasQuery },
 		{ provide : "ISolicitudesPendientesQuery", useClass : SolicitudesPendientesQuery },
@@ -40,7 +43,8 @@ import { Module } from "@nestjs/common"
 		{ provide : "IListarAmigosUseCase", useClass : ListarAmigosUseCase },
 		{ provide : "IEnviarSolicitudUseCase", useClass : EnviarSolicitudUseCase },
 		{ provide : "IResponderSolicitudUseCase", useClass : ResponderSolicitudUseCase },
-		{ provide : "IEliminarAmigoUseCase", useClass : EliminarAmigoUseCase }
+		{ provide : "IEliminarAmigoUseCase", useClass : EliminarAmigoUseCase },
+		{ provide : "IObtenerAmigoUseCase", useClass : ObtenerAmigoUseCase }
 	],
 	imports : [ SharedModule, PerfilModule ]
 })

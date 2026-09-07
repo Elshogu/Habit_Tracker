@@ -8,6 +8,27 @@ export interface Amigo {
   readonly amigosDesde: string;
 }
 
+export interface HabitoDeAmigo {
+  readonly habitoId: string;
+  readonly nombre: string;
+  readonly icono: string;
+  readonly color: string;
+  readonly rachaActual: number;
+  readonly mejorRacha: number;
+  readonly diasCumplidos: number;
+}
+
+export interface DetalleAmigo {
+  readonly amistadId: string;
+  readonly usuarioId: string;
+  readonly nombre: string;
+  readonly fotoUrl: string;
+  readonly amigosDesde: string;
+  readonly mejorRacha: number;
+  readonly diasCumplidos: number;
+  readonly habitos: readonly HabitoDeAmigo[];
+}
+
 export interface SolicitudAmistad {
   readonly solicitudId: string;
   readonly usuarioId: string;

@@ -2,9 +2,11 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, ScrollView } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTheme } from "styled-components/native";
 
 import { AvisoFlotante, Cargando } from "@/components";
+import type { RootStackParamList } from "@/navigation";
 import {
   BotonTexto,
   BotonTextoEtiqueta,
@@ -35,7 +37,8 @@ import { SolicitudFila } from "./SolicitudFila";
 
 export const AmigosView = () => {
   const { colors } = useTheme();
-  const navigation = useNavigation();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const {
     amigos,
     solicitudes,
@@ -170,6 +173,9 @@ export const AmigosView = () => {
                 key={amigo.amistadId}
                 amigo={amigo}
                 indice={indice}
+                alTocar={() =>
+                  navigation.navigate("Amigo", { amistadId: amigo.amistadId })
+                }
                 alMantenerPulsado={() => confirmarQuitar(amigo.nombre, amigo.amistadId)}
               />
             ))

@@ -18,6 +18,27 @@ export interface SolicitudDTO {
   readonly recibidaEn: string;
 }
 
+export interface HabitoAmigoDTO {
+  readonly habitoId: string;
+  readonly nombre: string;
+  readonly icono: string;
+  readonly color: string;
+  readonly rachaActual: number;
+  readonly mejorRacha: number;
+  readonly diasCumplidos: number;
+}
+
+export interface DetalleAmigoDTO {
+  readonly amistadId: string;
+  readonly usuarioId: string;
+  readonly nombre: string;
+  readonly fotoUrl: string;
+  readonly amigosDesde: string;
+  readonly mejorRacha: number;
+  readonly diasCumplidos: number;
+  readonly habitos: readonly HabitoAmigoDTO[];
+}
+
 export interface AmigosDTO {
   readonly amigos: readonly AmigoDTO[];
   readonly solicitudes: readonly SolicitudDTO[];
@@ -25,6 +46,9 @@ export interface AmigosDTO {
 
 export const obtenerAmigos = (): Promise<AmigosDTO> =>
   peticionAutenticada<AmigosDTO>("amigos");
+
+export const obtenerDetalleAmigo = (amistadId: string): Promise<DetalleAmigoDTO> =>
+  peticionAutenticada<DetalleAmigoDTO>(`amigos/${amistadId}`);
 
 export const obtenerSolicitudesPendientes = (): Promise<{ total: number }> =>
   peticionAutenticada<{ total: number }>("amigos/pendientes");

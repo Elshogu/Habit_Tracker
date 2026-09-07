@@ -6,6 +6,7 @@ import {
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { useAuth, useTema } from "@/hooks";
+import { AmigoView } from "@/pages/Amigo";
 import { AmigosView } from "@/pages/Amigos";
 import { CierreMesView } from "@/pages/CierreMes";
 import { EstadisticasView } from "@/pages/Estadisticas";
@@ -21,6 +22,7 @@ export type RootStackParamList = {
   Inicio: undefined;
   Perfil: undefined;
   Amigos: undefined;
+  Amigo: { amistadId: string };
   Estadisticas: undefined;
 };
 
@@ -65,6 +67,11 @@ export const AppNavigator = () => {
             <Stack.Screen
               name="Amigos"
               component={AmigosView}
+              options={{ animation: "slide_from_right" }}
+            />
+            <Stack.Screen
+              name="Amigo"
+              component={AmigoView}
               options={{ animation: "slide_from_right" }}
             />
             <Stack.Screen

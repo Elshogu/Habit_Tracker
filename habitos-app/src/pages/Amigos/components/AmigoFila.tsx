@@ -1,4 +1,3 @@
-import { Pressable } from "react-native";
 import { FadeIn, FadeOut } from "react-native-reanimated";
 import { useTheme } from "styled-components/native";
 
@@ -13,6 +12,7 @@ import {
   AmigoInicial,
   AmigoNombre,
   AmigoTarjeta,
+  AmigoToque,
   RachaEtiqueta,
   RachaMedalla,
   RachaNumero,
@@ -44,10 +44,12 @@ const desde = (iso: string): string => {
 export const AmigoFila = ({
   amigo,
   indice,
+  alTocar,
   alMantenerPulsado,
 }: {
   amigo: Amigo;
   indice: number;
+  alTocar: () => void;
   alMantenerPulsado: () => void;
 }) => {
   const { colors } = useTheme();
@@ -57,32 +59,38 @@ export const AmigoFila = ({
       entering={FadeIn.delay(indice * 50).duration(280)}
       exiting={FadeOut.duration(200)}
     >
-      <AmigoAvatar tono={tonoDe(amigo.usuarioId, colors.habit)}>
-        {amigo.fotoUrl ? (
-          <AmigoFoto source={{ uri: amigo.fotoUrl }} />
-        ) : (
-          <AmigoInicial>{amigo.nombre.trim().charAt(0).toUpperCase()}</AmigoInicial>
-        )}
-      </AmigoAvatar>
+      {/* Un toque abre la ficha. Quitar a alguien sigue en el mantener
+          pulsado: es destructivo y no debe pasar por un roce. */}
+      <AmigoToque
+        onPress={alTocar}
+        onLongPress={alMantenerPulsado}
+        delayLongPress={500}
+      >
+        <AmigoAvatar tono={tonoDe(amigo.usuarioId, colors.habit)}>
+          {amigo.fotoUrl ? (
+            <AmigoFoto source={{ uri: amigo.fotoUrl }} />
+          ) : (
+            <AmigoInicial>
+              {amigo.nombre.trim().charAt(0).toUpperCase()}
+            </AmigoInicial>
+          )}
+        </AmigoAvatar>
 
-      <AmigoDatos>
-        <AmigoNombre numberOfLines={1}>{amigo.nombre}</AmigoNombre>
-        <AmigoDetalle>
-          {amigo.habitosVisibles === 1
-            ? "1 habito"
-            : `${amigo.habitosVisibles} habitos`}
-          {desde(amigo.amigosDesde) ? ` · desde ${desde(amigo.amigosDesde)}` : ""}
-        </AmigoDetalle>
-      </AmigoDatos>
+        <AmigoDatos>
+          <AmigoNombre numberOfLines={1}>{amigo.nombre}</AmigoNombre>
+          <AmigoDetalle>
+            {amigo.habitosVisibles === 1
+              ? "1 habito"
+              : `${amigo.habitosVisibles} habitos`}
+            {desde(amigo.amigosDesde) ? ` · desde ${desde(amigo.amigosDesde)}` : ""}
+          </AmigoDetalle>
+        </AmigoDatos>
+      </AmigoToque>
 
-      {/* Quitar a alguien vive en el mantener pulsado, no en el toque: es
-          destructivo y no debe pasar por un roce. */}
-      <Pressable onLongPress={alMantenerPulsado} delayLongPress={500}>
-        <RachaMedalla>
-          <RachaNumero>{amigo.mejorRacha}</RachaNumero>
-          <RachaEtiqueta>{amigo.mejorRacha === 1 ? "dia" : "dias"}</RachaEtiqueta>
-        </RachaMedalla>
-      </Pressable>
+      <RachaMedalla>
+        <RachaNumero>{amigo.mejorRacha}</RachaNumero>
+        <RachaEtiqueta>{amigo.mejorRacha === 1 ? "dia" : "dias"}</RachaEtiqueta>
+      </RachaMedalla>
     </AmigoTarjeta>
   );
 };

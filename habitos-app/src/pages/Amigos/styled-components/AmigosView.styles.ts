@@ -91,6 +91,15 @@ export const AmigoTarjeta = styled(Animated.View)`
   border-color: ${({ theme }) => theme.colors.border};
 `;
 
+// La zona que abre la ficha: todo menos la medalla, que se queda fuera para
+// que el numero no parezca otro boton.
+export const AmigoToque = styled.Pressable`
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.md}px;
+`;
+
 export const AmigoAvatar = styled.View<{ tono: string }>`
   align-items: center;
   justify-content: center;

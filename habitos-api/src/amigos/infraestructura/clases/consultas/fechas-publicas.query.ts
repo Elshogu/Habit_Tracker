@@ -1,6 +1,7 @@
 import { HabitoDocumento } from "@/shared/infraestructura/clases/dtos/documentos/habito.documento"
 import { MongoConsulta } from "@/shared/infraestructura/clases/mongo/mongo-consulta"
 import { COLECCIONES } from "@/shared/infraestructura/constantes/colecciones.consts"
+import { Frecuencia } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { EstadoHabito } from "@/src/habitos/dominio/enums/habito.enums"
 import { Collection, ObjectId } from "mongodb"
 
@@ -12,6 +13,10 @@ export interface FechasPublicasInput{
 export interface FechasPublicasFila{
 	readonly usuarioId : string
 	readonly habitoId : string
+	readonly nombre : string
+	readonly icono : string
+	readonly color : string
+	readonly frecuencia ?: Frecuencia
 	readonly fechas : readonly string[]
 }
 
@@ -36,7 +41,15 @@ export class FechasPublicasQuery extends MongoConsulta<
 		if(ids.length === 0){ return [] }
 
 		const filas = await coleccion
-			.aggregate<{ usuarioId : ObjectId; habitoId : ObjectId; fechas : string[] }>([
+			.aggregate<{
+				usuarioId : ObjectId
+				habitoId : ObjectId
+				nombre : string
+				icono : string
+				color : string
+				frecuencia ?: Frecuencia
+				fechas : string[]
+			}>([
 				{
 					$match : {
 						usuarioId : { $in : ids },
@@ -66,6 +79,10 @@ export class FechasPublicasQuery extends MongoConsulta<
 						_id : 0,
 						usuarioId : 1,
 						habitoId : "$_id",
+						nombre : 1,
+						icono : 1,
+						color : 1,
+						frecuencia : 1,
 						fechas : "$registros.fecha"
 					}
 				}
@@ -75,6 +92,10 @@ export class FechasPublicasQuery extends MongoConsulta<
 		return filas.map(fila => ({
 			usuarioId : fila.usuarioId.toHexString(),
 			habitoId : fila.habitoId.toHexString(),
+			nombre : fila.nombre,
+			icono : fila.icono,
+			color : fila.color,
+			frecuencia : fila.frecuencia,
 			fechas : fila.fechas
 		}))
 	}

@@ -7,11 +7,13 @@ import {
 import { EliminarAmigoUseCaseInputDTO } from "@/src/amigos/aplicacion/clases/dtos/casosUso/eliminarAmigo/eliminar-amigo.use-case.input.dto"
 import { EnviarSolicitudUseCaseInputDTO } from "@/src/amigos/aplicacion/clases/dtos/casosUso/enviarSolicitud/enviar-solicitud.use-case.input.dto"
 import { ListarAmigosUseCaseInputDTO } from "@/src/amigos/aplicacion/clases/dtos/casosUso/listarAmigos/listar-amigos.use-case.input.dto"
+import { ObtenerAmigoUseCaseInputDTO } from "@/src/amigos/aplicacion/clases/dtos/casosUso/obtenerAmigo/obtener-amigo.use-case.input.dto"
 import { ObtenerCodigoUseCaseInputDTO } from "@/src/amigos/aplicacion/clases/dtos/casosUso/obtenerCodigo/obtener-codigo.use-case.input.dto"
 import { ResponderSolicitudUseCaseInputDTO } from "@/src/amigos/aplicacion/clases/dtos/casosUso/responderSolicitud/responder-solicitud.use-case.input.dto"
 import { IEliminarAmigoUseCase } from "@/src/amigos/aplicacion/interfaces/casosUso/eliminar-amigo.use-case.interface"
 import { IEnviarSolicitudUseCase } from "@/src/amigos/aplicacion/interfaces/casosUso/enviar-solicitud.use-case.interface"
 import { IListarAmigosUseCase } from "@/src/amigos/aplicacion/interfaces/casosUso/listar-amigos.use-case.interface"
+import { IObtenerAmigoUseCase } from "@/src/amigos/aplicacion/interfaces/casosUso/obtener-amigo.use-case.interface"
 import { IObtenerCodigoUseCase } from "@/src/amigos/aplicacion/interfaces/casosUso/obtener-codigo.use-case.interface"
 import { IResponderSolicitudUseCase } from "@/src/amigos/aplicacion/interfaces/casosUso/responder-solicitud.use-case.interface"
 import { EnviarSolicitudRequestDTO } from "@/src/amigos/presentacion/dtos/peticion/enviar-solicitud.request.dto"
@@ -20,6 +22,8 @@ import {
 	AmigoResponseDTO,
 	AmigosResponseDTO,
 	CodigoAmigoResponseDTO,
+	DetalleAmigoResponseDTO,
+	HabitoAmigoResponseDTO,
 	SolicitudResponseDTO
 } from "@/src/amigos/presentacion/dtos/respuesta/amigos.response.dto"
 import {
@@ -46,6 +50,8 @@ export class AmigosController{
 			private responderSolicitudUseCase : IResponderSolicitudUseCase,
 		@Inject("IEliminarAmigoUseCase")
 			private eliminarAmigoUseCase : IEliminarAmigoUseCase,
+		@Inject("IObtenerAmigoUseCase")
+			private obtenerAmigoUseCase : IObtenerAmigoUseCase,
 		@Inject("ISolicitudesPendientesQuery")
 			private solicitudesPendientesQuery : IQuery<string, number>
 	){}
@@ -108,6 +114,44 @@ export class AmigosController{
 					solicitud.nombre,
 					solicitud.fotoUrl,
 					solicitud.recibidaEn
+				))
+			)
+		}catch(error){
+			return StatusServer.getStatus(
+				StatusServer.INVALID,
+				error instanceof Error ? error.message : error
+			)
+		}
+	}
+
+	// La ficha de un amigo. El permiso se comprueba dentro del caso de uso, que
+	// solo encuentra la amistad si quien pregunta es participante de ella.
+	@Get(":amistadId")
+	async detalle(
+		@UsuarioAutenticado() usuario : UsuarioPeticion,
+		@Param("amistadId") amistadId : string
+	) : Promise<DetalleAmigoResponseDTO | ErrorDTOResponse>{
+		try{
+			const salida = await this.obtenerAmigoUseCase.execute(
+				new ObtenerAmigoUseCaseInputDTO(usuario.usuarioId, amistadId)
+			)
+
+			return new DetalleAmigoResponseDTO(
+				salida.amigo.amistadId,
+				salida.amigo.usuarioId,
+				salida.amigo.nombre,
+				salida.amigo.fotoUrl,
+				salida.amigo.amigosDesde,
+				salida.amigo.mejorRacha,
+				salida.amigo.diasCumplidos,
+				salida.amigo.habitos.map(habito => new HabitoAmigoResponseDTO(
+					habito.habitoId,
+					habito.nombre,
+					habito.icono,
+					habito.color,
+					habito.rachaActual,
+					habito.mejorRacha,
+					habito.diasCumplidos
 				))
 			)
 		}catch(error){

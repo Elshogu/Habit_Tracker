@@ -151,6 +151,16 @@ sacarlos.
 Los amigos son pasivos: se ven y ya. Un toque de ánimo, una reacción a una racha
 nueva, o avisar cuando alguien cruza los 30 días.
 
+**Adelantado en `alpha 1.15.0`:** tocar a un amigo abre su ficha
+(`GET /amigos/:amistadId`) con sus hábitos visibles, la racha de cada uno y
+desde cuándo son amigos. El permiso vive en el filtro de Mongo: la consulta
+sólo encuentra la amistad si quien pregunta es participante, así que un id
+ajeno responde lo mismo que uno inventado. Los hábitos salen de
+`FechasPublicasQuery`, la única barrera de las metas privadas, y el nombre y la
+foto de `PerfilesPublicosQuery`, que nunca devuelve el correo.
+
+Falta la parte de interacción propiamente dicha.
+
 ### 9. Nota del día ⬜
 
 Al marcar en rojo, poder escribir por qué. Un campo en `RegistroDocumento`.
