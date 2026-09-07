@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { ScrollView, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 
+import type { Meridiano } from "@/utilities";
 import {
   RuedaBanda,
   RuedaColumna,
@@ -22,9 +23,10 @@ interface ColumnaProps {
   readonly indice: number;
   readonly onIndice: (indice: number) => void;
   readonly etiqueta: string;
+  readonly ancho?: number;
 }
 
-const Columna = ({ valores, indice, onIndice, etiqueta }: ColumnaProps) => {
+const Columna = ({ valores, indice, onIndice, etiqueta, ancho }: ColumnaProps) => {
   const referencia = useRef<ScrollView>(null);
   // El ultimo indice notificado. Sin esto, cada arrastre avisaba aunque el
   // valor no hubiera cambiado y el editor se rehacia sin motivo.
@@ -53,7 +55,7 @@ const Columna = ({ valores, indice, onIndice, etiqueta }: ColumnaProps) => {
   );
 
   return (
-    <RuedaColumna style={{ height: ALTO_TOTAL }}>
+    <RuedaColumna style={{ height: ALTO_TOTAL, ...(ancho ? { width: ancho } : {}) }}>
       <RuedaBanda style={{ top: RELLENO, height: ALTO }} pointerEvents="none" />
 
       <ScrollView
@@ -85,23 +87,32 @@ const Columna = ({ valores, indice, onIndice, etiqueta }: ColumnaProps) => {
 export interface RuedaHoraProps {
   readonly horas: readonly string[];
   readonly minutos: readonly string[];
+  readonly meridianos: readonly Meridiano[];
   readonly hora: string;
   readonly minuto: string;
-  readonly onCambio: (hora: string, minuto: string) => void;
+  readonly meridiano: Meridiano;
+  readonly onCambio: (
+    hora: string,
+    minuto: string,
+    meridiano: Meridiano
+  ) => void;
 }
 
-// Dos ruedas, hora y minuto, como las de un cronometro.
+// Tres ruedas, como las de un cronometro: hora, minuto y AM/PM.
 export const RuedaHora = ({
   horas,
   minutos,
+  meridianos,
   hora,
   minuto,
+  meridiano,
   onCambio,
 }: RuedaHoraProps) => {
   // Un valor que no este en la lista deja la rueda en el primero en vez de en
   // -1, que la dejaria en blanco.
   const indiceHora = Math.max(horas.indexOf(hora), 0);
   const indiceMinuto = Math.max(minutos.indexOf(minuto), 0);
+  const indiceMeridiano = Math.max(meridianos.indexOf(meridiano), 0);
 
   return (
     <RuedaFila>
@@ -109,7 +120,9 @@ export const RuedaHora = ({
         valores={horas}
         indice={indiceHora}
         etiqueta="Hora"
-        onIndice={(posicion) => onCambio(horas[posicion] ?? hora, minuto)}
+        onIndice={(posicion) =>
+          onCambio(horas[posicion] ?? hora, minuto, meridiano)
+        }
       />
 
       <RuedaSeparador>:</RuedaSeparador>
@@ -118,7 +131,18 @@ export const RuedaHora = ({
         valores={minutos}
         indice={indiceMinuto}
         etiqueta="Minutos"
-        onIndice={(posicion) => onCambio(hora, minutos[posicion] ?? minuto)}
+        onIndice={(posicion) =>
+          onCambio(hora, minutos[posicion] ?? minuto, meridiano)
+        }
+      />
+
+      <Columna
+        valores={meridianos}
+        indice={indiceMeridiano}
+        etiqueta="Manana o tarde"
+        onIndice={(posicion) =>
+          onCambio(hora, minuto, meridianos[posicion] ?? meridiano)
+        }
       />
     </RuedaFila>
   );

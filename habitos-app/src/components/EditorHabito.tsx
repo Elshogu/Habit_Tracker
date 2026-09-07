@@ -8,6 +8,13 @@ import { useTheme } from "styled-components/native";
 
 import { IconoHabito, useColorDeHabito } from "@/components/IconoHabito";
 import { RuedaHora } from "@/components/RuedaHora";
+import {
+  a12,
+  a24,
+  HORAS_12,
+  MERIDIANOS,
+  MINUTOS_60,
+} from "@/utilities";
 import { FRECUENCIA_DIARIA } from "@/models";
 import type { Frecuencia, ModoFrecuencia, HabitoElegido } from "@/models";
 import {
@@ -56,19 +63,7 @@ const MODOS: readonly { valor: ModoFrecuencia; texto: string }[] = [
   { valor: "vecesSemana", texto: "N por semana" },
 ];
 
-// De 5 a 23. Antes de las cinco de la manana un recordatorio diario no es un
-// recordatorio, es una alarma.
-const HORAS = Array.from({ length: 19 }, (_, i) => String(i + 5).padStart(2, "0"));
 
-// Los sesenta: en una rueda que se arrastra caben todos y no hay motivo para
-// obligar a redondear a cinco.
-const MINUTOS = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
-
-const partesDe = (recordatorio: string | null): { hora: string; minuto: string } => {
-  const [hora, minuto] = (recordatorio ?? "").split(":");
-
-  return { hora: hora ?? "", minuto: minuto ?? "" };
-};
 
 const IconoSeleccionable = ({
   nombre,
@@ -147,7 +142,7 @@ export const EditorHabito = ({
   const { colors } = useTheme();
   const colorDeHabito = useColorDeHabito();
   const frecuencia = valor.frecuencia ?? FRECUENCIA_DIARIA;
-  const partes = partesDe(valor.recordatorio ?? null);
+  const partes = a12(valor.recordatorio);
 
   // Al cambiar de modo se limpian los campos del anterior: si no, un habito
   // que fue de dias fijos arrastraria esos dias al pasar a N por semana.
@@ -287,19 +282,23 @@ export const EditorHabito = ({
             <HoraTexto
               activa={valor.recordatorio !== null && valor.recordatorio !== undefined}
             >
-              {valor.recordatorio ?? "Poner hora"}
+              {valor.recordatorio
+                ? `${partes.hora}:${partes.minuto} ${partes.meridiano}`
+                : "Poner hora"}
             </HoraTexto>
           </HoraCelda>
         </HoraRejilla>
 
         {valor.recordatorio ? (
           <RuedaHora
-            horas={HORAS}
-            minutos={MINUTOS}
+            horas={HORAS_12}
+            minutos={MINUTOS_60}
+            meridianos={MERIDIANOS}
             hora={partes.hora}
             minuto={partes.minuto}
-            onCambio={(hora, minuto) =>
-              onChange({ ...valor, recordatorio: `${hora}:${minuto}` })
+            meridiano={partes.meridiano}
+            onCambio={(hora, minuto, meridiano) =>
+              onChange({ ...valor, recordatorio: a24(hora, minuto, meridiano) })
             }
           />
         ) : null}

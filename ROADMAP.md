@@ -47,10 +47,20 @@ cerrar sesión.
 
 **Ampliado en `alpha 1.19.0`:** la hora se elige con dos ruedas, como las de un
 cronómetro: se arrastran arriba y abajo y el valor del centro es el elegido.
-Hora de 5 a 23 y los sesenta minutos. Antes era una rejilla de horas en punto, y
+Tres columnas, en formato de 12 horas: hora del 1 al 12, los sesenta minutos y
+AM/PM. Antes era una rejilla de horas en punto, y
 en punto es justo cuando suenan los avisos de todas las demás apps. El dominio y
 el programador ya aceptaban `HH:MM` con minutos; el tope estaba solo en el
 selector.
+
+El servidor sigue guardando `HH:MM` en 24 horas: la conversión vive en
+`utilities/hora.ts`. Medianoche y mediodía son donde falla un `+12` ingenuo, así
+que el 12 se trata antes que el resto (12 AM son las 00, 12 PM son las 12).
+
+Al pasar a 12 horas desaparece el suelo de las 5 de la mañana que tenía la
+rejilla vieja: con 1–12 y AM/PM, restringirlo dejaría huecos muertos en la
+rueda. El dominio ya aceptaba cualquier `HH:MM`, así que no cambia nada del
+servidor.
 
 La rueda es un `ScrollView` con `snapToInterval`, no un selector nativo: eso
 sería otro módulo y otro APK. Engancha `onMomentumScrollEnd` **y**
