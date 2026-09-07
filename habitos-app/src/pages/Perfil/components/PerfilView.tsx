@@ -45,6 +45,7 @@ import {
   PerfilBloque,
   PerfilCabecera,
   PerfilScroll,
+  PieAcciones,
   SeccionTitulo,
 } from "../styled-components";
 
@@ -292,13 +293,21 @@ export const PerfilView = () => {
 
             <Separador alto={20} />
 
-            <BotonTexto onPress={() => void gestion.alternarArchivados()}>
-              <BotonTextoEtiqueta>
-                {gestion.verArchivados
-                  ? "Ocultar archivados"
-                  : "Ver habitos archivados"}
-              </BotonTextoEtiqueta>
-            </BotonTexto>
+            <PieAcciones>
+              <BotonTexto onPress={() => void gestion.alternarArchivados()}>
+                <BotonTextoEtiqueta>
+                  {gestion.verArchivados
+                    ? "Ocultar archivados"
+                    : "Ver habitos archivados"}
+                </BotonTextoEtiqueta>
+              </BotonTexto>
+
+              <BotonTexto onPress={confirmarEliminarCuenta} disabled={guardando}>
+                <BotonTextoEtiqueta tono="peligro">
+                  Eliminar mi cuenta
+                </BotonTextoEtiqueta>
+              </BotonTexto>
+            </PieAcciones>
 
             {gestion.verArchivados ? (
               gestion.archivados.length === 0 ? (
@@ -324,14 +333,6 @@ export const PerfilView = () => {
                 ))
               )
             ) : null}
-
-            <Separador alto={28} />
-
-            <Pressable onPress={confirmarEliminarCuenta} disabled={guardando}>
-              <BotonTextoEtiqueta tono="peligro">
-                Eliminar mi cuenta
-              </BotonTextoEtiqueta>
-            </Pressable>
 
             <Separador alto={40} />
           </PerfilBloque>

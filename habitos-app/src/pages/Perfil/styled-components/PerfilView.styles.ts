@@ -117,3 +117,11 @@ export const HabitoInsignia = styled.Text`
   text-transform: uppercase;
   color: ${({ theme }) => theme.colors.accentDark};
 `;
+
+// Los dos botones del pie comparten fila: el mismo BotonTexto a ambos lados
+// para que arranquen a la misma altura y con el mismo margen.
+export const PieAcciones = styled.View`
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+`;
