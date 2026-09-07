@@ -13,6 +13,7 @@ export interface RegistrosMesDTO {
   readonly rachaActual: number;
   readonly mejorRacha: number;
   readonly diasGracia: readonly string[];
+  readonly comodinDisponible?: boolean;
 }
 
 export interface ResultadoMarcadoDTO {
@@ -22,6 +23,7 @@ export interface ResultadoMarcadoDTO {
   readonly mejorRacha: number;
   readonly emblemasNuevos: readonly string[];
   readonly diasGracia: readonly string[];
+  readonly comodinDisponible?: boolean;
 }
 
 export const obtenerRegistrosMes = (
@@ -35,11 +37,12 @@ export const obtenerRegistrosMes = (
 export const marcarDia = (
   habitoId: string,
   fecha: string,
-  cumplido: boolean
+  cumplido: boolean,
+  usarComodin = false
 ): Promise<ResultadoMarcadoDTO> =>
   peticionAutenticada<ResultadoMarcadoDTO>("registros", {
     metodo: "PUT",
-    body: { habitoId, fecha, cumplido },
+    body: { habitoId, fecha, cumplido, usarComodin },
   });
 
 export interface ResultadoLimpiadoDTO {

@@ -291,12 +291,6 @@ export const PerfilView = () => {
                     <HabitoInsignia>privado</HabitoInsignia>
                   ) : null}
 
-                  {habito.recordatorio ? (
-                    <Pressable onPress={() => void gestion.probar(habito)}>
-                      <BotonTextoEtiqueta>Probar aviso</BotonTextoEtiqueta>
-                    </Pressable>
-                  ) : null}
-
                   <Pressable onPress={() => gestion.abrirEdicion(habito)}>
                     <BotonTextoEtiqueta>Editar</BotonTextoEtiqueta>
                   </Pressable>

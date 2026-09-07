@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useWindowDimensions } from "react-native";
+import { Alert, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { FadeIn, runOnJS } from "react-native-reanimated";
 
@@ -22,7 +22,7 @@ import {
   nombreMes,
 } from "@/utilities";
 
-import { useEspiralMes, useHabitosActivos } from "../hooks";
+import { precargarEspirales, useEspiralMes, useHabitosActivos } from "../hooks";
 import { estadoComodin, fraseAlAzar } from "../models";
 import {
   AvatarBoton,
@@ -79,6 +79,7 @@ export const InicioView = () => {
   const {
     estados,
     diasGracia,
+    comodinDisponible,
     rachaActual,
     marcar,
     limpiar,
@@ -165,6 +166,19 @@ export const InicioView = () => {
     () => estadoComodin(diasGracia, mes),
     [diasGracia, mes]
   );
+
+  // En cuanto se sabe la lista se trae el mes de todos, en paralelo. Asi pasar
+  // de un habito a otro pinta al instante en vez de esperar la ida y vuelta.
+  useEffect(() => {
+    if (habitos.length === 0) {
+      return;
+    }
+
+    void precargarEspirales(
+      habitos.map((habito) => habito.id),
+      mes
+    );
+  }, [habitos, mes]);
 
   if (cargando) {
     return (
@@ -298,11 +312,38 @@ export const InicioView = () => {
         }
         titulo={habitoActivo?.nombre ?? ""}
         onMarcar={(cumplido) => {
-          if (fechaSeleccionada) {
-            void marcar(fechaSeleccionada, cumplido);
-          }
+          const fecha = fechaSeleccionada;
 
           setFechaSeleccionada(undefined);
+
+          if (!fecha) {
+            return;
+          }
+
+          // Un rojo rompe la racha. Si queda comodin ese mes se pregunta antes
+          // en vez de gastarlo por su cuenta: es del usuario y solo hay uno.
+          if (!cumplido && comodinDisponible) {
+            Alert.alert(
+              "Fallaste ese dia",
+              "Tu racha se corta aqui. Te queda el comodin de este mes: puedes " +
+                "gastarlo para que este fallo no la rompa.",
+              [
+                {
+                  text: "Que se rompa",
+                  style: "destructive",
+                  onPress: () => void marcar(fecha, false),
+                },
+                {
+                  text: "Usar comodin",
+                  onPress: () => void marcar(fecha, false, true),
+                },
+              ]
+            );
+
+            return;
+          }
+
+          void marcar(fecha, cumplido);
         }}
         onLimpiar={() => {
           if (fechaSeleccionada) {

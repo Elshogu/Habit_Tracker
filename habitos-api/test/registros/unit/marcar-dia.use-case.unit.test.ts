@@ -9,7 +9,8 @@ const HABITO_ID = "6650000000000000000000b2"
 
 const armarCasoUso = (opciones : {
 	habito? : unknown,
-	cumplidas? : string[]
+	cumplidas? : string[],
+	perdonadas? : string[]
 } = {}) => {
 	// "habito" in opciones y no ?? : la prueba del hábito ajeno pasa null a
 	// propósito, y ?? lo sustituiría por el hábito por defecto.
@@ -20,11 +21,15 @@ const armarCasoUso = (opciones : {
 	const registroMarcarRepository = { Execute : jest.fn().mockResolvedValue({}) }
 	const fechasCumplidasQuery = { obtener : jest.fn().mockResolvedValue(opciones.cumplidas ?? []) }
 	const emblemasOtorgarRepository = { Execute : jest.fn().mockResolvedValue([ "racha3" ]) }
+	const fechasPerdonadasQuery = {
+		obtener : jest.fn().mockResolvedValue(opciones.perdonadas ?? [])
+	}
 
 	const casoUso = new MarcarDiaUseCase(
 		habitoPorIdQuery as never,
 		registroMarcarRepository as never,
 		fechasCumplidasQuery as never,
+		fechasPerdonadasQuery as never,
 		emblemasOtorgarRepository as never
 	)
 
@@ -33,6 +38,7 @@ const armarCasoUso = (opciones : {
 		habitoPorIdQuery,
 		registroMarcarRepository,
 		fechasCumplidasQuery,
+		fechasPerdonadasQuery,
 		emblemasOtorgarRepository
 	}
 }
@@ -167,12 +173,14 @@ describe("MarcarDiaUseCase rellenando huecos", () => {
 		expect(tres.rachaActual).toBe(3)
 	})
 
-	// El comodin sigue haciendo su trabajo: tapa un hueco DENTRO del tramo.
-	it("el comodin cubre un hueco dentro del tramo", async () => {
+	// El comodin ya no se gasta solo: hace falta que este guardado como
+	// perdonado, que es lo que el usuario decide al fallar.
+	it("un hueco perdonado no corta el tramo", async () => {
 		const cuatroAtras = FechaHabito.diaAnterior(traspasado)
-		// Falta `antier`: el hueco queda entre dos dias verdes.
+		// Falta `antier`, y esta perdonado.
 		const { casoUso } = armarCasoUso({
-			cumplidas : [ cuatroAtras, traspasado, ayer ]
+			cumplidas : [ cuatroAtras, traspasado, ayer ],
+			perdonadas : [ antier ]
 		})
 
 		const salida = await casoUso.execute(
@@ -181,6 +189,19 @@ describe("MarcarDiaUseCase rellenando huecos", () => {
 
 		expect(salida.rachaActual).toBe(3)
 		expect(salida.diasGracia).toContain(antier)
+	})
+
+	it("el mismo hueco sin perdonar si corta", async () => {
+		const cuatroAtras = FechaHabito.diaAnterior(traspasado)
+		const { casoUso } = armarCasoUso({
+			cumplidas : [ cuatroAtras, traspasado, ayer ]
+		})
+
+		const salida = await casoUso.execute(
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, ayer, true)
+		)
+
+		expect(salida.rachaActual).toBe(1)
 	})
 
 	// Uno al mes: dos huecos seguidos no se pueden tapar y el tramo se corta.
@@ -205,5 +226,58 @@ describe("MarcarDiaUseCase rellenando huecos", () => {
 		expect(fechasCumplidasQuery.obtener).toHaveBeenCalledWith(
 			expect.objectContaining({ hasta : hoy })
 		)
+	})
+	// El comodin es uno por habito y por mes. Si ya hay otro dia perdonado ese
+	// mes, la peticion se rechaza en vez de gastarlo dos veces.
+	it("rechaza gastar el comodin dos veces en el mismo mes", async () => {
+		const { casoUso, registroMarcarRepository } = armarCasoUso({
+			perdonadas : [ traspasado ]
+		})
+
+		await expect(
+			casoUso.execute(
+				new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, ayer, false, true)
+			)
+		).rejects.toBeInstanceOf(RegistroAppEx)
+
+		expect(registroMarcarRepository.Execute).not.toHaveBeenCalled()
+	})
+
+	it("deja cambiar de idea sobre el mismo dia ya perdonado", async () => {
+		const { casoUso, registroMarcarRepository } = armarCasoUso({
+			perdonadas : [ ayer ]
+		})
+
+		await casoUso.execute(
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, ayer, false, true)
+		)
+
+		expect(registroMarcarRepository.Execute).toHaveBeenCalledWith(
+			expect.objectContaining({ fecha : ayer, cumplido : false, comodin : true })
+		)
+	})
+
+	// En verde no hay nada que salvar: pedir el comodin no lo gasta.
+	it("marcar en verde nunca gasta el comodin", async () => {
+		const { casoUso, registroMarcarRepository } = armarCasoUso()
+
+		const salida = await casoUso.execute(
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, ayer, true, true)
+		)
+
+		expect(registroMarcarRepository.Execute).toHaveBeenCalledWith(
+			expect.objectContaining({ comodin : false })
+		)
+		expect(salida.comodinDisponible).toBe(true)
+	})
+
+	it("avisa de que el comodin quedo gastado", async () => {
+		const { casoUso } = armarCasoUso()
+
+		const salida = await casoUso.execute(
+			new MarcarDiaUseCaseInputDTO(USUARIO_ID, HABITO_ID, ayer, false, true)
+		)
+
+		expect(salida.comodinDisponible).toBe(false)
 	})
 })

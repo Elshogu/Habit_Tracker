@@ -170,6 +170,22 @@ Y el destello rojo al marcar en verde un día perdonado: `DiaCuadrito` animaba e
 de ámbar (3) a verde (1) cruzaba el 2 y pintaba rojo por el camino. Ahora se
 mezcla entre los dos colores del cambio, sin recorrer la paleta.
 
+**Rehecho en `alpha 1.21.0`:** el comodín dejó de ser automático. Un día en rojo
+es un fallo declarado y **corta la racha**; si queda comodín ese mes, la app
+pregunta antes si quieres gastarlo. La decisión se guarda en el registro
+(`comodin : true`) en vez de deducirse, que es lo que permite preguntarla.
+
+`DiaGracia` desaparece. `Racha` y `RachaFrecuencia` reciben ahora un conjunto de
+días perdonados y sólo lo leen. Se fue con él la maraña de guardas que hacía
+falta para adivinar dónde gastar el comodín sin que el usuario opinara.
+
+El tope de uno por hábito y mes se comprueba al escribir: un segundo intento en
+el mismo mes se rechaza. Cambiar de idea sobre el **mismo** día sí se permite.
+Marcar en verde nunca lo gasta.
+
+Sin migración: los registros anteriores no traen `comodin` y se leen como no
+perdonados, que es lo que eran.
+
 ### 5. Estadísticas e histórico ✅
 
 Pantalla "Tu historia", desde el perfil. Resumen global, barras de los últimos
@@ -307,6 +323,14 @@ el usuario hubiera elegido otra cosa.
 
 Sin migración: quien no los manda sigue saliendo diario, sin recordatorio y
 público, que es lo que ya eran.
+
+### Cambio instantáneo entre hábitos, `alpha 1.21.0`
+
+La caché de la espiral vivía en un `useRef` dentro del hook: se perdía al
+desmontar la pantalla, y cada regreso a Inicio la pintaba en blanco durante la
+ida y vuelta a la red. Ahora vive fuera del hook, y al abrir Inicio se precarga
+el mes de **todos** los hábitos en paralelo. Son siete peticiones como mucho, y
+a cambio pasar de uno a otro es instantáneo.
 
 ## Revisión de seguridad
 

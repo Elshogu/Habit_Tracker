@@ -10,11 +10,11 @@ import { LimpiarDiaUseCaseOutputDTO } from "@/src/registros/aplicacion/clases/dt
 import { RegistroAppEx } from "@/src/registros/aplicacion/clases/excepciones/registro.app.ex"
 import { ILimpiarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/limpiar-dia.use-case.interface"
 import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
-import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
 import { Racha } from "@/src/registros/dominio/clases/racha"
 import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
+import { FechasPerdonadasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-perdonadas.query"
 import { RegistroLimpiarInput } from "@/src/registros/infraestructura/clases/repositorios/registro-limpiar.repository"
 import { Inject } from "@nestjs/common"
 
@@ -27,7 +27,9 @@ export class LimpiarDiaUseCase implements ILimpiarDiaUseCase{
 		@Inject("IRegistroLimpiarRepository")
 			private registroLimpiarRepository : IMongoRepositorio<RegistroLimpiarInput, void>,
 		@Inject("IFechasCumplidasQuery")
-			private fechasCumplidasQuery : IQuery<FechasCumplidasInput, string[]>
+			private fechasCumplidasQuery : IQuery<FechasCumplidasInput, string[]>,
+		@Inject("IFechasPerdonadasQuery")
+			private fechasPerdonadasQuery : IQuery<FechasPerdonadasInput, string[]>
 	){}
 
 	async execute(input : LimpiarDiaUseCaseInputDTO) : Promise<LimpiarDiaUseCaseOutputDTO>{
@@ -54,19 +56,26 @@ export class LimpiarDiaUseCase implements ILimpiarDiaUseCase{
 				hasta : FechaHabito.aDiaUTC()
 			}))
 
-			const gracia = new DiaGracia()
+			const perdonadas = new Set(await this.fechasPerdonadasQuery.obtener({
+				usuarioId : input.usuarioId,
+				habitoId : input.habitoId,
+				desde : FechaHabito.restarDias(input.fecha, DIAS_VENTANA_RACHA),
+				hasta : FechaHabito.aDiaUTC()
+			}))
 
 			const rachaActual = RachaFrecuencia.actual(
 				cumplidas,
 				Racha.ultimaCumplida(cumplidas) ?? FechaHabito.aDiaUTC(),
 				FrecuenciaHabito.desdeDocumento(habito.frecuencia),
-				gracia
+				perdonadas
 			)
 
 			return new LimpiarDiaUseCaseOutputDTO(
 				input.fecha,
 				rachaActual,
-				gracia.perdonadasDelMes(FechaHabito.mesDe(input.fecha))
+				[ ...perdonadas ].filter(
+					fecha => fecha.startsWith(`${FechaHabito.mesDe(input.fecha)}-`)
+				)
 			)
 		}catch(error){
 			console.error("LimpiarDiaUseCase: ", error)

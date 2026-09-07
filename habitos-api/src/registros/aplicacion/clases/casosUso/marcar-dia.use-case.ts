@@ -12,11 +12,11 @@ import { MarcarDiaUseCaseOutputDTO } from "@/src/registros/aplicacion/clases/dto
 import { RegistroAppEx } from "@/src/registros/aplicacion/clases/excepciones/registro.app.ex"
 import { IMarcarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/marcar-dia.use-case.interface"
 import { FrecuenciaHabito } from "@/src/habitos/dominio/clases/frecuencia-habito"
-import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
 import { Racha } from "@/src/registros/dominio/clases/racha"
 import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
+import { FechasPerdonadasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-perdonadas.query"
 import { EmblemasOtorgarInput } from "@/src/registros/infraestructura/clases/repositorios/emblemas-otorgar.repository"
 import { RegistroMarcarInput } from "@/src/registros/infraestructura/clases/repositorios/registro-marcar.repository"
 import { Inject } from "@nestjs/common"
@@ -31,6 +31,8 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 			private registroMarcarRepository : IMongoRepositorio<RegistroMarcarInput, RegistroDocumento>,
 		@Inject("IFechasCumplidasQuery")
 			private fechasCumplidasQuery : IQuery<FechasCumplidasInput, string[]>,
+		@Inject("IFechasPerdonadasQuery")
+			private fechasPerdonadasQuery : IQuery<FechasPerdonadasInput, string[]>,
 		@Inject("IEmblemasOtorgarRepository")
 			private emblemasOtorgarRepository : IMongoRepositorio<EmblemasOtorgarInput, string[]>
 	){}
@@ -56,11 +58,33 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 				throw new RegistroAppEx("Ese hábito está archivado")
 			}
 
+			const mesDelDia = FechaHabito.mesDe(input.fecha)
+
+			// El comodín es uno por hábito y por mes. Se comprueba antes de
+			// escribir: si ya hay otro día perdonado ese mes, la petición se
+			// rechaza en vez de gastarlo dos veces.
+			const perdonadasDelMes = await this.fechasPerdonadasQuery.obtener({
+				usuarioId : input.usuarioId,
+				habitoId : input.habitoId,
+				desde : `${mesDelDia}-01`,
+				hasta : `${mesDelDia}-31`
+			})
+
+			const yaGastado = perdonadasDelMes.some(fecha => fecha !== input.fecha)
+
+			if(input.usarComodin && yaGastado){
+				throw new RegistroAppEx("Ya usaste tu comodín este mes")
+			}
+
+			// Sólo un fallo se perdona: en verde no hay nada que salvar.
+			const comodin = input.usarComodin && !input.cumplido
+
 			await this.registroMarcarRepository.Execute({
 				usuarioId : input.usuarioId,
 				habitoId : input.habitoId,
 				fecha : input.fecha,
-				cumplido : input.cumplido
+				cumplido : input.cumplido,
+				comodin
 			})
 
 			const hoy = FechaHabito.aDiaUTC()
@@ -75,19 +99,21 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 				hasta : input.fecha > hoy ? input.fecha : hoy
 			}))
 
-			const frecuencia = FrecuenciaHabito.desdeDocumento(habito.frecuencia)
+			const perdonadas = new Set(await this.fechasPerdonadasQuery.obtener({
+				usuarioId : input.usuarioId,
+				habitoId : input.habitoId,
+				desde : FechaHabito.restarDias(input.fecha, DIAS_VENTANA_RACHA),
+				hasta : input.fecha > hoy ? input.fecha : hoy
+			}))
 
-			// Presupuesto propio para el tramo que se está midiendo: lo que
-			// gaste aquí no se le descuenta al cálculo de la mejor racha, que
-			// estrena el suyo en cada tramo candidato.
-			const gracia = new DiaGracia()
+			const frecuencia = FrecuenciaHabito.desdeDocumento(habito.frecuencia)
 
 			// Hasta el ultimo dia verde, no hasta hoy: contar hasta hoy dejaba
 			// el numero en cero mientras se rellenaban dias pasados.
 			const hasta = Racha.ultimaCumplida(cumplidas) ?? hoy
 
-			const rachaActual = RachaFrecuencia.actual(cumplidas, hasta, frecuencia, gracia)
-			const mejorRacha = RachaFrecuencia.mejor(cumplidas, hoy, frecuencia, true)
+			const rachaActual = RachaFrecuencia.actual(cumplidas, hasta, frecuencia, perdonadas)
+			const mejorRacha = RachaFrecuencia.mejor(cumplidas, hoy, frecuencia, perdonadas)
 
 			// Los emblemas salen de la mejor racha, no de la que termina en el día
 			// marcado: una racha de tres días se gana igual se marque en orden o
@@ -107,7 +133,10 @@ export class MarcarDiaUseCase implements IMarcarDiaUseCase{
 				rachaActual,
 				mejorRacha,
 				emblemasNuevos,
-				gracia.perdonadasDelMes(FechaHabito.mesDe(input.fecha))
+				[ ...perdonadas ].filter(fecha => fecha.startsWith(`${mesDelDia}-`)),
+				// Si el comodín de ese mes sigue libre. El teléfono lo usa para
+				// saber si preguntar al marcar en rojo.
+				!comodin && !yaGastado
 			)
 		}catch(error){
 			console.error("MarcarDiaUseCase: ", error)

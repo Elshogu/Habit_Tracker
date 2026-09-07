@@ -4,7 +4,6 @@ import {
 	FrecuenciaHabito
 } from "@/src/habitos/dominio/clases/frecuencia-habito"
 import { ModoFrecuencia } from "@/src/habitos/dominio/enums/frecuencia.enums"
-import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
 import { Racha } from "@/src/registros/dominio/clases/racha"
 
 // La racha se mide siempre en DÍAS MARCADOS EN VERDE dentro de un tramo sin
@@ -27,27 +26,27 @@ export class RachaFrecuencia{
 		cumplidas : ReadonlySet<string>,
 		hasta : string,
 		frecuencia : Frecuencia,
-		gracia ?: DiaGracia
+		perdonadas : ReadonlySet<string> = new Set()
 	) : number{
 		if(frecuencia.modo === ModoFrecuencia.DIARIO){
-			return Racha.actual(cumplidas, hasta, gracia)
+			return Racha.actual(cumplidas, hasta, perdonadas)
 		}
 
 		if(frecuencia.modo === ModoFrecuencia.DIAS_SEMANA){
-			return RachaFrecuencia.actualPorDiasSemana(cumplidas, hasta, frecuencia, gracia)
+			return RachaFrecuencia.actualPorDiasSemana(cumplidas, hasta, frecuencia, perdonadas)
 		}
 
-		return RachaFrecuencia.actualPorSemanas(cumplidas, hasta, frecuencia, gracia)
+		return RachaFrecuencia.actualPorSemanas(cumplidas, hasta, frecuencia, perdonadas)
 	}
 
 	static mejor(
 		cumplidas : ReadonlySet<string>,
 		hasta : string,
 		frecuencia : Frecuencia,
-		conGracia = false
+		perdonadas : ReadonlySet<string> = new Set()
 	) : number{
 		if(frecuencia.modo === ModoFrecuencia.DIARIO){
-			return Racha.mejor(cumplidas, conGracia)
+			return Racha.mejor(cumplidas, perdonadas)
 		}
 
 		// Se recorre hacia atrás desde cada día cumplido preguntando cuánto
@@ -67,7 +66,7 @@ export class RachaFrecuencia{
 					cumplidas,
 					fecha,
 					frecuencia,
-					conGracia ? new DiaGracia() : undefined
+					perdonadas
 				)
 			)
 		})
@@ -79,7 +78,7 @@ export class RachaFrecuencia{
 		cumplidas : ReadonlySet<string>,
 		hasta : string,
 		frecuencia : Frecuencia,
-		gracia ?: DiaGracia
+		perdonadas : ReadonlySet<string> = new Set()
 	) : number{
 		let cursor = hasta
 		let total = 0
@@ -104,12 +103,11 @@ export class RachaFrecuencia{
 			}
 
 			if(!cumplidas.has(cursor)){
-				const anterior = RachaFrecuencia.tocaAnterior(frecuencia, cursor)
-
-				// Mismo puente que en el modo diario: hace falta un día que
-				// tocaba y se cumplió por detrás, o no hay racha que salvar.
-				if(anterior !== undefined && cumplidas.has(anterior) && gracia?.gastar(cursor)){
-					cursor = anterior
+				// Perdonado con el comodín: el día que tocaba y no se hizo no
+				// corta el tramo, pero tampoco suma. Ya no hacen falta guardas
+				// sobre qué hay detrás: el usuario decidió gastarlo aquí.
+				if(perdonadas.has(cursor)){
+					cursor = FechaHabito.diaAnterior(cursor)
 
 					continue
 				}
@@ -124,29 +122,11 @@ export class RachaFrecuencia{
 		return total
 	}
 
-	// El día anterior que también tocaba. Siete pasos bastan: la frecuencia
-	// obliga a elegir al menos un día de la semana, así que siempre aparece uno
-	// dentro de esa vuelta.
-	private static tocaAnterior(
-		frecuencia : Frecuencia,
-		fecha : string
-	) : string | undefined{
-		let cursor = FechaHabito.diaAnterior(fecha)
-
-		for(let paso = 0; paso < 7; paso += 1){
-			if(FrecuenciaHabito.toca(frecuencia, cursor)){ return cursor }
-
-			cursor = FechaHabito.diaAnterior(cursor)
-		}
-
-		return undefined
-	}
-
 	private static actualPorSemanas(
 		cumplidas : ReadonlySet<string>,
 		hasta : string,
 		frecuencia : Frecuencia,
-		gracia ?: DiaGracia
+		perdonadas : ReadonlySet<string> = new Set()
 	) : number{
 		const objetivo = frecuencia.vecesPorSemana
 		let lunes = FrecuenciaHabito.lunesDe(hasta)
@@ -167,15 +147,11 @@ export class RachaFrecuencia{
 			const cumplidos = RachaFrecuencia.cumplidosEnSemana(cumplidas, lunes)
 
 			if(cumplidos < objetivo){
-				const anterior = FrecuenciaHabito.semanaAnterior(lunes)
-				const previos = RachaFrecuencia.cumplidosEnSemana(cumplidas, anterior)
-
-				// El comodín salva una semana floja, no una vacía: sin ningún
-				// día verde no hay nada que puentear, y con la semana de detrás
-				// también caída el tramo estaba roto de todas formas.
-				if(cumplidos > 0 && previos >= objetivo && gracia?.gastar(lunes)){
+				// La semana se perdonó con el comodín: los días que sí se
+				// hicieron cuentan y el tramo sigue.
+				if(perdonadas.has(lunes)){
 					total += cumplidos
-					lunes = anterior
+					lunes = FrecuenciaHabito.semanaAnterior(lunes)
 
 					continue
 				}

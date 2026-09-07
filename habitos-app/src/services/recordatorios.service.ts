@@ -23,9 +23,6 @@ Notifications.setNotificationHandler({
 
 const CANAL_ANDROID = "recordatorios";
 
-// Suficiente para salir de la app y verlo caer en la barra del sistema.
-const SEGUNDOS_PRUEBA = 5;
-
 export const prepararCanal = async (): Promise<void> => {
   if (Platform.OS !== "android") {
     return;
@@ -202,34 +199,6 @@ export const reprogramarRecordatorios = async (
   }
 
   return conHora.length;
-};
-
-// Dispara un aviso de prueba dentro de unos segundos, con el mismo texto que
-// tendria el de verdad. Sirve para ver como queda sin esperar a que den las
-// nueve, y de paso confirma que el permiso esta concedido.
-export const probarRecordatorio = async (
-  habito: Habito
-): Promise<boolean> => {
-  if (!(await permisoConcedido())) {
-    return false;
-  }
-
-  await prepararCanal();
-
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: "Caracol",
-      body: mensajeDe(habito),
-      data: { habitoId: habito.id, prueba: true },
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-      seconds: SEGUNDOS_PRUEBA,
-      channelId: CANAL_ANDROID,
-    },
-  });
-
-  return true;
 };
 
 export const cancelarRecordatorios = async (): Promise<void> => {

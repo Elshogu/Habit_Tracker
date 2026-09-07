@@ -1,4 +1,4 @@
-import { IsBoolean, IsNotEmpty, IsString, Matches } from "class-validator"
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, Matches } from "class-validator"
 
 const FORMATO_FECHA = /^\d{4}-\d{2}-\d{2}$/
 
@@ -13,6 +13,12 @@ export class MarcarDiaRequestDTO{
 
 	@IsBoolean()
 	readonly cumplido : boolean
+
+	// Gastar el comodín del mes para que este fallo no rompa la racha. Sólo se
+	// mira cuando `cumplido` es false.
+	@IsOptional()
+	@IsBoolean()
+	readonly usarComodin ?: boolean
 
 	constructor(
 		habitoId : string,

@@ -18,7 +18,8 @@ export class RegistrosMesResponseDTO{
 		readonly mejorRacha : number,
 		// Días de este mes que el comodín salvó. En el modo "N por semana" lo
 		// que se perdona es la semana entera, así que aquí llega su lunes.
-		readonly diasGracia : readonly string[]
+		readonly diasGracia : readonly string[],
+		readonly comodinDisponible : boolean
 	){
 		this.habitoId = habitoId
 		this.mes = mes
@@ -27,5 +28,6 @@ export class RegistrosMesResponseDTO{
 		this.rachaActual = rachaActual
 		this.mejorRacha = mejorRacha
 		this.diasGracia = diasGracia
+		this.comodinDisponible = comodinDisponible
 	}
 }

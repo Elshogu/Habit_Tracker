@@ -5,7 +5,8 @@ export class MarcarDiaResponseDTO{
 		readonly rachaActual : number,
 		readonly mejorRacha : number,
 		readonly emblemasNuevos : readonly string[],
-		readonly diasGracia : readonly string[]
+		readonly diasGracia : readonly string[],
+		readonly comodinDisponible : boolean
 	){
 		this.fecha = fecha
 		this.cumplido = cumplido
@@ -13,5 +14,6 @@ export class MarcarDiaResponseDTO{
 		this.mejorRacha = mejorRacha
 		this.emblemasNuevos = emblemasNuevos
 		this.diasGracia = diasGracia
+		this.comodinDisponible = comodinDisponible
 	}
 }

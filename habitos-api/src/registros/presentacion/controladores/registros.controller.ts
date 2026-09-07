@@ -20,11 +20,11 @@ import {
 	EstadisticasResponseDTO
 } from "@/src/registros/presentacion/dtos/respuesta/estadisticas.response.dto"
 import { IMarcarDiaUseCase } from "@/src/registros/aplicacion/interfaces/casosUso/marcar-dia.use-case.interface"
-import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
 import { Racha } from "@/src/registros/dominio/clases/racha"
 import { RachaFrecuencia } from "@/src/registros/dominio/clases/racha-frecuencia"
 import { DIAS_VENTANA_RACHA } from "@/src/registros/dominio/constantes/emblema.consts"
 import { FechasCumplidasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-cumplidas.query"
+import { FechasPerdonadasInput } from "@/src/registros/infraestructura/clases/consultas/fechas-perdonadas.query"
 import { RegistrosMesInput } from "@/src/registros/infraestructura/clases/consultas/registros-mes.query"
 import { LimpiarDiaRequestDTO } from "@/src/registros/presentacion/dtos/peticion/limpiar-dia.request.dto"
 import { MarcarDiaRequestDTO } from "@/src/registros/presentacion/dtos/peticion/marcar-dia.request.dto"
@@ -48,6 +48,8 @@ export class RegistrosController{
 			private registrosMesQuery : IQuery<RegistrosMesInput, RegistroDocumento[]>,
 		@Inject("IFechasCumplidasQuery")
 			private fechasCumplidasQuery : IQuery<FechasCumplidasInput, string[]>,
+		@Inject("IFechasPerdonadasQuery")
+			private fechasPerdonadasQuery : IQuery<FechasPerdonadasInput, string[]>,
 		@Inject("IObtenerEstadisticasUseCase")
 			private obtenerEstadisticasUseCase : IObtenerEstadisticasUseCase,
 		@Inject("IHabitoPorIdQuery")
@@ -67,7 +69,8 @@ export class RegistrosController{
 					usuario.usuarioId,
 					requestDTO.habitoId,
 					requestDTO.fecha,
-					requestDTO.cumplido
+					requestDTO.cumplido,
+					requestDTO.usarComodin === true
 				)
 			)
 
@@ -77,7 +80,8 @@ export class RegistrosController{
 				salida.rachaActual,
 				salida.mejorRacha,
 				salida.emblemasNuevos,
-				salida.diasGracia
+				salida.diasGracia,
+				salida.comodinDisponible
 			)
 		}catch(error){
 			return StatusServer.getStatus(
@@ -196,10 +200,19 @@ export class RegistrosController{
 				hasta : hoy
 			}))
 
+			const perdonadas = new Set(await this.fechasPerdonadasQuery.obtener({
+				usuarioId : usuario.usuarioId,
+				habitoId : requestDTO.habitoId,
+				desde : FechaHabito.restarDias(hoy, DIAS_VENTANA_RACHA),
+				hasta : hoy
+			}))
+
 			const frecuencia = FrecuenciaHabito.desdeDocumento(habito?.frecuencia)
-			const gracia = new DiaGracia()
 			// Hasta el ultimo dia verde, no hasta hoy.
 			const hastaRacha = Racha.ultimaCumplida(cumplidas) ?? hoy
+			const delMes = [ ...perdonadas ].filter(
+				fecha => fecha.startsWith(`${requestDTO.mes}-`)
+			)
 
 			return new RegistrosMesResponseDTO(
 				requestDTO.habitoId,
@@ -209,9 +222,12 @@ export class RegistrosController{
 					registro.fecha,
 					registro.cumplido
 				)),
-				RachaFrecuencia.actual(cumplidas, hastaRacha, frecuencia, gracia),
-				RachaFrecuencia.mejor(cumplidas, hoy, frecuencia, true),
-				gracia.perdonadasDelMes(requestDTO.mes)
+				RachaFrecuencia.actual(cumplidas, hastaRacha, frecuencia, perdonadas),
+				RachaFrecuencia.mejor(cumplidas, hoy, frecuencia, perdonadas),
+				delMes,
+				// El comodín de ese mes sigue libre: el teléfono lo usa para
+				// saber si preguntar al marcar en rojo.
+				delMes.length === 0
 			)
 		}catch(error){
 			return StatusServer.getStatus(

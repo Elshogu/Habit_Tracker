@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as Haptics from "expo-haptics";
 
 import { mapaEstadosAdapter, registrosMesAdapter } from "@/adapters";
-import type { EstadoDia } from "@/models";
+import type { EstadoDia, RegistrosMes } from "@/models";
 import { limpiarDia, marcarDia, obtenerRegistrosMes } from "@/services";
 
 interface EstadoEspiral {
@@ -11,6 +11,7 @@ interface EstadoEspiral {
   // rojo por debajo, y machacarlo en el mapa perderia esa marca real. La
   // espiral compone los dos al pintar; el selector solo mira `estados`.
   readonly diasGracia: ReadonlySet<string>;
+  readonly comodinDisponible: boolean;
   readonly rachaActual: number;
   readonly mejorRacha: number;
 }
@@ -18,6 +19,7 @@ interface EstadoEspiral {
 const VACIO: EstadoEspiral = {
   estados: new Map(),
   diasGracia: new Set(),
+  comodinDisponible: true,
   rachaActual: 0,
   mejorRacha: 0,
 };
@@ -30,10 +32,53 @@ const claveDe = (habitoId: string, mes: string): string => `${habitoId}|${mes}`;
 // Lo ya visto se guarda en un ref y se pinta de inmediato al volver, mientras
 // la peticion revalida por detras. Sin esto, cambiar de habito dejaba la
 // espiral en blanco durante toda la ida y vuelta a la red.
+// La cache vive fuera del hook, no en un ref: montada dentro se perdia al
+// desmontar la pantalla y volver, y cada regreso a Inicio pintaba la espiral en
+// blanco durante la ida y vuelta a la red.
+const cacheGlobal = new Map<string, EstadoEspiral>();
+
+const aEstado = (registros: RegistrosMes): EstadoEspiral => ({
+  estados: mapaEstadosAdapter(registros),
+  diasGracia: new Set(registros.diasGracia),
+  comodinDisponible: registros.comodinDisponible,
+  rachaActual: registros.rachaActual,
+  mejorRacha: registros.mejorRacha,
+});
+
+// Trae de una vez el mes de todos los habitos y lo deja en la cache. Se llama al
+// abrir Inicio: son siete peticiones como mucho, en paralelo, y a cambio pasar
+// de un habito a otro es instantaneo en vez de esperar una ida y vuelta.
+export const precargarEspirales = async (
+  habitoIds: readonly string[],
+  mes: string
+): Promise<void> => {
+  await Promise.all(
+    habitoIds
+      .filter((habitoId) => !cacheGlobal.has(claveDe(habitoId, mes)))
+      .map(async (habitoId) => {
+        try {
+          const registros = registrosMesAdapter(
+            await obtenerRegistrosMes(habitoId, mes)
+          );
+
+          cacheGlobal.set(claveDe(habitoId, mes), aEstado(registros));
+        } catch {
+          // Un fallo al precargar no molesta: ese habito cargara al abrirlo.
+        }
+      })
+  );
+};
+
 export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
-  const cache = useRef(new Map<string, EstadoEspiral>());
+  const cache = useRef(cacheGlobal);
 
   const [datos, setDatos] = useState<EstadoEspiral>(VACIO);
+  // Espejo de `datos` para leerlo dentro de los callbacks sin meterlo en sus
+  // dependencias: si dependieran de `datos`, `marcar` y `limpiar` se recrearian
+  // en cada marca y la espiral entera se volveria a montar.
+  const datosRef = useRef(datos);
+
+  datosRef.current = datos;
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | undefined>(undefined);
   const [emblemasNuevos, setEmblemasNuevos] = useState<readonly string[]>([]);
@@ -64,12 +109,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
           return;
         }
 
-        const fresco: EstadoEspiral = {
-          estados: mapaEstadosAdapter(registros),
-          diasGracia: new Set(registros.diasGracia),
-          rachaActual: registros.rachaActual,
-          mejorRacha: registros.mejorRacha,
-        };
+        const fresco = aEstado(registros);
 
         cache.current.set(clave, fresco);
         setDatos(fresco);
@@ -138,6 +178,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
     (
       rachaActual: number,
       diasGracia: readonly string[],
+      comodinDisponible: boolean,
       mejorRacha?: number
     ) => {
       if (!habitoId) {
@@ -150,6 +191,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
         const siguiente = {
           ...previo,
           diasGracia: new Set(diasGracia),
+          comodinDisponible,
           rachaActual,
           mejorRacha: mejorRacha ?? previo.mejorRacha,
         };
@@ -163,7 +205,11 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
   );
 
   const marcar = useCallback(
-    async (fecha: string, cumplido: boolean): Promise<void> => {
+    async (
+      fecha: string,
+      cumplido: boolean,
+      usarComodin = false
+    ): Promise<void> => {
       if (!habitoId) {
         return;
       }
@@ -180,11 +226,12 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
       );
 
       try {
-        const resultado = await marcarDia(habitoId, fecha, cumplido);
+        const resultado = await marcarDia(habitoId, fecha, cumplido, usarComodin);
 
         fijarRachas(
           resultado.rachaActual,
           resultado.diasGracia,
+          resultado.comodinDisponible ?? datosRef.current.comodinDisponible,
           resultado.mejorRacha
         );
 
@@ -217,7 +264,12 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
       try {
         const resultado = await limpiarDia(habitoId, fecha);
 
-        fijarRachas(resultado.rachaActual, resultado.diasGracia);
+        // Limpiar no gasta ni devuelve el comodin: se conserva lo que ya se sabia.
+        fijarRachas(
+          resultado.rachaActual,
+          resultado.diasGracia,
+          datosRef.current.comodinDisponible
+        );
       } catch (fallo) {
         aplicarEstado(fecha, anterior);
         setError(
@@ -238,6 +290,7 @@ export const useEspiralMes = (habitoId: string | undefined, mes: string) => {
   return {
     estados: datos.estados,
     diasGracia: datos.diasGracia,
+    comodinDisponible: datos.comodinDisponible,
     rachaActual: datos.rachaActual,
     mejorRacha: datos.mejorRacha,
     cargando,

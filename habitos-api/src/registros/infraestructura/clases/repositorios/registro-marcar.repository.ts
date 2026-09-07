@@ -8,6 +8,7 @@ export interface RegistroMarcarInput{
 	readonly habitoId : string
 	readonly fecha : string
 	readonly cumplido : boolean
+	readonly comodin : boolean
 }
 
 // Upsert sobre el índice único (usuarioId, habitoId, fecha). Idempotente: el
@@ -34,6 +35,9 @@ export class RegistroMarcarRepository extends MongoRepositorio<
 			{
 				$set : {
 					cumplido : input.cumplido,
+					// Siempre explícito: marcar en verde, o en rojo sin gastar el
+					// comodín, tiene que borrar un perdón anterior de ese día.
+					comodin : input.comodin,
 					marcadoEn : new Date()
 				},
 				$setOnInsert : {

@@ -1,4 +1,3 @@
-import { DiaGracia } from "@/src/registros/dominio/clases/dia-gracia"
 import { Racha } from "@/src/registros/dominio/clases/racha"
 
 describe("Racha", () => {
@@ -54,12 +53,30 @@ describe("Racha", () => {
 	})
 
 	it("cruza de mes tambien con el comodin tapando el hueco", () => {
-		// Falta el 31 de agosto, justo en la frontera.
+		// Falta el 31 de agosto, justo en la frontera, y se perdono.
 		const cumplidas = new Set([
 			"2026-08-29", "2026-08-30", "2026-09-01", "2026-09-02"
 		])
 
-		expect(Racha.actual(cumplidas, "2026-09-02", new DiaGracia())).toBe(4)
+		expect(Racha.actual(cumplidas, "2026-09-02", new Set([ "2026-08-31" ]))).toBe(4)
+	})
+
+	// Un dia en rojo SIN comodin corta el tramo: es un fallo declarado, no un
+	// hueco. Antes el comodin se gastaba solo y el rojo pasaba desapercibido.
+	it("un rojo sin comodin corta el tramo", () => {
+		const cumplidas = new Set([
+			"2026-09-05", "2026-09-06", "2026-09-08", "2026-09-09"
+		])
+
+		expect(Racha.actual(cumplidas, "2026-09-09")).toBe(2)
+	})
+
+	it("el mismo rojo, perdonado, no corta", () => {
+		const cumplidas = new Set([
+			"2026-09-05", "2026-09-06", "2026-09-08", "2026-09-09"
+		])
+
+		expect(Racha.actual(cumplidas, "2026-09-09", new Set([ "2026-09-07" ]))).toBe(4)
 	})
 
 	it("da el ultimo dia verde, y null si no hay ninguno", () => {
