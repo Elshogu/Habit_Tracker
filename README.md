@@ -38,26 +38,6 @@ Cloud. Los detalles de Atlas y de Google Cloud están en `habitos-api/README.md`
 | **Rachas** | Se calculan en el servidor, dentro del caso de uso que marca el día: no se pueden falsificar desde el teléfono |
 | **Cierre de mes** | Al cambiar el mes la app pide decidir, uno por uno, si los obligatorios vencidos se conservan como opcionales o se archivan, y pide dos nuevos |
 
-## Qué compartir conmigo cuando tengas las credenciales
-
-Los dos proyectos traen un reporte de estado que **no imprime secretos**:
-
-```bash
-cd habitos-api && npm run diagnostico
-cd habitos-app && npm run diagnostico
-```
-
-Pega esa salida tal cual. Dice si cada variable está definida, si Mongo conecta, qué colecciones
-existen y si el teléfono va a alcanzar la API, con la URI enmascarada (`mongodb+srv://***:***@host`)
-y de los secretos sólo el largo.
-
-**Lo que nunca hay que pegar en un chat**: `MONGO_URI` completa, la contraseña del usuario de Atlas,
-`AUTH_JWT_SECRET`, ni ningún `accessToken` o `refreshToken`. Esos valores viven sólo en tu `.env`
-local, que está en `.gitignore`. Los client IDs de OAuth sí son públicos y se pueden compartir.
-
-El detalle, incluido qué hacer si un secreto se escapa, está en la sección 10 de
-`habitos-api/README.md`.
-
 ## Verificación
 
 ```bash
